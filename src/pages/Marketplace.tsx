@@ -1,17 +1,22 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingDialog } from "@/components/ListingDialog";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 import { useListings, useCategories } from "@/hooks/useListings";
 import { Search, Plus, Package, Briefcase, LayoutGrid } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import type { Listing } from "@/types/marketplace";
 
 export default function Marketplace() {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [selectedType, setSelectedType] = useState<'produto' | 'servico' | undefined>();
@@ -30,50 +35,66 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b bg-card sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-            <h1 className="text-2xl font-bold text-primary">Marketplace SOG</h1>
-            
-            <form onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto">
-              <div className="relative flex-1 sm:w-80">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar produtos e serviços..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </form>
-            
-            <Button onClick={() => navigate('/novo-anuncio')} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Anunciar
-            </Button>
+    <div className="min-h-screen flex flex-col bg-background">
+      <Header />
+
+      {/* Hero Section */}
+      <section className="bg-gradient-dark text-primary-foreground py-12">
+        <div className="container">
+          <div className="max-w-2xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <h1 className="text-3xl md:text-4xl font-display font-bold mb-4">
+                Marketplace
+              </h1>
+              <p className="text-primary-foreground/80 mb-6">
+                Encontre produtos e serviços do grupo SOG. Negocie diretamente via WhatsApp.
+              </p>
+              <form onSubmit={handleSearch} className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Buscar produtos e serviços..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="pl-12 h-12 bg-card text-foreground"
+                  />
+                </div>
+                {isAuthenticated && (
+                  <Button 
+                    onClick={() => navigate('/novo-anuncio')} 
+                    size="lg"
+                    className="gap-2 h-12"
+                  >
+                    <Plus className="h-5 w-5" />
+                    <span className="hidden sm:inline">Anunciar</span>
+                  </Button>
+                )}
+              </form>
+            </motion.div>
           </div>
         </div>
-      </header>
+      </section>
 
-      <main className="container mx-auto px-4 py-6">
+      <main className="flex-1 container py-8">
         {/* Filtros por tipo */}
         <Tabs 
           value={selectedType || 'todos'} 
           onValueChange={(v) => setSelectedType(v === 'todos' ? undefined : v as 'produto' | 'servico')}
           className="mb-6"
         >
-          <TabsList>
-            <TabsTrigger value="todos" className="gap-2">
+          <TabsList className="h-12">
+            <TabsTrigger value="todos" className="gap-2 h-10">
               <LayoutGrid className="h-4 w-4" />
               Todos
             </TabsTrigger>
-            <TabsTrigger value="produto" className="gap-2">
+            <TabsTrigger value="produto" className="gap-2 h-10">
               <Package className="h-4 w-4" />
               Produtos
             </TabsTrigger>
-            <TabsTrigger value="servico" className="gap-2">
+            <TabsTrigger value="servico" className="gap-2 h-10">
               <Briefcase className="h-4 w-4" />
               Serviços
             </TabsTrigger>
@@ -81,10 +102,10 @@ export default function Marketplace() {
         </Tabs>
 
         {/* Categorias */}
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex flex-wrap gap-2 mb-8">
           <Badge
             variant={!selectedCategory ? "default" : "outline"}
-            className="cursor-pointer"
+            className="cursor-pointer px-4 py-2 text-sm"
             onClick={() => setSelectedCategory(undefined)}
           >
             Todas categorias
@@ -93,7 +114,7 @@ export default function Marketplace() {
             <Badge
               key={cat.id}
               variant={selectedCategory === cat.id ? "default" : "outline"}
-              className="cursor-pointer"
+              className="cursor-pointer px-4 py-2 text-sm"
               onClick={() => setSelectedCategory(cat.id)}
             >
               {cat.name}
@@ -109,34 +130,54 @@ export default function Marketplace() {
             ))}
           </div>
         ) : listings?.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground text-lg">
-              Nenhum anúncio encontrado
+          <div className="text-center py-16">
+            <Package className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-xl font-semibold mb-2">Nenhum anúncio encontrado</h3>
+            <p className="text-muted-foreground mb-6">
+              Não encontramos resultados para sua busca.
             </p>
-            <Button 
-              variant="outline" 
-              className="mt-4"
-              onClick={() => {
-                setSearch("");
-                setSelectedCategory(undefined);
-                setSelectedType(undefined);
-              }}
-            >
-              Limpar filtros
-            </Button>
+            <div className="flex gap-4 justify-center">
+              <Button 
+                variant="outline"
+                onClick={() => {
+                  setSearch("");
+                  setSelectedCategory(undefined);
+                  setSelectedType(undefined);
+                }}
+              >
+                Limpar filtros
+              </Button>
+              {isAuthenticated && (
+                <Button onClick={() => navigate('/novo-anuncio')}>
+                  Criar anúncio
+                </Button>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {listings?.map((listing) => (
-              <ListingCard
+          <motion.div 
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            {listings?.map((listing, index) => (
+              <motion.div
                 key={listing.id}
-                listing={listing}
-                onViewDetails={setSelectedListing}
-              />
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05 }}
+              >
+                <ListingCard
+                  listing={listing}
+                  onViewDetails={setSelectedListing}
+                />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </main>
+
+      <Footer />
 
       {/* Dialog de detalhes */}
       <ListingDialog
