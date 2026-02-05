@@ -1,0 +1,94 @@
+import { useEffect } from 'react';
+
+interface SEOProps {
+  title?: string;
+  description?: string;
+  image?: string;
+  url?: string;
+  type?: 'website' | 'article' | 'product';
+  keywords?: string;
+}
+
+const defaultSEO = {
+  title: 'SOG Marketplace - Produtos, Serviços e Vagas',
+  description: 'Marketplace interno do grupo SOG. Anuncie produtos, serviços e encontre vagas de emprego. Negocie diretamente via WhatsApp.',
+  image: 'https://id-preview--2c458faf-955b-49a0-a8b7-91d32d1ccec8.lovable.app/og-image.png',
+  url: 'https://id-preview--2c458faf-955b-49a0-a8b7-91d32d1ccec8.lovable.app',
+  type: 'website' as const,
+  keywords: 'marketplace, sog, produtos, serviços, vagas, emprego, frete, equipamentos',
+};
+
+export function useSEO(props: SEOProps = {}) {
+  useEffect(() => {
+    const {
+      title = defaultSEO.title,
+      description = defaultSEO.description,
+      image = defaultSEO.image,
+      url = defaultSEO.url,
+      type = defaultSEO.type,
+      keywords = defaultSEO.keywords,
+    } = props;
+
+    // Update document title
+    document.title = title.includes('SOG') ? title : `${title} | SOG Marketplace`;
+
+    // Helper to update meta tags
+    const updateMeta = (selector: string, content: string, attr = 'content') => {
+      const element = document.querySelector(selector);
+      if (element) {
+        element.setAttribute(attr, content);
+      } else {
+        // Create if doesn't exist
+        const meta = document.createElement('meta');
+        if (selector.startsWith('meta[property=')) {
+          const property = selector.match(/property="([^"]+)"/)?.[1];
+          if (property) meta.setAttribute('property', property);
+        } else if (selector.startsWith('meta[name=')) {
+          const name = selector.match(/name="([^"]+)"/)?.[1];
+          if (name) meta.setAttribute('name', name);
+        }
+        meta.setAttribute(attr, content);
+        document.head.appendChild(meta);
+      }
+    };
+
+    // Basic meta
+    updateMeta('meta[name="description"]', description);
+    updateMeta('meta[name="keywords"]', keywords);
+    updateMeta('meta[name="author"]', 'SOG Marketplace');
+
+    // Open Graph
+    updateMeta('meta[property="og:title"]', title);
+    updateMeta('meta[property="og:description"]', description);
+    updateMeta('meta[property="og:image"]', image);
+    updateMeta('meta[property="og:url"]', url);
+    updateMeta('meta[property="og:type"]', type);
+    updateMeta('meta[property="og:site_name"]', 'SOG Marketplace');
+    updateMeta('meta[property="og:locale"]', 'pt_BR');
+
+    // Twitter Card
+    updateMeta('meta[name="twitter:card"]', 'summary_large_image');
+    updateMeta('meta[name="twitter:title"]', title);
+    updateMeta('meta[name="twitter:description"]', description);
+    updateMeta('meta[name="twitter:image"]', image);
+
+    // Additional SEO
+    updateMeta('meta[name="robots"]', 'index, follow');
+    updateMeta('meta[name="googlebot"]', 'index, follow');
+
+    // Canonical URL
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', url);
+
+  }, [props]);
+}
+
+export function SEOHead(props: SEOProps) {
+  useSEO(props);
+  return null;
+}
