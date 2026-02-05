@@ -14,7 +14,201 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      categories: {
+        Row: {
+          created_at: string
+          icon: string | null
+          id: string
+          name: string
+          slug: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name: string
+          slug: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      listing_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_hash: string | null
+          is_primary: boolean | null
+          listing_id: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_hash?: string | null
+          is_primary?: boolean | null
+          listing_id: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_hash?: string | null
+          is_primary?: boolean | null
+          listing_id?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_images_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_shares: {
+        Row: {
+          id: string
+          listing_id: string
+          platform: string
+          shared_at: string
+        }
+        Insert: {
+          id?: string
+          listing_id: string
+          platform: string
+          shared_at?: string
+        }
+        Update: {
+          id?: string
+          listing_id?: string
+          platform?: string
+          shared_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_shares_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listings: {
+        Row: {
+          category_id: string
+          city: string | null
+          content_hash: string | null
+          created_at: string
+          description: string
+          expires_at: string | null
+          id: string
+          price: number | null
+          region: string | null
+          shares_count: number | null
+          status: string | null
+          title: string
+          type: string
+          updated_at: string
+          user_id: string
+          views_count: number | null
+        }
+        Insert: {
+          category_id: string
+          city?: string | null
+          content_hash?: string | null
+          created_at?: string
+          description: string
+          expires_at?: string | null
+          id?: string
+          price?: number | null
+          region?: string | null
+          shares_count?: number | null
+          status?: string | null
+          title: string
+          type: string
+          updated_at?: string
+          user_id: string
+          views_count?: number | null
+        }
+        Update: {
+          category_id?: string
+          city?: string | null
+          content_hash?: string | null
+          created_at?: string
+          description?: string
+          expires_at?: string | null
+          id?: string
+          price?: number | null
+          region?: string | null
+          shares_count?: number | null
+          status?: string | null
+          title?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+          views_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listings_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          city: string | null
+          created_at: string
+          id: string
+          is_admin: boolean | null
+          is_blocked: boolean | null
+          name: string
+          region: string | null
+          updated_at: string
+          user_id: string | null
+          whatsapp: string
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          id?: string
+          is_admin?: boolean | null
+          is_blocked?: boolean | null
+          name: string
+          region?: string | null
+          updated_at?: string
+          user_id?: string | null
+          whatsapp: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          id?: string
+          is_admin?: boolean | null
+          is_blocked?: boolean | null
+          name?: string
+          region?: string | null
+          updated_at?: string
+          user_id?: string | null
+          whatsapp?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
