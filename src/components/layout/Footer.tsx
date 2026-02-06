@@ -78,13 +78,13 @@ export function Footer() {
               Dúvidas ou sugestões? Entre em contato com os administradores.
             </p>
             <a 
-              href="https://wa.me/5551986004766" 
+              href="https://chat.whatsapp.com/F88MqOZKJcQDxTKj4d6ee0" 
               target="_blank" 
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
             >
               <MessageCircle className="h-4 w-4" />
-              WhatsApp
+              Entrar no Grupo WhatsApp
             </a>
           </div>
         </div>
