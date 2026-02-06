@@ -61,8 +61,7 @@ export function useListings(filters?: {
         .select(`
           *,
           category:categories(*),
-          images:listing_images(*),
-          profiles(*)
+          images:listing_images(*)
         `)
         .eq('status', 'active')
         .order('created_at', { ascending: false });
@@ -82,7 +81,24 @@ export function useListings(filters?: {
       const { data, error } = await query;
       
       if (error) throw error;
-      return (data as unknown as ListingWithRelations[]).map(mapToListing);
+      
+      // Fetch profiles separately for each listing
+      const listingsWithProfiles = await Promise.all(
+        (data || []).map(async (item) => {
+          const { data: profileData } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('user_id', item.user_id)
+            .maybeSingle();
+          
+          return {
+            ...item,
+            profiles: profileData,
+          };
+        })
+      );
+      
+      return (listingsWithProfiles as unknown as ListingWithRelations[]).map(mapToListing);
     },
   });
 }
@@ -96,13 +112,19 @@ export function useListing(id: string) {
         .select(`
           *,
           category:categories(*),
-          images:listing_images(*),
-          profiles(*)
+          images:listing_images(*)
         `)
         .eq('id', id)
         .single();
       
       if (error) throw error;
+      
+      // Fetch profile separately
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', data.user_id)
+        .maybeSingle();
       
       // Incrementar visualizações
       await supabase
@@ -110,7 +132,10 @@ export function useListing(id: string) {
         .update({ views_count: (data.views_count || 0) + 1 })
         .eq('id', id);
       
-      return mapToListing(data as unknown as ListingWithRelations);
+      return mapToListing({
+        ...data,
+        profiles: profileData,
+      } as unknown as ListingWithRelations);
     },
     enabled: !!id,
   });
