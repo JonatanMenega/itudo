@@ -98,38 +98,7 @@ export function ShareButtons({ listingId, title, description, url }: ShareButton
     }
   };
 
-  // Usar Web Share API se disponível (mobile)
-  const handleNativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title,
-          text: shareText,
-          url: shareUrl,
-        });
-        trackShare('copy'); // Usar 'copy' como fallback para native
-      } catch (error) {
-        if ((error as Error).name !== 'AbortError') {
-          console.error('Erro ao compartilhar:', error);
-        }
-      }
-    }
-  };
-
-  // Se Web Share API estiver disponível, mostrar botão simplificado em mobile
-  if (navigator.share) {
-    return (
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={handleNativeShare}
-        className="gap-2"
-      >
-        <Share2 className="h-4 w-4" />
-        Compartilhar
-      </Button>
-    );
-  }
+  // Removida dependência da Web Share API - sempre mostrar dropdown com opções
 
   return (
     <DropdownMenu>
