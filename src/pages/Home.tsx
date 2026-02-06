@@ -214,6 +214,31 @@ export default function Home() {
           </div>
         </section>
 
+        {/* WhatsApp Group Section */}
+        <section className="py-16 bg-gradient-to-r from-green-600 to-green-500 text-white">
+          <div className="container">
+            <div className="text-center max-w-2xl mx-auto">
+              <MessageCircle className="h-12 w-12 mx-auto mb-4" />
+              <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
+                Entre no Grupo do WhatsApp
+              </h2>
+              <p className="text-lg text-white/90 mb-6">
+                Participe do nosso grupo exclusivo e fique por dentro de todas as novidades do setor SOG.
+              </p>
+              <Button asChild size="lg" className="gap-2 bg-white text-green-600 hover:bg-white/90">
+                <a 
+                  href="https://chat.whatsapp.com/F88MqOZKJcQDxTKj4d6ee0" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                  Entrar no Grupo
+                </a>
+              </Button>
+            </div>
+          </div>
+        </section>
+
         {/* CTA Section */}
         <section className="py-20">
           <div className="container">
