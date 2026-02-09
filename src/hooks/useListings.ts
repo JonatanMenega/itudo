@@ -52,6 +52,8 @@ export function useListings(filters?: {
   category?: string;
   type?: 'produto' | 'servico';
   search?: string;
+  city?: string;
+  region?: string;
 }) {
   return useQuery({
     queryKey: ['listings', filters],
@@ -76,6 +78,14 @@ export function useListings(filters?: {
       
       if (filters?.search) {
         query = query.or(`title.ilike.%${filters.search}%,description.ilike.%${filters.search}%`);
+      }
+      
+      if (filters?.city) {
+        query = query.ilike('city', `%${filters.city}%`);
+      }
+      
+      if (filters?.region) {
+        query = query.eq('region', filters.region);
       }
 
       const { data, error } = await query;
