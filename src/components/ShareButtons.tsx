@@ -21,7 +21,10 @@ interface ShareButtonsProps {
 export function ShareButtons({ listingId, title, description, url }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   
-  const shareUrl = url || `${window.location.origin}/anuncio/${listingId}`;
+  // Use the og-image edge function URL for sharing to ensure proper Open Graph meta tags
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const ogShareUrl = `${supabaseUrl}/functions/v1/og-image?id=${listingId}&type=listing`;
+  const directUrl = url || `${window.location.origin}/anuncio/${listingId}`;
   const shareText = `${title}\n\n${description.slice(0, 100)}${description.length > 100 ? '...' : ''}`;
   
   const trackShare = async (platform: SharePlatform) => {
@@ -51,37 +54,38 @@ export function ShareButtons({ listingId, title, description, url }: ShareButton
 
   const shareToWhatsApp = () => {
     trackShare('whatsapp');
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${shareUrl}`)}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${ogShareUrl}`)}`;
     window.open(whatsappUrl, '_blank');
   };
 
   const shareToFacebook = () => {
     trackShare('facebook');
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`;
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ogShareUrl)}&quote=${encodeURIComponent(shareText)}`;
     window.open(facebookUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToTwitter = () => {
     trackShare('twitter');
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(ogShareUrl)}`;
     window.open(twitterUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToLinkedIn = () => {
     trackShare('linkedin');
-    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(ogShareUrl)}`;
     window.open(linkedinUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToTelegram = () => {
     trackShare('telegram');
-    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(ogShareUrl)}&text=${encodeURIComponent(shareText)}`;
     window.open(telegramUrl, '_blank');
   };
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      // Copy the direct URL for users to paste
+      await navigator.clipboard.writeText(directUrl);
       setCopied(true);
       trackShare('copy');
       toast({
