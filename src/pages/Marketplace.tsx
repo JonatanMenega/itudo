@@ -1,15 +1,22 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingDialog } from "@/components/ListingDialog";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { useListings, useCategories } from "@/hooks/useListings";
-import { Search, Plus, Package, Briefcase, LayoutGrid } from "lucide-react";
+import { Search, Plus, Package, Briefcase, LayoutGrid, MapPin, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import type { Listing } from "@/types/marketplace";
@@ -20,12 +27,29 @@ export default function Marketplace() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [selectedType, setSelectedType] = useState<'produto' | 'servico' | undefined>();
+  const [selectedCity, setSelectedCity] = useState<string | undefined>();
+  const [selectedRegion, setSelectedRegion] = useState<string | undefined>();
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
+  
+  // Buscar todos os listings primeiro para extrair localidades únicas
+  const { data: allListings } = useListings({});
+  
+  // Extrair cidades e regiões únicas dos anúncios
+  const locations = useMemo(() => {
+    if (!allListings) return { cities: [], regions: [] };
+    
+    const cities = [...new Set(allListings.map(l => l.city).filter(Boolean))] as string[];
+    const regions = [...new Set(allListings.map(l => l.region).filter(Boolean))] as string[];
+    
+    return { cities: cities.sort(), regions: regions.sort() };
+  }, [allListings]);
   
   const { data: listings, isLoading } = useListings({
     category: selectedCategory,
     type: selectedType,
     search: search.length > 2 ? search : undefined,
+    city: selectedCity,
+    region: selectedRegion,
   });
   
   const { data: categories } = useCategories();
@@ -33,6 +57,16 @@ export default function Marketplace() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
   };
+  
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedCategory(undefined);
+    setSelectedType(undefined);
+    setSelectedCity(undefined);
+    setSelectedRegion(undefined);
+  };
+  
+  const hasActiveFilters = search || selectedCategory || selectedType || selectedCity || selectedRegion;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -101,6 +135,49 @@ export default function Marketplace() {
           </TabsList>
         </Tabs>
 
+        {/* Filtros de localidade */}
+        <div className="flex flex-wrap gap-3 mb-6">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium">Filtrar por:</span>
+          </div>
+          
+          <Select value={selectedCity || "all"} onValueChange={(v) => setSelectedCity(v === "all" ? undefined : v)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Cidade" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas as cidades</SelectItem>
+              {locations.cities.map((city) => (
+                <SelectItem key={city} value={city}>
+                  {city}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          <Select value={selectedRegion || "all"} onValueChange={(v) => setSelectedRegion(v === "all" ? undefined : v)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Estado/Região" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos os estados</SelectItem>
+              {locations.regions.map((region) => (
+                <SelectItem key={region} value={region}>
+                  {region}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          {hasActiveFilters && (
+            <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1">
+              <X className="h-4 w-4" />
+              Limpar filtros
+            </Button>
+          )}
+        </div>
+
         {/* Categorias */}
         <div className="flex flex-wrap gap-2 mb-8">
           <Badge
@@ -139,11 +216,7 @@ export default function Marketplace() {
             <div className="flex gap-4 justify-center">
               <Button 
                 variant="outline"
-                onClick={() => {
-                  setSearch("");
-                  setSelectedCategory(undefined);
-                  setSelectedType(undefined);
-                }}
+                onClick={clearFilters}
               >
                 Limpar filtros
               </Button>
