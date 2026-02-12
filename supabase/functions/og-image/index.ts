@@ -5,6 +5,28 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// Bot/crawler user agents that read OG tags
+const BOT_USER_AGENTS = [
+  "facebookexternalhit",
+  "Facebot",
+  "Twitterbot",
+  "WhatsApp",
+  "LinkedInBot",
+  "TelegramBot",
+  "Slackbot",
+  "Discordbot",
+  "Googlebot",
+  "bingbot",
+  "Applebot",
+  "Pinterestbot",
+];
+
+function isBot(userAgent: string): boolean {
+  return BOT_USER_AGENTS.some((bot) =>
+    userAgent.toLowerCase().includes(bot.toLowerCase())
+  );
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -14,6 +36,7 @@ Deno.serve(async (req) => {
     const url = new URL(req.url);
     const listingId = url.searchParams.get("id");
     const type = url.searchParams.get("type") || "listing";
+    const userAgent = req.headers.get("user-agent") || "";
 
     if (!listingId) {
       return new Response("Missing id parameter", { status: 400, headers: corsHeaders });
@@ -22,11 +45,29 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const baseUrl = "https://group-biz-link.lovable.app";
 
+    // Build the page URL for redirect
+    let pageUrl = "";
+    if (type === "listing") pageUrl = `/anuncio/${listingId}`;
+    else if (type === "job") pageUrl = `/vaga/${listingId}`;
+    else if (type === "candidate") pageUrl = `/candidato/${listingId}`;
+
+    // If NOT a bot, redirect immediately to the app page
+    if (!isBot(userAgent)) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          ...corsHeaders,
+          "Location": `${baseUrl}${pageUrl}`,
+        },
+      });
+    }
+
+    // For bots/crawlers: fetch data and return HTML with OG meta tags (NO redirect)
     let title = "SOG Marketplace";
     let description = "Encontre produtos e serviços do grupo SOG";
-    let imageUrl = `${supabaseUrl}/storage/v1/object/public/listings/og-default.jpg`;
-    let pageUrl = "";
+    let imageUrl = `${baseUrl}/placeholder.svg`;
 
     if (type === "listing") {
       const { data: listing } = await supabase
@@ -42,7 +83,6 @@ Deno.serve(async (req) => {
         if (primaryImage) {
           imageUrl = primaryImage.url;
         }
-        pageUrl = `/anuncio/${listingId}`;
       }
     } else if (type === "job") {
       const { data: job } = await supabase
@@ -54,7 +94,6 @@ Deno.serve(async (req) => {
       if (job) {
         title = `Vaga: ${job.title}`;
         description = job.description?.slice(0, 160) || "";
-        pageUrl = `/vaga/${listingId}`;
       }
     } else if (type === "candidate") {
       const { data: candidate } = await supabase
@@ -66,12 +105,10 @@ Deno.serve(async (req) => {
       if (candidate) {
         title = candidate.title;
         description = candidate.description?.slice(0, 160) || "";
-        pageUrl = `/candidato/${listingId}`;
       }
     }
 
-    const baseUrl = "https://group-biz-link.lovable.app";
-
+    // Return static HTML with OG tags for crawlers - NO redirect
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -80,7 +117,7 @@ Deno.serve(async (req) => {
   <title>${title} - SOG Marketplace</title>
   <meta name="title" content="${title}">
   <meta name="description" content="${description}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="product">
   <meta property="og:url" content="${baseUrl}${pageUrl}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
@@ -88,17 +125,19 @@ Deno.serve(async (req) => {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="SOG Marketplace">
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="${baseUrl}${pageUrl}">
-  <meta property="twitter:title" content="${title}">
-  <meta property="twitter:description" content="${description}">
-  <meta property="twitter:image" content="${imageUrl}">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="${baseUrl}${pageUrl}">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${imageUrl}">
   <meta property="og:image:alt" content="${title}">
-  <meta http-equiv="refresh" content="0;url=${baseUrl}${pageUrl}">
-  <script>window.location.href = "${baseUrl}${pageUrl}";</script>
 </head>
 <body>
-  <p>Redirecionando para ${title}...</p>
+  <h1>${title}</h1>
+  <p>${description}</p>
+  <img src="${imageUrl}" alt="${title}" />
+  <a href="${baseUrl}${pageUrl}">Ver no SOG Marketplace</a>
 </body>
 </html>`;
 
@@ -106,6 +145,7 @@ Deno.serve(async (req) => {
       headers: {
         ...corsHeaders,
         "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "public, max-age=3600",
       },
     });
   } catch (error) {
