@@ -1,24 +1,22 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-serve(async (req) => {
-  // Handle CORS preflight requests
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
     const url = new URL(req.url);
     const listingId = url.searchParams.get("id");
-    const type = url.searchParams.get("type") || "listing"; // listing, job, candidate
+    const type = url.searchParams.get("type") || "listing";
 
     if (!listingId) {
-      return new Response("Missing id parameter", { status: 400 });
+      return new Response("Missing id parameter", { status: 400, headers: corsHeaders });
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -33,23 +31,17 @@ serve(async (req) => {
     if (type === "listing") {
       const { data: listing } = await supabase
         .from("listings")
-        .select(`
-          *,
-          images:listing_images(*)
-        `)
+        .select(`*, images:listing_images(*)`)
         .eq("id", listingId)
         .single();
 
       if (listing) {
         title = listing.title;
         description = listing.description?.slice(0, 160) || "";
-        
-        // Get primary image or first image
         const primaryImage = listing.images?.find((img: any) => img.is_primary) || listing.images?.[0];
         if (primaryImage) {
           imageUrl = primaryImage.url;
         }
-        
         pageUrl = `/anuncio/${listingId}`;
       }
     } else if (type === "job") {
@@ -78,10 +70,7 @@ serve(async (req) => {
       }
     }
 
-    // Get the base URL from request or use default
-    const baseUrl = url.origin.includes("supabase") 
-      ? "https://group-biz-link.lovable.app" 
-      : url.origin;
+    const baseUrl = "https://group-biz-link.lovable.app";
 
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -89,12 +78,8 @@ serve(async (req) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${title} - SOG Marketplace</title>
-  
-  <!-- Primary Meta Tags -->
   <meta name="title" content="${title}">
   <meta name="description" content="${description}">
-  
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="${baseUrl}${pageUrl}">
   <meta property="og:title" content="${title}">
@@ -103,18 +88,12 @@ serve(async (req) => {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="SOG Marketplace">
-  
-  <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="${baseUrl}${pageUrl}">
   <meta property="twitter:title" content="${title}">
   <meta property="twitter:description" content="${description}">
   <meta property="twitter:image" content="${imageUrl}">
-  
-  <!-- WhatsApp -->
   <meta property="og:image:alt" content="${title}">
-  
-  <!-- Redirect to the actual page -->
   <meta http-equiv="refresh" content="0;url=${baseUrl}${pageUrl}">
   <script>window.location.href = "${baseUrl}${pageUrl}";</script>
 </head>

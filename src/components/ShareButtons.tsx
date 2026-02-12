@@ -16,15 +16,16 @@ interface ShareButtonsProps {
   title: string;
   description: string;
   url?: string;
+  type?: 'listing' | 'job' | 'candidate';
 }
 
-export function ShareButtons({ listingId, title, description, url }: ShareButtonsProps) {
+export function ShareButtons({ listingId, title, description, url, type = 'listing' }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   
-  // Use the og-image edge function URL for sharing to ensure proper Open Graph meta tags
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const ogShareUrl = `${supabaseUrl}/functions/v1/og-image?id=${listingId}&type=listing`;
-  const directUrl = url || `${window.location.origin}/anuncio/${listingId}`;
+  const ogShareUrl = `${supabaseUrl}/functions/v1/og-image?id=${listingId}&type=${type}`;
+  const routePrefix = type === 'job' ? '/vaga' : type === 'candidate' ? '/candidato' : '/anuncio';
+  const directUrl = url || `${window.location.origin}${routePrefix}/${listingId}`;
   const shareText = `${title}\n\n${description.slice(0, 100)}${description.length > 100 ? '...' : ''}`;
   
   const trackShare = async (platform: SharePlatform) => {
