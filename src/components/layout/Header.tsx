@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
+import { ShareAppButton } from '@/components/ShareAppButton';
 
 const navLinks = [
   { href: '/', label: 'Início', icon: Home },
@@ -74,6 +75,7 @@ export function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2">
+          <ShareAppButton />
           {user ? (
             <>
               <Button 
@@ -157,6 +159,7 @@ export function Header() {
               </nav>
 
               <div className="mt-auto pt-4 border-t space-y-2">
+                <ShareAppButton />
                 {user ? (
                   <>
                     <Button 
