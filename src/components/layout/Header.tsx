@@ -9,7 +9,6 @@ import {
   Package, 
   Briefcase, 
   Users, 
-  Settings, 
   LogOut, 
   LogIn,
   Plus,
@@ -18,12 +17,13 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { ShareAppButton } from '@/components/ShareAppButton';
+import itudoLogo from '@/assets/itudo-logo.png';
 
 const navLinks = [
   { href: '/', label: 'Início', icon: Home },
   { href: '/marketplace', label: 'Marketplace', icon: Package },
   { href: '/vagas', label: 'Vagas', icon: Briefcase },
-  { href: '/candidatos', label: 'Candidatos', icon: Users },
+  { href: '/candidatos', label: 'Talentos', icon: Users },
 ];
 
 export function Header() {
@@ -42,11 +42,9 @@ export function Header() {
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-gradient-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-lg">S</span>
-          </div>
+          <img src={itudoLogo} alt="iTudo" className="h-9 w-9 rounded-lg object-cover" />
           <span className="font-display font-bold text-xl hidden sm:block">
-            SOG Marketplace
+            iTudo
           </span>
         </Link>
 
@@ -129,7 +127,10 @@ export function Header() {
           <SheetContent side="right" className="w-80">
             <div className="flex flex-col h-full">
               <div className="flex items-center justify-between pb-4 border-b">
-                <span className="font-display font-bold text-lg">Menu</span>
+                <div className="flex items-center gap-2">
+                  <img src={itudoLogo} alt="iTudo" className="h-8 w-8 rounded-lg object-cover" />
+                  <span className="font-display font-bold text-lg">iTudo</span>
+                </div>
                 <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
                   <X className="h-5 w-5" />
                 </Button>
