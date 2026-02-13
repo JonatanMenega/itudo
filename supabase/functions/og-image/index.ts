@@ -5,7 +5,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Bot/crawler user agents that read OG tags
 const BOT_USER_AGENTS = [
   "facebookexternalhit",
   "Facebot",
@@ -47,13 +46,11 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const baseUrl = "https://group-biz-link.lovable.app";
 
-    // Build the page URL for redirect
     let pageUrl = "";
     if (type === "listing") pageUrl = `/anuncio/${listingId}`;
     else if (type === "job") pageUrl = `/vaga/${listingId}`;
     else if (type === "candidate") pageUrl = `/candidato/${listingId}`;
 
-    // If NOT a bot, redirect immediately to the app page
     if (!isBot(userAgent)) {
       return new Response(null, {
         status: 302,
@@ -64,10 +61,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    // For bots/crawlers: fetch data and return HTML with OG meta tags (NO redirect)
-    let title = "SOG Marketplace";
-    let description = "Encontre produtos e serviços do grupo SOG";
-    let imageUrl = `${baseUrl}/placeholder.svg`;
+    let title = "iTudo - Aqui você encontra tudo o que precisa";
+    let description = "Produtos, serviços, vagas e banco de talentos em um só lugar.";
+    let imageUrl = `${baseUrl}/og-image.png`;
 
     if (type === "listing") {
       const { data: listing } = await supabase
@@ -108,23 +104,22 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Return static HTML with OG tags for crawlers - NO redirect
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} - SOG Marketplace</title>
+  <title>${title} - iTudo</title>
   <meta name="title" content="${title}">
   <meta name="description" content="${description}">
-  <meta property="og:type" content="product">
+  <meta property="og:type" content="website">
   <meta property="og:url" content="${baseUrl}${pageUrl}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${imageUrl}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:site_name" content="SOG Marketplace">
+  <meta property="og:site_name" content="iTudo">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="${baseUrl}${pageUrl}">
@@ -137,7 +132,7 @@ Deno.serve(async (req) => {
   <h1>${title}</h1>
   <p>${description}</p>
   <img src="${imageUrl}" alt="${title}" />
-  <a href="${baseUrl}${pageUrl}">Ver no SOG Marketplace</a>
+  <a href="${baseUrl}${pageUrl}">Ver no iTudo</a>
 </body>
 </html>`;
 
