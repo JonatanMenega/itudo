@@ -6,24 +6,28 @@ const corsHeaders = {
 };
 
 const BOT_USER_AGENTS = [
-  "facebookexternalhit",
-  "Facebot",
-  "Twitterbot",
-  "WhatsApp",
-  "LinkedInBot",
-  "TelegramBot",
-  "Slackbot",
-  "Discordbot",
-  "Googlebot",
-  "bingbot",
-  "Applebot",
-  "Pinterestbot",
+  "facebookexternalhit", "Facebot", "Twitterbot", "WhatsApp",
+  "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot",
+  "Googlebot", "bingbot", "Applebot", "Pinterestbot",
 ];
 
 function isBot(userAgent: string): boolean {
   return BOT_USER_AGENTS.some((bot) =>
     userAgent.toLowerCase().includes(bot.toLowerCase())
   );
+}
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function formatCurrency(value: number): string {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
 }
 
 Deno.serve(async (req) => {
@@ -54,31 +58,57 @@ Deno.serve(async (req) => {
     if (!isBot(userAgent)) {
       return new Response(null, {
         status: 302,
-        headers: {
-          ...corsHeaders,
-          "Location": `${baseUrl}${pageUrl}`,
-        },
+        headers: { ...corsHeaders, "Location": `${baseUrl}${pageUrl}` },
       });
     }
 
     let title = "iTudo - Aqui você encontra tudo o que precisa";
     let description = "Produtos, serviços, vagas e banco de talentos em um só lugar.";
     let imageUrl = `${baseUrl}/og-image.png`;
+    let extraInfo = "";
+    const allImages: string[] = [];
 
     if (type === "listing") {
       const { data: listing } = await supabase
         .from("listings")
-        .select(`*, images:listing_images(*)`)
+        .select(`*, images:listing_images(*), category:categories(*)`)
         .eq("id", listingId)
         .single();
+      
+      let profileName = "";
+      if (listing?.user_id) {
+        const { data: prof } = await supabase
+          .from("profiles")
+          .select("name")
+          .eq("user_id", listing.user_id)
+          .single();
+        if (prof) profileName = prof.name;
+      }
 
       if (listing) {
         title = listing.title;
-        description = listing.description?.slice(0, 160) || "";
-        const primaryImage = listing.images?.find((img: any) => img.is_primary) || listing.images?.[0];
-        if (primaryImage) {
-          imageUrl = primaryImage.url;
+        description = listing.description || "";
+        
+        // Get all images
+        const sortedImages = (listing.images || []).sort((a: any, b: any) => 
+          (b.is_primary ? 1 : 0) - (a.is_primary ? 1 : 0)
+        );
+        
+        if (sortedImages.length > 0) {
+          imageUrl = sortedImages[0].url;
+          sortedImages.forEach((img: any) => allImages.push(img.url));
         }
+
+        const parts: string[] = [];
+        if (listing.type === "produto") parts.push("📦 Produto");
+        else parts.push("🔧 Serviço");
+        if (listing.category?.name) parts.push(`📂 ${listing.category.name}`);
+        if (listing.price) parts.push(`💰 ${formatCurrency(listing.price)}`);
+        if (listing.city || listing.region) {
+          parts.push(`📍 ${[listing.city, listing.region].filter(Boolean).join(", ")}`);
+        }
+        if (profileName) parts.push(`👤 ${profileName}`);
+        extraInfo = parts.join(" | ");
       }
     } else if (type === "job") {
       const { data: job } = await supabase
@@ -88,8 +118,33 @@ Deno.serve(async (req) => {
         .single();
 
       if (job) {
-        title = `Vaga: ${job.title}`;
-        description = job.description?.slice(0, 160) || "";
+        title = `💼 Vaga: ${job.title}`;
+        description = job.description || "";
+        
+        const parts: string[] = [];
+        if (job.company_name) parts.push(`🏢 ${job.company_name}`);
+        if (job.job_type) {
+          const typeMap: Record<string, string> = {
+            "full-time": "Tempo integral",
+            "part-time": "Meio período",
+            "contract": "Contrato",
+            "freelance": "Freelance",
+            "internship": "Estágio",
+          };
+          parts.push(`📋 ${typeMap[job.job_type] || job.job_type}`);
+        }
+        if (job.city || job.region) {
+          parts.push(`📍 ${[job.city, job.region].filter(Boolean).join(", ")}`);
+        }
+        if (job.salary_min || job.salary_max) {
+          const salary = job.salary_min && job.salary_max
+            ? `${formatCurrency(job.salary_min)} - ${formatCurrency(job.salary_max)}`
+            : formatCurrency(job.salary_min || job.salary_max);
+          parts.push(`💰 ${salary}`);
+        }
+        if (job.requirements) parts.push(`📝 Requisitos: ${job.requirements.slice(0, 100)}`);
+        if (job.benefits) parts.push(`🎁 Benefícios: ${job.benefits.slice(0, 100)}`);
+        extraInfo = parts.join(" | ");
       }
     } else if (type === "candidate") {
       const { data: candidate } = await supabase
@@ -99,40 +154,70 @@ Deno.serve(async (req) => {
         .single();
 
       if (candidate) {
-        title = candidate.title;
-        description = candidate.description?.slice(0, 160) || "";
+        title = `👤 ${candidate.title}`;
+        description = candidate.description || "";
+        
+        const parts: string[] = [];
+        if (candidate.city || candidate.region) {
+          parts.push(`📍 ${[candidate.city, candidate.region].filter(Boolean).join(", ")}`);
+        }
+        if (candidate.experience_years) parts.push(`🏆 ${candidate.experience_years} anos de experiência`);
+        if (candidate.education) parts.push(`🎓 ${candidate.education}`);
+        if (candidate.skills?.length) parts.push(`🛠️ ${candidate.skills.slice(0, 5).join(", ")}`);
+        if (candidate.salary_expectation) parts.push(`💰 ${formatCurrency(candidate.salary_expectation)}`);
+        const availMap: Record<string, string> = {
+          immediate: "Imediata",
+          "15days": "15 dias",
+          "30days": "30 dias",
+          negotiable: "Negociável",
+        };
+        if (candidate.availability) parts.push(`⏰ Disponibilidade: ${availMap[candidate.availability] || candidate.availability}`);
+        extraInfo = parts.join(" | ");
       }
     }
+
+    const safeTitle = escapeHtml(title);
+    const safeDesc = escapeHtml(description.slice(0, 300));
+    const safeExtra = escapeHtml(extraInfo);
+    const ogDesc = escapeHtml(description.slice(0, 160));
+
+    // Build additional og:image tags for multiple images
+    const additionalImageTags = allImages.slice(1).map(
+      (img) => `  <meta property="og:image" content="${escapeHtml(img)}">`
+    ).join("\n");
 
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${title} - iTudo</title>
-  <meta name="title" content="${title}">
-  <meta name="description" content="${description}">
+  <title>${safeTitle} - iTudo</title>
+  <meta name="title" content="${safeTitle} - iTudo">
+  <meta name="description" content="${ogDesc}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${baseUrl}${pageUrl}">
-  <meta property="og:title" content="${title}">
-  <meta property="og:description" content="${description}">
+  <meta property="og:title" content="${safeTitle}">
+  <meta property="og:description" content="${ogDesc}">
   <meta property="og:image" content="${imageUrl}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+${additionalImageTags}
   <meta property="og:site_name" content="iTudo">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="${baseUrl}${pageUrl}">
-  <meta name="twitter:title" content="${title}">
-  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:title" content="${safeTitle}">
+  <meta name="twitter:description" content="${ogDesc}">
   <meta name="twitter:image" content="${imageUrl}">
-  <meta property="og:image:alt" content="${title}">
+  <meta property="og:image:alt" content="${safeTitle}">
 </head>
-<body>
-  <h1>${title}</h1>
-  <p>${description}</p>
-  <img src="${imageUrl}" alt="${title}" />
-  <a href="${baseUrl}${pageUrl}">Ver no iTudo</a>
+<body style="font-family:sans-serif;max-width:800px;margin:0 auto;padding:20px;">
+  <h1 style="font-size:28px;margin-bottom:10px;">${safeTitle}</h1>
+  ${safeExtra ? `<p style="font-size:16px;color:#555;margin-bottom:16px;">${safeExtra}</p>` : ""}
+  <img src="${imageUrl}" alt="${safeTitle}" style="width:100%;max-width:800px;height:auto;border-radius:8px;margin-bottom:16px;" />
+  ${allImages.slice(1).map((img) => `<img src="${escapeHtml(img)}" alt="${safeTitle}" style="width:48%;max-width:390px;height:auto;border-radius:8px;margin:4px;display:inline-block;" />`).join("\n  ")}
+  <p style="font-size:16px;line-height:1.6;white-space:pre-wrap;">${safeDesc}</p>
+  <a href="${baseUrl}${pageUrl}" style="display:inline-block;padding:12px 24px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;margin-top:16px;font-size:16px;">Ver no iTudo</a>
 </body>
 </html>`;
 
