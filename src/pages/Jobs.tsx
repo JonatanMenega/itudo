@@ -11,7 +11,8 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useJobListings } from '@/hooks/useJobs';
 import { useAuth } from '@/hooks/useAuth';
-import { 
+import { useToast } from '@/hooks/use-toast';
+import {
   Search, 
   Plus, 
   Briefcase, 
@@ -28,7 +29,8 @@ import { JOB_TYPE_LABELS, type JobType } from '@/types/jobs';
 
 export default function Jobs() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, profile } = useAuth();
+  const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [jobType, setJobType] = useState<string>('');
 
@@ -47,11 +49,32 @@ export default function Jobs() {
     return 'A combinar';
   };
 
-  const contactWhatsApp = (whatsapp?: string, title?: string) => {
-    if (!whatsapp) return;
+  const handleApply = (whatsapp?: string, title?: string) => {
+    if (!isAuthenticated) {
+      navigate('/auth');
+      return;
+    }
+    if (!whatsapp) {
+      toast({ title: 'Contato indisponível', description: 'O anunciante não possui WhatsApp cadastrado.', variant: 'destructive' });
+      return;
+    }
+    if (!profile) {
+      toast({ title: 'Perfil incompleto', description: 'Complete seu cadastro antes de se candidatar.', variant: 'destructive' });
+      return;
+    }
     const phone = whatsapp.replace(/\D/g, '');
-    const message = encodeURIComponent(`Olá! Vi a vaga "${title}" no SOG Marketplace e tenho interesse.`);
+    const message = encodeURIComponent(
+      `🔔 *Nova Candidatura - iTudo*\n\n` +
+      `Vaga: *${title}*\n\n` +
+      `👤 *Dados do Candidato:*\n` +
+      `Nome: ${profile.name}\n` +
+      `WhatsApp: ${profile.whatsapp}\n` +
+      `Cidade: ${profile.city || 'Não informada'}\n` +
+      `Região: ${profile.region || 'Não informada'}\n\n` +
+      `Olá! Tenho interesse nesta vaga e gostaria de me candidatar.`
+    );
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+    toast({ title: 'Candidatura enviada!', description: 'Uma mensagem foi aberta no WhatsApp com seus dados.' });
   };
 
   return (
@@ -197,7 +220,7 @@ export default function Jobs() {
                       <CardFooter className="pt-2 flex gap-2">
                         <Button 
                           className="gap-2"
-                          onClick={() => contactWhatsApp(job.profile?.whatsapp, job.title)}
+                          onClick={() => handleApply(job.profile?.whatsapp, job.title)}
                         >
                           <MessageCircle className="h-4 w-4" />
                           Candidatar-se
