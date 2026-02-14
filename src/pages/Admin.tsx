@@ -31,6 +31,17 @@ import { ptBR } from 'date-fns/locale';
 import type { Listing } from '@/types/marketplace';
 import type { JobListing, JobCandidate } from '@/types/jobs';
 
+interface Profile {
+  id: string;
+  name: string;
+  whatsapp: string;
+  city?: string | null;
+  region?: string | null;
+  user_id?: string | null;
+  is_blocked?: boolean | null;
+  created_at: string;
+}
+
 interface Stats {
   totalListings: number;
   activeListings: number;
@@ -48,6 +59,7 @@ export default function Admin() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [jobs, setJobs] = useState<JobListing[]>([]);
   const [candidates, setCandidates] = useState<JobCandidate[]>([]);
+  const [users, setUsers] = useState<Profile[]>([]);
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -84,15 +96,17 @@ export default function Admin() {
       });
 
       // Fetch detailed data
-      const [listingsDataRes, jobsDataRes, candidatesDataRes] = await Promise.all([
+      const [listingsDataRes, jobsDataRes, candidatesDataRes, usersDataRes] = await Promise.all([
         supabase.from('listings').select('*, category:categories(*), profile:profiles(*)').order('created_at', { ascending: false }).limit(50),
         supabase.from('job_listings').select('*').order('created_at', { ascending: false }).limit(50),
         supabase.from('job_candidates').select('*, profile:profiles(*)').order('created_at', { ascending: false }).limit(50),
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }),
       ]);
 
       setListings((listingsDataRes.data || []) as unknown as Listing[]);
       setJobs((jobsDataRes.data || []) as unknown as JobListing[]);
       setCandidates((candidatesDataRes.data || []) as unknown as JobCandidate[]);
+      setUsers((usersDataRes.data || []) as unknown as Profile[]);
     } catch (error) {
       console.error('Error fetching admin data:', error);
     } finally {
@@ -151,6 +165,12 @@ export default function Admin() {
   const filteredJobs = jobs.filter(j => 
     j.title.toLowerCase().includes(search.toLowerCase()) ||
     j.description.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const filteredUsers = users.filter(u =>
+    u.name.toLowerCase().includes(search.toLowerCase()) ||
+    u.whatsapp.includes(search) ||
+    (u.city || '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -255,6 +275,10 @@ export default function Admin() {
             <TabsTrigger value="candidates" className="gap-2">
               <Users className="h-4 w-4" />
               Candidatos ({stats?.totalCandidates})
+            </TabsTrigger>
+            <TabsTrigger value="users" className="gap-2">
+              <Users className="h-4 w-4" />
+              Usuários ({stats?.totalUsers})
             </TabsTrigger>
           </TabsList>
 
@@ -409,6 +433,50 @@ export default function Admin() {
                   ))}
                   {candidates.length === 0 && (
                     <p className="text-center text-muted-foreground py-8">Nenhum candidato encontrado</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="users" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Usuários da Plataforma ({filteredUsers.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {filteredUsers.map((user) => (
+                    <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold">{user.name}</h3>
+                          {user.is_blocked && (
+                            <Badge variant="destructive">Bloqueado</Badge>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1">📱 {user.whatsapp}</span>
+                          {user.city && <span className="flex items-center gap-1">📍 {[user.city, user.region].filter(Boolean).join(', ')}</span>}
+                          <span>
+                            Cadastro: {formatDistanceToNow(new Date(user.created_at), { addSuffix: true, locale: ptBR })}
+                          </span>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          const phone = user.whatsapp.replace(/\D/g, '');
+                          window.open(`https://wa.me/${phone}`, '_blank');
+                        }}
+                      >
+                        WhatsApp
+                      </Button>
+                    </div>
+                  ))}
+                  {filteredUsers.length === 0 && (
+                    <p className="text-center text-muted-foreground py-8">Nenhum usuário encontrado</p>
                   )}
                 </div>
               </CardContent>
