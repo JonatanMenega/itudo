@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
+import { ShareButtons } from '@/components/ShareButtons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -217,14 +218,20 @@ export default function Candidates() {
                           </span>
                         </div>
                       </CardContent>
-                      <CardFooter className="pt-2">
+                      <CardFooter className="pt-2 flex gap-2">
                         <Button 
-                          className="w-full gap-2"
+                          className="flex-1 gap-2"
                           onClick={() => contactWhatsApp(candidate.profile?.whatsapp, candidate.profile?.name)}
                         >
                           <MessageCircle className="h-4 w-4" />
-                          Entrar em Contato
+                          Contato
                         </Button>
+                        <ShareButtons
+                          listingId={candidate.id}
+                          title={candidate.title}
+                          description={candidate.description}
+                          type="candidate"
+                        />
                       </CardFooter>
                     </Card>
                   </motion.div>
