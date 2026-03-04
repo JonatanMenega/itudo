@@ -17,6 +17,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { ShareAppButton } from '@/components/ShareAppButton';
+import { InstallAppButton } from '@/components/InstallAppButton';
 import itudoLogo from '@/assets/itudo-logo.png';
 
 const navLinks = [
@@ -73,6 +74,7 @@ export function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2">
+          <InstallAppButton />
           <ShareAppButton />
           {user ? (
             <>
@@ -160,7 +162,10 @@ export function Header() {
               </nav>
 
               <div className="mt-auto pt-4 border-t space-y-2">
-                <ShareAppButton />
+                <div className="flex gap-2">
+                  <InstallAppButton />
+                  <ShareAppButton />
+                </div>
                 {user ? (
                   <>
                     <Button 
