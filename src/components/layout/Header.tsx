@@ -17,6 +17,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { ShareAppButton } from '@/components/ShareAppButton';
+import { InstallAppButton } from '@/components/InstallAppButton';
 import itudoLogo from '@/assets/itudo-logo.png';
 
 const navLinks = [
