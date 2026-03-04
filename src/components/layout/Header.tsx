@@ -162,10 +162,11 @@ export function Header() {
               </nav>
 
               <div className="mt-auto pt-4 border-t space-y-2">
-              <div className="flex gap-2">
+                <div className="flex gap-2">
                   <InstallAppButton />
                   <ShareAppButton />
                 </div>
+                {user ? (
                   <>
                     <Button 
                       className="w-full gap-2"
