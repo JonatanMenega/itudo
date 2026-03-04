@@ -74,6 +74,7 @@ export function Header() {
 
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2">
+          <InstallAppButton />
           <ShareAppButton />
           {user ? (
             <>
