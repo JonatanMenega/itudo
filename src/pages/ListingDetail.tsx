@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useListing } from "@/hooks/useListings";
+import { useAuth } from "@/hooks/useAuth";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { AuthGate } from "@/components/AuthGate";
+import { VideoPlayer } from "@/components/VideoPlayer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -15,6 +18,7 @@ import { Helmet } from "react-helmet-async";
 export default function ListingDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
   const { data: listing, isLoading, error } = useListing(id || "");
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
@@ -45,12 +49,13 @@ export default function ListingDetail() {
   }
 
   const images = listing.images || [];
+  const videos = listing.videos || [];
   const currentImage = images[currentImageIndex];
   const primaryImage = images.find(img => img.is_primary) || images[0];
 
   const contactWhatsApp = () => {
     const phone = listing.profile?.whatsapp?.replace(/\D/g, '');
-    const message = encodeURIComponent(`Olá! Vi seu anúncio "${listing.title}" no marketplace e tenho interesse.`);
+    const message = encodeURIComponent(`Olá! Vi seu anúncio "${listing.title}" no iTudo e tenho interesse.`);
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
   };
 
@@ -68,10 +73,8 @@ export default function ListingDetail() {
   return (
     <>
       <Helmet>
-        <title>{listing.title} - SOG Marketplace</title>
+        <title>{listing.title} - iTudo</title>
         <meta name="description" content={listing.description?.slice(0, 160)} />
-        
-        {/* Open Graph */}
         <meta property="og:type" content="product" />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:title" content={listing.title} />
@@ -79,9 +82,7 @@ export default function ListingDetail() {
         <meta property="og:image" content={ogImageUrl} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:site_name" content="SOG Marketplace" />
-        
-        {/* Twitter */}
+        <meta property="og:site_name" content="iTudo" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={listing.title} />
         <meta name="twitter:description" content={listing.description?.slice(0, 160)} />
@@ -92,7 +93,6 @@ export default function ListingDetail() {
         <Header />
 
         <main className="flex-1 container py-8">
-          {/* Back button */}
           <Button
             variant="ghost"
             className="mb-4 gap-2"
@@ -103,11 +103,11 @@ export default function ListingDetail() {
           </Button>
 
           <div className="grid lg:grid-cols-2 gap-8">
-            {/* Galeria de imagens */}
+            {/* Gallery */}
             <div className="space-y-4">
               {images.length > 0 ? (
                 <>
-                  <div className="relative aspect-square bg-muted rounded-lg overflow-hidden">
+                  <div className="relative aspect-square bg-muted rounded-2xl overflow-hidden shadow-lg">
                     <img
                       src={currentImage?.url}
                       alt={listing.title}
@@ -120,28 +120,34 @@ export default function ListingDetail() {
                         <button
                           key={img.id}
                           onClick={() => setCurrentImageIndex(index)}
-                          className={`flex-shrink-0 w-20 h-20 rounded border-2 overflow-hidden ${
-                            index === currentImageIndex ? 'border-primary' : 'border-transparent'
+                          className={`flex-shrink-0 w-20 h-20 rounded-lg border-2 overflow-hidden transition-all ${
+                            index === currentImageIndex ? 'border-primary shadow-md' : 'border-transparent opacity-70 hover:opacity-100'
                           }`}
                         >
-                          <img
-                            src={img.url}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
+                          <img src={img.url} alt="" className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>
                   )}
                 </>
               ) : (
-                <div className="aspect-square bg-muted rounded-lg flex items-center justify-center text-muted-foreground">
-                  Sem imagem
+                <div className="aspect-square bg-muted rounded-2xl flex items-center justify-center">
+                  <span className="text-6xl">📦</span>
+                </div>
+              )}
+
+              {/* Videos */}
+              {videos.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-semibold text-lg">Vídeos</h3>
+                  {videos.map((video) => (
+                    <VideoPlayer key={video.id} video={video} />
+                  ))}
                 </div>
               )}
             </div>
 
-            {/* Detalhes do anúncio */}
+            {/* Details */}
             <div className="space-y-6">
               <div>
                 <div className="flex flex-wrap gap-2 mb-3">
@@ -162,7 +168,6 @@ export default function ListingDetail() {
                 )}
               </div>
 
-              {/* Descrição */}
               <div>
                 <h2 className="font-semibold text-lg mb-2">Descrição</h2>
                 <p className="text-muted-foreground whitespace-pre-wrap">
@@ -170,7 +175,6 @@ export default function ListingDetail() {
                 </p>
               </div>
 
-              {/* Informações */}
               <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                 {(listing.city || listing.region) && (
                   <span className="flex items-center gap-1">
@@ -195,25 +199,35 @@ export default function ListingDetail() {
                 </span>
               </div>
 
-              {/* Anunciante */}
+              {/* Advertiser */}
               {listing.profile && (
                 <div className="border-t pt-4">
                   <h3 className="font-semibold mb-2">Anunciante</h3>
-                  <p className="text-muted-foreground">{listing.profile.name}</p>
-                  {listing.profile.city && (
-                    <p className="text-sm text-muted-foreground">
-                      {[listing.profile.city, listing.profile.region].filter(Boolean).join(', ')}
-                    </p>
+                  {isAuthenticated ? (
+                    <>
+                      <p className="text-muted-foreground">{listing.profile.name}</p>
+                      {listing.profile.city && (
+                        <p className="text-sm text-muted-foreground">
+                          {[listing.profile.city, listing.profile.region].filter(Boolean).join(', ')}
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Faça login para ver os dados do anunciante</p>
                   )}
                 </div>
               )}
 
-              {/* Ações */}
+              {/* Actions */}
               <div className="flex gap-3 pt-4 border-t">
-                <Button className="flex-1 gap-2" size="lg" onClick={contactWhatsApp}>
-                  <MessageCircle className="h-5 w-5" />
-                  Falar com o anunciante
-                </Button>
+                {isAuthenticated ? (
+                  <Button className="flex-1 gap-2" size="lg" onClick={contactWhatsApp}>
+                    <MessageCircle className="h-5 w-5" />
+                    Falar com o anunciante
+                  </Button>
+                ) : (
+                  <AuthGate className="flex-1 h-11" message="Login para contatar" />
+                )}
                 <ShareButtons
                   listingId={listing.id}
                   title={listing.title}

@@ -20,6 +20,15 @@ export interface Category {
   created_at: string;
 }
 
+export interface ListingVideo {
+  id: string;
+  listing_id: string;
+  url: string;
+  video_type: 'upload' | 'external';
+  thumbnail_url?: string;
+  created_at: string;
+}
+
 export interface Listing {
   id: string;
   user_id: string;
@@ -39,6 +48,7 @@ export interface Listing {
   expires_at?: string;
   category?: Category;
   images?: ListingImage[];
+  videos?: ListingVideo[];
   profile?: Profile;
 }
 

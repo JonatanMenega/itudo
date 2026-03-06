@@ -281,6 +281,41 @@ export type Database = {
           },
         ]
       }
+      listing_videos: {
+        Row: {
+          created_at: string
+          id: string
+          listing_id: string
+          thumbnail_url: string | null
+          url: string
+          video_type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          listing_id: string
+          thumbnail_url?: string | null
+          url: string
+          video_type?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          listing_id?: string
+          thumbnail_url?: string | null
+          url?: string
+          video_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_videos_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listings: {
         Row: {
           category_id: string

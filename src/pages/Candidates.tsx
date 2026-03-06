@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { ShareButtons } from '@/components/ShareButtons';
+import { AuthGate } from '@/components/AuthGate';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -46,7 +47,7 @@ export default function Candidates() {
   const contactWhatsApp = (whatsapp?: string, name?: string) => {
     if (!whatsapp) return;
     const phone = whatsapp.replace(/\D/g, '');
-    const message = encodeURIComponent(`Olá ${name}! Vi seu perfil no SOG Marketplace e tenho interesse em conversar.`);
+    const message = encodeURIComponent(`Olá ${name}! Vi seu perfil no iTudo e tenho interesse em conversar.`);
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
   };
 
@@ -154,9 +155,11 @@ export default function Candidates() {
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <h3 className="text-lg font-semibold line-clamp-1">{candidate.title}</h3>
-                            <p className="text-sm text-muted-foreground">
-                              {candidate.profile?.name}
-                            </p>
+                            {isAuthenticated && (
+                              <p className="text-sm text-muted-foreground">
+                                {candidate.profile?.name}
+                              </p>
+                            )}
                           </div>
                           <Badge variant="outline" className="shrink-0">
                             {AVAILABILITY_LABELS[candidate.availability as Availability]}
@@ -219,13 +222,17 @@ export default function Candidates() {
                         </div>
                       </CardContent>
                       <CardFooter className="pt-2 flex gap-2">
-                        <Button 
-                          className="flex-1 gap-2"
-                          onClick={() => contactWhatsApp(candidate.profile?.whatsapp, candidate.profile?.name)}
-                        >
-                          <MessageCircle className="h-4 w-4" />
-                          Contato
-                        </Button>
+                        {isAuthenticated ? (
+                          <Button 
+                            className="flex-1 gap-2"
+                            onClick={() => contactWhatsApp(candidate.profile?.whatsapp, candidate.profile?.name)}
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                            Contato
+                          </Button>
+                        ) : (
+                          <AuthGate className="flex-1" message="Login p/ contato" />
+                        )}
                         <ShareButtons
                           listingId={candidate.id}
                           title={candidate.title}
