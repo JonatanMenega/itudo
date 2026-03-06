@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Listing, Category, Profile, ListingImage } from "@/types/marketplace";
+import type { Listing, Category, Profile, ListingImage, ListingVideo } from "@/types/marketplace";
 
 interface ListingWithRelations {
   id: string;
@@ -21,6 +21,7 @@ interface ListingWithRelations {
   expires_at: string | null;
   category: Category | null;
   images: ListingImage[];
+  videos: ListingVideo[];
   profiles: Profile | null;
 }
 
@@ -44,6 +45,7 @@ function mapToListing(item: ListingWithRelations): Listing {
     expires_at: item.expires_at ?? undefined,
     category: item.category ?? undefined,
     images: item.images,
+    videos: item.videos || [],
     profile: item.profiles ?? undefined,
   };
 }
@@ -63,7 +65,8 @@ export function useListings(filters?: {
         .select(`
           *,
           category:categories(*),
-          images:listing_images(*)
+          images:listing_images(*),
+          videos:listing_videos(*)
         `)
         .eq('status', 'active')
         .order('created_at', { ascending: false });
@@ -122,7 +125,8 @@ export function useListing(id: string) {
         .select(`
           *,
           category:categories(*),
-          images:listing_images(*)
+          images:listing_images(*),
+          videos:listing_videos(*)
         `)
         .eq('id', id)
         .single();
@@ -178,7 +182,8 @@ export function useMyListings() {
         .select(`
           *,
           category:categories(*),
-          images:listing_images(*)
+          images:listing_images(*),
+          videos:listing_videos(*)
         `)
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });

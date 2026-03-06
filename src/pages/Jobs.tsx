@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { ShareButtons } from '@/components/ShareButtons';
+import { AuthGate } from '@/components/AuthGate';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -90,7 +91,7 @@ export default function Jobs() {
                 Vagas de Emprego
               </h1>
               <p className="text-primary-foreground/80">
-                Encontre oportunidades de trabalho no setor SOG ou publique sua vaga.
+                Encontre oportunidades de trabalho ou publique sua vaga.
               </p>
             </div>
           </div>
@@ -218,13 +219,17 @@ export default function Jobs() {
                         </div>
                       </CardContent>
                       <CardFooter className="pt-2 flex gap-2">
-                        <Button 
-                          className="gap-2"
-                          onClick={() => handleApply(job.profile?.whatsapp, job.title)}
-                        >
-                          <MessageCircle className="h-4 w-4" />
-                          Candidatar-se
-                        </Button>
+                        {isAuthenticated ? (
+                          <Button 
+                            className="gap-2"
+                            onClick={() => handleApply(job.profile?.whatsapp, job.title)}
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                            Candidatar-se
+                          </Button>
+                        ) : (
+                          <AuthGate message="Login para candidatar-se" />
+                        )}
                         <ShareButtons
                           listingId={job.id}
                           title={`Vaga: ${job.title}`}

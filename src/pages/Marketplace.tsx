@@ -1,9 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -16,7 +16,8 @@ import { ListingDialog } from "@/components/ListingDialog";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { useListings, useCategories } from "@/hooks/useListings";
-import { Search, Plus, Package, Briefcase, LayoutGrid, MapPin, X } from "lucide-react";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import { Search, Plus, Package, Briefcase, LayoutGrid, MapPin, X, Navigation } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import type { Listing } from "@/types/marketplace";
@@ -24,6 +25,7 @@ import type { Listing } from "@/types/marketplace";
 export default function Marketplace() {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const geo = useGeolocation();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
   const [selectedType, setSelectedType] = useState<'produto' | 'servico' | undefined>();
@@ -31,16 +33,32 @@ export default function Marketplace() {
   const [selectedRegion, setSelectedRegion] = useState<string | undefined>();
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   
-  // Buscar todos os listings primeiro para extrair localidades únicas
+  // Fetch all listings for location extraction
   const { data: allListings } = useListings({});
   
-  // Extrair cidades e regiões únicas dos anúncios
+  // Auto-detect location
+  useEffect(() => {
+    if (!selectedCity && !selectedRegion) {
+      geo.requestLocation();
+    }
+  }, []);
+
+  // Apply detected location as filter suggestion
+  useEffect(() => {
+    if (geo.city && !selectedCity && !selectedRegion) {
+      // Don't auto-filter, just make it available
+    }
+  }, [geo.city]);
+
+  const applyNearbyFilter = () => {
+    if (geo.city) setSelectedCity(geo.city);
+    if (geo.region) setSelectedRegion(geo.region);
+  };
+  
   const locations = useMemo(() => {
     if (!allListings) return { cities: [], regions: [] };
-    
     const cities = [...new Set(allListings.map(l => l.city).filter(Boolean))] as string[];
     const regions = [...new Set(allListings.map(l => l.region).filter(Boolean))] as string[];
-    
     return { cities: cities.sort(), regions: regions.sort() };
   }, [allListings]);
   
@@ -84,7 +102,7 @@ export default function Marketplace() {
                 Marketplace
               </h1>
               <p className="text-primary-foreground/80 mb-6">
-                Encontre produtos e serviços do grupo SOG. Negocie diretamente via WhatsApp.
+                Encontre produtos e serviços. Negocie diretamente via WhatsApp.
               </p>
               <form onSubmit={handleSearch} className="flex gap-2">
                 <div className="relative flex-1">
@@ -113,7 +131,7 @@ export default function Marketplace() {
       </section>
 
       <main className="flex-1 container py-8">
-        {/* Filtros por tipo */}
+        {/* Type tabs */}
         <Tabs 
           value={selectedType || 'todos'} 
           onValueChange={(v) => setSelectedType(v === 'todos' ? undefined : v as 'produto' | 'servico')}
@@ -135,12 +153,24 @@ export default function Marketplace() {
           </TabsList>
         </Tabs>
 
-        {/* Filtros de localidade */}
+        {/* Location filters */}
         <div className="flex flex-wrap gap-3 mb-6">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm font-medium">Filtrar por:</span>
           </div>
+          
+          {geo.city && !selectedCity && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={applyNearbyFilter}
+              className="gap-1 border-primary/50 text-primary"
+            >
+              <Navigation className="h-3 w-3" />
+              Perto de mim ({geo.city})
+            </Button>
+          )}
           
           <Select value={selectedCity || "all"} onValueChange={(v) => setSelectedCity(v === "all" ? undefined : v)}>
             <SelectTrigger className="w-[180px]">
@@ -149,9 +179,7 @@ export default function Marketplace() {
             <SelectContent>
               <SelectItem value="all">Todas as cidades</SelectItem>
               {locations.cities.map((city) => (
-                <SelectItem key={city} value={city}>
-                  {city}
-                </SelectItem>
+                <SelectItem key={city} value={city}>{city}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -163,9 +191,7 @@ export default function Marketplace() {
             <SelectContent>
               <SelectItem value="all">Todos os estados</SelectItem>
               {locations.regions.map((region) => (
-                <SelectItem key={region} value={region}>
-                  {region}
-                </SelectItem>
+                <SelectItem key={region} value={region}>{region}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -178,7 +204,7 @@ export default function Marketplace() {
           )}
         </div>
 
-        {/* Categorias */}
+        {/* Categories */}
         <div className="flex flex-wrap gap-2 mb-8">
           <Badge
             variant={!selectedCategory ? "default" : "outline"}
@@ -199,7 +225,7 @@ export default function Marketplace() {
           ))}
         </div>
 
-        {/* Lista de anúncios */}
+        {/* Listings grid */}
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
@@ -214,10 +240,7 @@ export default function Marketplace() {
               Não encontramos resultados para sua busca.
             </p>
             <div className="flex gap-4 justify-center">
-              <Button 
-                variant="outline"
-                onClick={clearFilters}
-              >
+              <Button variant="outline" onClick={clearFilters}>
                 Limpar filtros
               </Button>
               {isAuthenticated && (
@@ -252,7 +275,6 @@ export default function Marketplace() {
 
       <Footer />
 
-      {/* Dialog de detalhes */}
       <ListingDialog
         listing={selectedListing}
         onClose={() => setSelectedListing(null)}

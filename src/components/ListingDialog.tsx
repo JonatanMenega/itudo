@@ -7,9 +7,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ShareButtons } from "@/components/ShareButtons";
+import { AuthGate } from "@/components/AuthGate";
+import { VideoPlayer } from "@/components/VideoPlayer";
 import { MessageCircle, MapPin, Eye, Clock, Share2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useAuth } from "@/hooks/useAuth";
 import type { Listing } from "@/types/marketplace";
 import { useState } from "react";
 
@@ -20,15 +23,17 @@ interface ListingDialogProps {
 
 export function ListingDialog({ listing, onClose }: ListingDialogProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const { isAuthenticated } = useAuth();
   
   if (!listing) return null;
 
   const images = listing.images || [];
+  const videos = listing.videos || [];
   const currentImage = images[currentImageIndex];
 
   const contactWhatsApp = () => {
     const phone = listing.profile?.whatsapp?.replace(/\D/g, '');
-    const message = encodeURIComponent(`Olá! Vi seu anúncio "${listing.title}" no marketplace e tenho interesse.`);
+    const message = encodeURIComponent(`Olá! Vi seu anúncio "${listing.title}" no iTudo e tenho interesse.`);
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
   };
 
@@ -64,7 +69,7 @@ export function ListingDialog({ listing, onClose }: ListingDialogProps) {
           </div>
         </DialogHeader>
 
-        {/* Galeria de imagens */}
+        {/* Image gallery */}
         {images.length > 0 && (
           <div className="space-y-2">
             <div className="relative aspect-video bg-muted rounded-lg overflow-hidden">
@@ -84,11 +89,7 @@ export function ListingDialog({ listing, onClose }: ListingDialogProps) {
                       index === currentImageIndex ? 'border-primary' : 'border-transparent'
                     }`}
                   >
-                    <img
-                      src={img.url}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
+                    <img src={img.url} alt="" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -96,7 +97,17 @@ export function ListingDialog({ listing, onClose }: ListingDialogProps) {
           </div>
         )}
 
-        {/* Descrição */}
+        {/* Videos */}
+        {videos.length > 0 && (
+          <div className="space-y-3">
+            <h4 className="font-semibold">Vídeos</h4>
+            {videos.map((video) => (
+              <VideoPlayer key={video.id} video={video} />
+            ))}
+          </div>
+        )}
+
+        {/* Description */}
         <div className="space-y-4">
           <div>
             <h4 className="font-semibold mb-2">Descrição</h4>
@@ -105,7 +116,7 @@ export function ListingDialog({ listing, onClose }: ListingDialogProps) {
             </p>
           </div>
 
-          {/* Informações */}
+          {/* Info */}
           <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
             {(listing.city || listing.region) && (
               <span className="flex items-center gap-1">
@@ -130,26 +141,36 @@ export function ListingDialog({ listing, onClose }: ListingDialogProps) {
             </span>
           </div>
 
-          {/* Anunciante */}
+          {/* Advertiser - only show details when logged in */}
           {listing.profile && (
             <div className="border-t pt-4">
               <h4 className="font-semibold mb-2">Anunciante</h4>
-              <p className="text-muted-foreground">{listing.profile.name}</p>
-              {listing.profile.city && (
-                <p className="text-sm text-muted-foreground">
-                  {[listing.profile.city, listing.profile.region].filter(Boolean).join(', ')}
-                </p>
+              {isAuthenticated ? (
+                <>
+                  <p className="text-muted-foreground">{listing.profile.name}</p>
+                  {listing.profile.city && (
+                    <p className="text-sm text-muted-foreground">
+                      {[listing.profile.city, listing.profile.region].filter(Boolean).join(', ')}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">Faça login para ver os dados do anunciante</p>
               )}
             </div>
           )}
         </div>
 
-        {/* Ações */}
+        {/* Actions */}
         <div className="flex gap-3 pt-4 border-t">
-          <Button className="flex-1 gap-2" size="lg" onClick={contactWhatsApp}>
-            <MessageCircle className="h-5 w-5" />
-            Falar com o anunciante
-          </Button>
+          {isAuthenticated ? (
+            <Button className="flex-1 gap-2" size="lg" onClick={contactWhatsApp}>
+              <MessageCircle className="h-5 w-5" />
+              Falar com o anunciante
+            </Button>
+          ) : (
+            <AuthGate className="flex-1 h-11" message="Login para contatar" />
+          )}
           <ShareButtons
             listingId={listing.id}
             title={listing.title}
