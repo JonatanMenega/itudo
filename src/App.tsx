@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
+import { ChatBot } from "@/components/ChatBot";
 import Home from "./pages/Home";
 import Marketplace from "./pages/Marketplace";
 import ListingDetail from "./pages/ListingDetail";
@@ -13,6 +14,7 @@ import Candidates from "./pages/Candidates";
 import NewListing from "./pages/NewListing";
 import NewJob from "./pages/NewJob";
 import RegisterCandidate from "./pages/RegisterCandidate";
+import MyProfile from "./pages/MyProfile";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
@@ -35,10 +37,12 @@ const App = () => (
             <Route path="/novo-anuncio" element={<NewListing />} />
             <Route path="/nova-vaga" element={<NewJob />} />
             <Route path="/cadastrar-candidato" element={<RegisterCandidate />} />
+            <Route path="/meu-perfil" element={<MyProfile />} />
             <Route path="/admin" element={<Admin />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <ChatBot />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>

@@ -188,6 +188,17 @@ export function Header() {
                       <Plus className="h-4 w-4" />
                       Criar Anúncio
                     </Button>
+                    <Button 
+                      variant="outline"
+                      className="w-full gap-2"
+                      onClick={() => {
+                        setIsOpen(false);
+                        navigate('/meu-perfil');
+                      }}
+                    >
+                      <UserCircle className="h-4 w-4" />
+                      Meu Perfil
+                    </Button>
                     {isAdmin && (
                       <Button 
                         variant="outline"
