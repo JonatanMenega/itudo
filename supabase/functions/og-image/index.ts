@@ -177,9 +177,12 @@ Deno.serve(async (req) => {
     }
 
     const safeTitle = escapeHtml(title);
-    const safeDesc = escapeHtml(description.slice(0, 300));
+    const safeDesc = escapeHtml(description.slice(0, 500));
     const safeExtra = escapeHtml(extraInfo);
-    const ogDesc = escapeHtml(description.slice(0, 160));
+    // Facebook requires og:description up to 300 chars for full display
+    const ogDesc = escapeHtml(
+      (extraInfo ? extraInfo + "\n\n" : "") + description.slice(0, 300)
+    );
 
     // Build additional og:image tags for multiple images
     const additionalImageTags = allImages.slice(1).map(

@@ -41,6 +41,9 @@ export interface JobCandidate {
   is_available: boolean;
   views_count: number;
   contacts_count: number;
+  photo_url?: string;
+  resume_url?: string;
+  certificates?: string[];
   created_at: string;
   updated_at: string;
   profile?: {

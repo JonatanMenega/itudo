@@ -21,7 +21,14 @@ export function ListingCard({ listing, onViewDetails }: ListingCardProps) {
   
   const contactWhatsApp = () => {
     const phone = listing.profile?.whatsapp?.replace(/\D/g, '');
-    const message = encodeURIComponent(`Olá! Vi seu anúncio "${listing.title}" no iTudo e tenho interesse.`);
+    const priceText = listing.price 
+      ? `\n💰 Valor: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(listing.price)}`
+      : '';
+    const message = encodeURIComponent(
+      `Olá! Vi seu anúncio no *iTudo* e tenho interesse:\n\n` +
+      `📦 *${listing.title}*${priceText}\n\n` +
+      `Podemos negociar?`
+    );
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
   };
 
@@ -138,6 +145,7 @@ export function ListingCard({ listing, onViewDetails }: ListingCardProps) {
           listingId={listing.id}
           title={listing.title}
           description={listing.description}
+          price={listing.price}
         />
       </CardFooter>
     </Card>

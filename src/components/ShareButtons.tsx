@@ -15,18 +15,20 @@ interface ShareButtonsProps {
   listingId: string;
   title: string;
   description: string;
+  price?: number;
   url?: string;
   type?: 'listing' | 'job' | 'candidate';
 }
 
-export function ShareButtons({ listingId, title, description, url, type = 'listing' }: ShareButtonsProps) {
+export function ShareButtons({ listingId, title, description, price, url, type = 'listing' }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const ogShareUrl = `${supabaseUrl}/functions/v1/og-image?id=${listingId}&type=${type}`;
   const routePrefix = type === 'job' ? '/vaga' : type === 'candidate' ? '/candidato' : '/anuncio';
   const directUrl = url || `${window.location.origin}${routePrefix}/${listingId}`;
-  const shareText = `${title}\n\n${description.slice(0, 100)}${description.length > 100 ? '...' : ''}`;
+  const priceText = price ? `\n💰 ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price)}` : '';
+  const shareText = `${title}${priceText}\n\n${description.slice(0, 200)}${description.length > 200 ? '...' : ''}`;
   
   const trackShare = async (platform: SharePlatform) => {
     try {

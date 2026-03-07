@@ -55,7 +55,14 @@ export default function ListingDetail() {
 
   const contactWhatsApp = () => {
     const phone = listing.profile?.whatsapp?.replace(/\D/g, '');
-    const message = encodeURIComponent(`Olá! Vi seu anúncio "${listing.title}" no iTudo e tenho interesse.`);
+    const priceText = listing.price 
+      ? `\n💰 Valor: ${formatPrice(listing.price)}`
+      : '';
+    const message = encodeURIComponent(
+      `Olá! Vi seu anúncio no *iTudo* e tenho interesse:\n\n` +
+      `📦 *${listing.title}*${priceText}\n\n` +
+      `Podemos negociar?`
+    );
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
   };
 
@@ -232,6 +239,7 @@ export default function ListingDetail() {
                   listingId={listing.id}
                   title={listing.title}
                   description={listing.description}
+                  price={listing.price}
                 />
               </div>
             </div>

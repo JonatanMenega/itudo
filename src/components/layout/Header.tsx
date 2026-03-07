@@ -12,7 +12,8 @@ import {
   LogOut, 
   LogIn,
   Plus,
-  ShieldCheck
+  ShieldCheck,
+  UserCircle
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
@@ -86,6 +87,15 @@ export function Header() {
               >
                 <Plus className="h-4 w-4" />
                 Anunciar
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => navigate('/meu-perfil')}
+                className="gap-2"
+              >
+                <UserCircle className="h-4 w-4" />
+                Meu Perfil
               </Button>
               {isAdmin && (
                 <Button 
@@ -177,6 +187,17 @@ export function Header() {
                     >
                       <Plus className="h-4 w-4" />
                       Criar Anúncio
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      className="w-full gap-2"
+                      onClick={() => {
+                        setIsOpen(false);
+                        navigate('/meu-perfil');
+                      }}
+                    >
+                      <UserCircle className="h-4 w-4" />
+                      Meu Perfil
                     </Button>
                     {isAdmin && (
                       <Button 
