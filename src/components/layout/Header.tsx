@@ -88,6 +88,15 @@ export function Header() {
                 <Plus className="h-4 w-4" />
                 Anunciar
               </Button>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => navigate('/meu-perfil')}
+                className="gap-2"
+              >
+                <UserCircle className="h-4 w-4" />
+                Meu Perfil
+              </Button>
               {isAdmin && (
                 <Button 
                   variant="ghost" 
