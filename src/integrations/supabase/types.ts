@@ -86,6 +86,7 @@ export type Database = {
       job_candidates: {
         Row: {
           availability: string | null
+          certificates: string[] | null
           city: string | null
           contacts_count: number | null
           created_at: string
@@ -94,8 +95,10 @@ export type Database = {
           experience_years: number | null
           id: string
           is_available: boolean | null
+          photo_url: string | null
           profile_id: string | null
           region: string | null
+          resume_url: string | null
           salary_expectation: number | null
           skills: string[] | null
           title: string
@@ -106,6 +109,7 @@ export type Database = {
         }
         Insert: {
           availability?: string | null
+          certificates?: string[] | null
           city?: string | null
           contacts_count?: number | null
           created_at?: string
@@ -114,8 +118,10 @@ export type Database = {
           experience_years?: number | null
           id?: string
           is_available?: boolean | null
+          photo_url?: string | null
           profile_id?: string | null
           region?: string | null
+          resume_url?: string | null
           salary_expectation?: number | null
           skills?: string[] | null
           title: string
@@ -126,6 +132,7 @@ export type Database = {
         }
         Update: {
           availability?: string | null
+          certificates?: string[] | null
           city?: string | null
           contacts_count?: number | null
           created_at?: string
@@ -134,8 +141,10 @@ export type Database = {
           experience_years?: number | null
           id?: string
           is_available?: boolean | null
+          photo_url?: string | null
           profile_id?: string | null
           region?: string | null
+          resume_url?: string | null
           salary_expectation?: number | null
           skills?: string[] | null
           title?: string
