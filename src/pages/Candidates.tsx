@@ -44,10 +44,14 @@ export default function Candidates() {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
   };
 
-  const contactWhatsApp = (whatsapp?: string, name?: string) => {
+  const contactWhatsApp = (whatsapp?: string, name?: string, title?: string) => {
     if (!whatsapp) return;
     const phone = whatsapp.replace(/\D/g, '');
-    const message = encodeURIComponent(`Olá ${name}! Vi seu perfil no iTudo e tenho interesse em conversar.`);
+    const message = encodeURIComponent(
+      `Olá ${name}! Vi seu perfil no *iTudo* e tenho interesse:\n\n` +
+      `👤 *${title}*\n\n` +
+      `Gostaria de conversar sobre uma oportunidade.`
+    );
     window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
   };
 
