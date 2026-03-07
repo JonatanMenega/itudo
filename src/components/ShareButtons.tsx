@@ -20,7 +20,7 @@ interface ShareButtonsProps {
   type?: 'listing' | 'job' | 'candidate';
 }
 
-export function ShareButtons({ listingId, title, description, url, type = 'listing' }: ShareButtonsProps) {
+export function ShareButtons({ listingId, title, description, price, url, type = 'listing' }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
