@@ -15,6 +15,7 @@ interface ShareButtonsProps {
   listingId: string;
   title: string;
   description: string;
+  price?: number;
   url?: string;
   type?: 'listing' | 'job' | 'candidate';
 }
