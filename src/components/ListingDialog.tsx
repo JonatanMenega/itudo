@@ -182,6 +182,7 @@ export function ListingDialog({ listing, onClose }: ListingDialogProps) {
             listingId={listing.id}
             title={listing.title}
             description={listing.description}
+            price={listing.price}
           />
         </div>
       </DialogContent>

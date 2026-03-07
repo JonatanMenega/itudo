@@ -239,6 +239,7 @@ export default function ListingDetail() {
                   listingId={listing.id}
                   title={listing.title}
                   description={listing.description}
+                  price={listing.price}
                 />
               </div>
             </div>

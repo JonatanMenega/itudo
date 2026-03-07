@@ -145,6 +145,7 @@ export function ListingCard({ listing, onViewDetails }: ListingCardProps) {
           listingId={listing.id}
           title={listing.title}
           description={listing.description}
+          price={listing.price}
         />
       </CardFooter>
     </Card>

@@ -229,7 +229,7 @@ export default function Candidates() {
                         {isAuthenticated ? (
                           <Button 
                             className="flex-1 gap-2"
-                            onClick={() => contactWhatsApp(candidate.profile?.whatsapp, candidate.profile?.name)}
+                            onClick={() => contactWhatsApp(candidate.profile?.whatsapp, candidate.profile?.name, candidate.title)}
                           >
                             <MessageCircle className="h-4 w-4" />
                             Contato
