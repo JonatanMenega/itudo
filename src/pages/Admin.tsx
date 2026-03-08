@@ -305,6 +305,10 @@ export default function Admin() {
             <AdminDevMonitor />
           </TabsContent>
 
+          <TabsContent value="marketing" className="mt-6">
+            <AdminAIMarketing />
+          </TabsContent>
+
           <TabsContent value="listings" className="mt-6">
             <Card>
               <CardHeader>
