@@ -271,7 +271,11 @@ export default function NewVehicle() {
   const onSubmit = async (data: VehicleFormData) => {
     if (!user) { navigate('/auth'); return; }
     if (!cautelarFile) {
-      toast({ title: 'Comprovante obrigatório', description: 'Envie o comprovante da pesquisa cautelar sem restrições para poder anunciar.', variant: 'destructive' });
+      toast({ title: 'Comprovante obrigatório', description: 'Envie o comprovante da pesquisa cautelar para poder anunciar.', variant: 'destructive' });
+      return;
+    }
+    if (!cautelarResult?.approved) {
+      toast({ title: 'Cautelar não aprovada', description: 'A IA não aprovou o documento enviado. Envie um comprovante válido sem restrições.', variant: 'destructive' });
       return;
     }
     setIsSubmitting(true);
