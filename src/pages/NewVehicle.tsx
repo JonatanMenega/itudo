@@ -500,12 +500,12 @@ export default function NewVehicle() {
                           <div className="flex-1">
                             <h3 className="font-semibold text-sm flex items-center gap-1.5">
                               <AlertTriangle className="h-4 w-4 text-amber-600" />
-                              Pesquisa Cautelar Veicular
+                              Pesquisa Cautelar Veicular (Obrigatório)
                             </h3>
                             <p className="text-xs text-muted-foreground mt-1 mb-3">
-                              Antes de anunciar, recomendamos verificar a situação do veículo. Garanta transparência e confiança na venda consultando restrições, débitos, sinistros e leilão.
+                              Para anunciar, é <strong>obrigatório</strong> enviar o comprovante da pesquisa cautelar <strong>sem restrições</strong>. Faça a consulta em um dos serviços abaixo e envie o print ou PDF do resultado.
                             </p>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2 mb-4">
                               <Button
                                 type="button"
                                 variant="outline"
@@ -536,6 +536,39 @@ export default function NewVehicle() {
                                 <ExternalLink className="h-3 w-3" />
                                 Check Auto
                               </Button>
+                            </div>
+
+                            {/* Upload cautelar */}
+                            <div className="border-2 border-dashed border-amber-400/50 rounded-lg p-3">
+                              <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
+                                <Upload className="h-3.5 w-3.5" />
+                                Envie o comprovante da cautelar (print ou PDF) *
+                              </p>
+                              {cautelarFile ? (
+                                <div className="flex items-center gap-3">
+                                  {cautelarPreview ? (
+                                    <img src={cautelarPreview} alt="Cautelar" className="h-20 w-28 object-cover rounded border" />
+                                  ) : (
+                                    <div className="h-20 w-28 bg-muted rounded border flex items-center justify-center text-xs text-muted-foreground">
+                                      📄 {cautelarFile.name.split('.').pop()?.toUpperCase()}
+                                    </div>
+                                  )}
+                                  <div className="flex-1">
+                                    <p className="text-xs font-medium truncate">{cautelarFile.name}</p>
+                                    <p className="text-[10px] text-muted-foreground">{(cautelarFile.size / 1024).toFixed(0)} KB</p>
+                                    <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-destructive mt-1 px-2" onClick={() => { setCautelarFile(null); setCautelarPreview(null); }}>
+                                      <X className="h-3 w-3 mr-1" /> Remover
+                                    </Button>
+                                  </div>
+                                  <ShieldCheck className="h-6 w-6 text-green-600" />
+                                </div>
+                              ) : (
+                                <label className="flex items-center justify-center gap-2 p-4 cursor-pointer hover:bg-amber-100/30 rounded transition-colors">
+                                  <input type="file" accept="image/*,.pdf" className="hidden" onChange={handleCautelarUpload} />
+                                  <Upload className="h-5 w-5 text-amber-600" />
+                                  <span className="text-xs text-amber-700 font-medium">Clique para enviar</span>
+                                </label>
+                              )}
                             </div>
                           </div>
                         </div>

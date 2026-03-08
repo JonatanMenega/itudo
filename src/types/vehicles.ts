@@ -21,6 +21,8 @@ export interface Vehicle {
   created_at: string;
   updated_at: string;
   expires_at?: string;
+  cautelar_url?: string;
+  cautelar_verified?: boolean;
   images?: VehicleImage[];
   profile?: {
     id: string;
