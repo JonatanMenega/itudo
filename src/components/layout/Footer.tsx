@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { MessageCircle, Package, Briefcase, Users } from 'lucide-react';
-import itudoLogo from '@/assets/itudo-logo.png';
+import itudoLogo from '@/assets/itudo-logo-transparent.png';
 
 export function Footer() {
   return (
