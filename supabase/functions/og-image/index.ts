@@ -46,90 +46,97 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const baseUrl = "https://group-biz-link.lovable.app";
 
-    // ===== APP-LEVEL SHARING (type=app) =====
-    if (type === "app") {
-      const ogImageUrl = `${baseUrl}/og-image.png`;
-      const appTitle = "i-tudo - Aqui você encontra TUDO!";
-      const appDesc = "🛒 Marketplace de produtos e serviços | 🚗 Veículos com vistoria cautelar | 💼 Vagas de emprego | 👥 Banco de talentos. 100% gratuito, contato direto via WhatsApp!";
+    // ===== PROMO SHARING (type=promo) =====
+    const promoId = url.searchParams.get("promo");
+    if (type === "promo" && promoId) {
+      const promoMap: Record<string, { image: string; title: string; desc: string }> = {
+        geral: {
+          image: `${baseUrl}/promo/promo-geral.png`,
+          title: "i-tudo — Aqui você encontra TUDO!",
+          desc: "🛒 Marketplace · 🚗 Auto com vistoria cautelar · 💼 Vagas de emprego · 👥 Banco de talentos. 100% gratuito!",
+        },
+        anuncie: {
+          image: `${baseUrl}/promo/promo-anuncie-gratis.jpg`,
+          title: "Anuncie Grátis no i-tudo!",
+          desc: "📱 Anuncie produtos, veículos e serviços gratuitamente. Contato direto via WhatsApp!",
+        },
+        auto: {
+          image: `${baseUrl}/promo/promo-auto.jpg`,
+          title: "i-tudo Auto — Compre com Segurança!",
+          desc: "🚗 Veículos com vistoria cautelar, fotos profissionais e contato direto via WhatsApp.",
+        },
+        vagas: {
+          image: `${baseUrl}/promo/promo-vagas.jpg`,
+          title: "Vagas de Emprego no i-tudo",
+          desc: "💼 Encontre oportunidades na sua região. Cadastre seu currículo grátis!",
+        },
+        marketplace: {
+          image: `${baseUrl}/promo/promo-marketplace.jpg`,
+          title: "Marketplace i-tudo — Compre e Venda!",
+          desc: "🛒 Compre e venda pelo WhatsApp. 100% gratuito, sem intermediários!",
+        },
+        completo: {
+          image: `${baseUrl}/promo/promo-completo.jpg`,
+          title: "i-tudo — Tudo em um só lugar!",
+          desc: "🛒 Marketplace · 🚗 Auto · 💼 Vagas · 👥 Talentos. Baixe o app grátis!",
+        },
+      };
+
+      const promo = promoMap[promoId] || promoMap.geral;
 
       if (!isBot(userAgent)) {
         return new Response(null, {
           status: 302,
-          headers: { ...corsHeaders, "Location": baseUrl },
+          headers: { ...corsHeaders, Location: baseUrl },
         });
       }
 
-      const appHtml = `<!DOCTYPE html>
+      const promoHtml = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${appTitle}</title>
-  <meta name="description" content="${appDesc}">
+  <title>${escapeHtml(promo.title)}</title>
+  <meta name="description" content="${escapeHtml(promo.desc)}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${baseUrl}">
-  <meta property="og:title" content="${appTitle}">
-  <meta property="og:description" content="${appDesc}">
-  <meta property="og:image" content="${ogImageUrl}">
+  <meta property="og:title" content="${escapeHtml(promo.title)}">
+  <meta property="og:description" content="${escapeHtml(promo.desc)}">
+  <meta property="og:image" content="${promo.image}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="i-tudo - Marketplace, Auto, Vagas e Talentos">
   <meta property="og:site_name" content="i-tudo">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="${baseUrl}">
-  <meta name="twitter:title" content="${appTitle}">
-  <meta name="twitter:description" content="${appDesc}">
-  <meta name="twitter:image" content="${ogImageUrl}">
+  <meta name="twitter:title" content="${escapeHtml(promo.title)}">
+  <meta name="twitter:description" content="${escapeHtml(promo.desc)}">
+  <meta name="twitter:image" content="${promo.image}">
 </head>
-<body style="font-family:'Segoe UI',sans-serif;max-width:700px;margin:0 auto;padding:32px 20px;background:#f8fafc;color:#1a1a1a;">
-  <div style="text-align:center;margin-bottom:24px;">
-    <img src="${ogImageUrl}" alt="i-tudo" style="width:100%;max-width:700px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.15);" />
-  </div>
-  <h1 style="font-size:28px;color:#006400;text-align:center;margin-bottom:8px;">🇧🇷 i-tudo — Aqui você encontra TUDO!</h1>
-  <p style="text-align:center;font-size:16px;color:#555;margin-bottom:32px;">A plataforma completa para quem quer comprar, vender, contratar e crescer.</p>
-  
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px;">
-    <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">🛒</div>
-      <h3 style="font-size:16px;color:#006400;margin:0 0 4px;">Marketplace</h3>
-      <p style="font-size:13px;color:#666;margin:0;">Compre e venda produtos e serviços diretamente via WhatsApp</p>
-    </div>
-    <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">🚗</div>
-      <h3 style="font-size:16px;color:#006400;margin:0 0 4px;">Auto</h3>
-      <p style="font-size:13px;color:#666;margin:0;">Veículos com vistoria cautelar e fotos com placa borrada</p>
-    </div>
-    <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">💼</div>
-      <h3 style="font-size:16px;color:#006400;margin:0 0 4px;">Vagas</h3>
-      <p style="font-size:13px;color:#666;margin:0;">Encontre oportunidades de emprego na sua cidade e região</p>
-    </div>
-    <div style="background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,0.08);text-align:center;">
-      <div style="font-size:32px;margin-bottom:8px;">👥</div>
-      <h3 style="font-size:16px;color:#006400;margin:0 0 4px;">Talentos</h3>
-      <p style="font-size:13px;color:#666;margin:0;">Banco de profissionais qualificados prontos para contratação</p>
-    </div>
-  </div>
-
-  <div style="background:#006400;border-radius:12px;padding:24px;text-align:center;margin-bottom:24px;">
-    <p style="color:#FFD700;font-size:18px;font-weight:bold;margin:0 0 8px;">✅ 100% Gratuito para anunciar</p>
-    <p style="color:#fff;font-size:14px;margin:0;">Sem intermediários · Contato direto via WhatsApp · Rápido e seguro</p>
-  </div>
-
-  <div style="text-align:center;">
-    <a href="${baseUrl}" style="display:inline-block;padding:16px 40px;background:#006400;color:#FFD700;text-decoration:none;border-radius:10px;font-size:18px;font-weight:bold;box-shadow:0 4px 12px rgba(0,100,0,0.3);">Acessar o i-tudo agora →</a>
-  </div>
+<body>
+  <h1>${escapeHtml(promo.title)}</h1>
+  <p>${escapeHtml(promo.desc)}</p>
+  <img src="${promo.image}" alt="${escapeHtml(promo.title)}" />
+  <a href="${baseUrl}">Acessar o i-tudo</a>
 </body>
 </html>`;
 
-      return new Response(appHtml, {
-        headers: {
-          ...corsHeaders,
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "public, max-age=3600",
-        },
+      return new Response(promoHtml, {
+        headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" },
       });
+    }
+
+    // ===== APP-LEVEL SHARING (type=app) — fallback =====
+    if (type === "app") {
+      const ogImageUrl = `${baseUrl}/og-image.png`;
+      if (!isBot(userAgent)) {
+        return new Response(null, { status: 302, headers: { ...corsHeaders, Location: baseUrl } });
+      }
+      const appHtml = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>i-tudo</title>
+<meta property="og:title" content="i-tudo — Aqui você encontra TUDO!">
+<meta property="og:description" content="🛒 Marketplace · 🚗 Auto · 💼 Vagas · 👥 Talentos. 100% gratuito!">
+<meta property="og:image" content="${ogImageUrl}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:site_name" content="i-tudo"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ogImageUrl}">
+</head><body><a href="${baseUrl}">Acessar</a></body></html>`;
+      return new Response(appHtml, { headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
     }
 
     // ===== ITEM-LEVEL SHARING (needs id) =====
