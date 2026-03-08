@@ -45,6 +45,9 @@ export default function RegisterCandidate() {
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdCandidateId, setCreatedCandidateId] = useState('');
+  const [createdCandidateTitle, setCreatedCandidateTitle] = useState('');
 
   // File states
   const [photoFile, setPhotoFile] = useState<File | null>(null);
