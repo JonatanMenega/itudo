@@ -11,7 +11,7 @@ const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-assista
 export function ChatBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: 'assistant', content: 'Olá! 👋 Sou o assistente do **iTudo**. Como posso te ajudar a usar a plataforma?' }
+    { role: 'assistant', content: 'Olá! 👋 Sou o assistente do **i-tudo**. Como posso te ajudar a usar a plataforma?' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
