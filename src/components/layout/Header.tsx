@@ -46,9 +46,9 @@ export function Header() {
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
-          <img src={itudoLogo} alt="iTudo" className="h-9 w-9 rounded-lg object-cover" />
+          <img src={itudoLogo} alt="i-tudo" className="h-9 w-9 rounded-lg object-cover" />
           <span className="font-display font-bold text-xl hidden sm:block">
-            iTudo
+            i-tudo
           </span>
         </Link>
 
