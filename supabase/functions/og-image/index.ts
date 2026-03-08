@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
     const baseUrl = "https://group-biz-link.lovable.app";
+    const storageUrl = `${supabaseUrl}/storage/v1/object/public/promo`;
 
     // ===== PROMO SHARING (type=promo) =====
     const promoId = url.searchParams.get("promo");
