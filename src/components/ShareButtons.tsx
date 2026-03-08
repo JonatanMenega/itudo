@@ -74,7 +74,7 @@ export function ShareButtons({ listingId, title, description, price, url, type =
 
   const shareToLinkedIn = () => {
     trackShare('linkedin');
-    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(ogShareUrl)}`;
+    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(publishedUrl)}`;
     window.open(linkedinUrl, '_blank', 'width=600,height=400');
   };
 
