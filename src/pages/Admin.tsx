@@ -271,8 +271,12 @@ export default function Admin() {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="listings">
-          <TabsList>
+        <Tabs defaultValue="monitor">
+          <TabsList className="flex-wrap h-auto gap-1">
+            <TabsTrigger value="monitor" className="gap-2">
+              <Bot className="h-4 w-4" />
+              IA Monitor
+            </TabsTrigger>
             <TabsTrigger value="listings" className="gap-2">
               <Package className="h-4 w-4" />
               Anúncios ({stats?.totalListings})
@@ -290,6 +294,10 @@ export default function Admin() {
               Usuários ({stats?.totalUsers})
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="monitor" className="mt-6">
+            <AdminDevMonitor />
+          </TabsContent>
 
           <TabsContent value="listings" className="mt-6">
             <Card>
