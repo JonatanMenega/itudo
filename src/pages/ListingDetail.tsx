@@ -59,7 +59,7 @@ export default function ListingDetail() {
       ? `\n💰 Valor: ${formatPrice(listing.price)}`
       : '';
     const message = encodeURIComponent(
-      `Olá! Vi seu anúncio no *iTudo* e tenho interesse:\n\n` +
+      `Olá! Vi seu anúncio no *i-tudo* e tenho interesse:\n\n` +
       `📦 *${listing.title}*${priceText}\n\n` +
       `Podemos negociar?`
     );
