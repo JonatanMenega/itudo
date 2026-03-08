@@ -38,6 +38,9 @@ export default function NewJob() {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const createJob = useCreateJobListing();
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdJobId, setCreatedJobId] = useState('');
+  const [createdJobTitle, setCreatedJobTitle] = useState('');
 
   const form = useForm<JobFormData>({
     resolver: zodResolver(jobSchema),
