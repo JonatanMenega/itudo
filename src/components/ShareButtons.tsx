@@ -62,7 +62,7 @@ export function ShareButtons({ listingId, title, description, price, url, type =
 
   const shareToFacebook = () => {
     trackShare('facebook');
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ogShareUrl)}&quote=${encodeURIComponent(shareText)}`;
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publishedUrl)}&quote=${encodeURIComponent(shareText)}`;
     window.open(facebookUrl, '_blank', 'width=600,height=400');
   };
 
