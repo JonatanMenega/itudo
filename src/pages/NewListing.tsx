@@ -42,6 +42,9 @@ export default function NewListing() {
   const [videoPreviews, setVideoPreviews] = useState<string[]>([]);
   const [videoLinks, setVideoLinks] = useState<string[]>([]);
   const [newVideoLink, setNewVideoLink] = useState('');
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdListingId, setCreatedListingId] = useState('');
+  const [createdListingTitle, setCreatedListingTitle] = useState('');
 
   const form = useForm<ListingFormData>({
     resolver: zodResolver(listingSchema),
