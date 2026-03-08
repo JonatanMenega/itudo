@@ -10,11 +10,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { useVehicles } from '@/hooks/useVehicles';
 import { useAuth } from '@/hooks/useAuth';
-import { VEHICLE_BRANDS } from '@/types/vehicles';
-import { Search, Plus, Car, MapPin, Calendar, Gauge, Fuel, Eye } from 'lucide-react';
+import { VEHICLE_BRANDS, FUEL_TYPES, TRANSMISSIONS, BODY_TYPES } from '@/types/vehicles';
+import { Search, Plus, Car, MapPin, Calendar, Gauge, Fuel, Eye, SlidersHorizontal, X } from 'lucide-react';
 import itudoAutoBanner from '@/assets/itudo-auto-banner.jpg';
+
+const currentYear = new Date().getFullYear();
 
 export default function Vehicles() {
   const navigate = useNavigate();
@@ -22,12 +25,39 @@ export default function Vehicles() {
   const [search, setSearch] = useState('');
   const [brand, setBrand] = useState('');
   const [city, setCity] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [minYear, setMinYear] = useState('');
+  const [maxYear, setMaxYear] = useState('');
+  const [fuelType, setFuelType] = useState('');
+  const [transmission, setTransmission] = useState('');
+  const [bodyType, setBodyType] = useState('');
+
+  const activeFiltersCount = [minPrice, maxPrice, minYear, maxYear, fuelType, transmission, bodyType].filter(Boolean).length;
 
   const { data: vehicles, isLoading } = useVehicles({
     search: search || undefined,
-    brand: brand || undefined,
+    brand: brand && brand !== 'all' ? brand : undefined,
     city: city || undefined,
+    minPrice: minPrice ? Number(minPrice) : undefined,
+    maxPrice: maxPrice ? Number(maxPrice) : undefined,
+    minYear: minYear ? Number(minYear) : undefined,
+    maxYear: maxYear ? Number(maxYear) : undefined,
   });
+
+  // Client-side filtering for fuel/transmission/body (not in hook yet)
+  const filteredVehicles = vehicles?.filter(v => {
+    if (fuelType && v.fuel_type !== fuelType) return false;
+    if (transmission && v.transmission !== transmission) return false;
+    if (bodyType && v.body_type !== bodyType) return false;
+    return true;
+  });
+
+  const clearAdvancedFilters = () => {
+    setMinPrice(''); setMaxPrice(''); setMinYear(''); setMaxYear('');
+    setFuelType(''); setTransmission(''); setBodyType('');
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -50,8 +80,8 @@ export default function Vehicles() {
         </div>
 
         <div className="container py-6">
-          {/* Filters */}
-          <div className="flex flex-col md:flex-row gap-3 mb-6">
+          {/* Basic Filters */}
+          <div className="flex flex-col md:flex-row gap-3 mb-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -78,13 +108,92 @@ export default function Vehicles() {
               onChange={(e) => setCity(e.target.value)}
               className="w-full md:w-40"
             />
+            <Button
+              variant={filtersOpen ? 'default' : 'outline'}
+              onClick={() => setFiltersOpen(!filtersOpen)}
+              className="gap-2"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filtros
+              {activeFiltersCount > 0 && (
+                <Badge variant="secondary" className="ml-1 h-5 w-5 p-0 flex items-center justify-center text-xs">
+                  {activeFiltersCount}
+                </Badge>
+              )}
+            </Button>
             {user && (
               <Button onClick={() => navigate('/novo-veiculo')} className="gap-2">
                 <Plus className="h-4 w-4" />
-                Anunciar Veículo
+                Anunciar
               </Button>
             )}
           </div>
+
+          {/* Advanced Filters */}
+          <Collapsible open={filtersOpen} onOpenChange={setFiltersOpen}>
+            <CollapsibleContent>
+              <Card className="mb-6">
+                <CardContent className="pt-4 pb-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-sm">Filtros avançados</h3>
+                    {activeFiltersCount > 0 && (
+                      <Button variant="ghost" size="sm" onClick={clearAdvancedFilters} className="gap-1 text-xs h-7">
+                        <X className="h-3 w-3" /> Limpar filtros
+                      </Button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Preço mínimo</label>
+                      <Input type="number" placeholder="R$ 0" value={minPrice} onChange={e => setMinPrice(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Preço máximo</label>
+                      <Input type="number" placeholder="R$ 999.999" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Ano mínimo</label>
+                      <Input type="number" placeholder="Ex: 2015" min={1980} max={currentYear + 1} value={minYear} onChange={e => setMinYear(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Ano máximo</label>
+                      <Input type="number" placeholder={`Ex: ${currentYear}`} min={1980} max={currentYear + 1} value={maxYear} onChange={e => setMaxYear(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Combustível</label>
+                      <Select value={fuelType} onValueChange={setFuelType}>
+                        <SelectTrigger><SelectValue placeholder="Todos" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos</SelectItem>
+                          {FUEL_TYPES.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Câmbio</label>
+                      <Select value={transmission} onValueChange={setTransmission}>
+                        <SelectTrigger><SelectValue placeholder="Todos" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos</SelectItem>
+                          {TRANSMISSIONS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Carroceria</label>
+                      <Select value={bodyType} onValueChange={setBodyType}>
+                        <SelectTrigger><SelectValue placeholder="Todos" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Todos</SelectItem>
+                          {BODY_TYPES.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </CollapsibleContent>
+          </Collapsible>
 
           {/* Results */}
           {isLoading ? (
@@ -93,9 +202,9 @@ export default function Vehicles() {
                 <Skeleton key={i} className="h-72 rounded-xl" />
               ))}
             </div>
-          ) : vehicles && vehicles.length > 0 ? (
+          ) : filteredVehicles && filteredVehicles.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {vehicles.map((vehicle, index) => {
+              {filteredVehicles.map((vehicle, index) => {
                 const primaryImage = vehicle.images?.find(img => img.is_primary) || vehicle.images?.[0];
                 return (
                   <motion.div
@@ -169,7 +278,7 @@ export default function Vehicles() {
               <Car className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
               <h3 className="text-xl font-semibold mb-2">Nenhum veículo encontrado</h3>
               <p className="text-muted-foreground mb-4">
-                {search || brand || city
+                {search || brand || city || activeFiltersCount > 0
                   ? 'Tente ajustar os filtros da busca'
                   : 'Seja o primeiro a anunciar um veículo!'}
               </p>

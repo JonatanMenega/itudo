@@ -100,6 +100,41 @@ export default function Home() {
           </section>
         )}
 
+        {/* I-TUDO AUTO Banner */}
+        <section className="py-8 md:py-12">
+          <div className="container max-w-3xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+            >
+              <Link to="/auto">
+                <div className="relative rounded-2xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-shadow">
+                  <img
+                    src={itudoAutoBanner}
+                    alt="I-TUDO AUTO — Compre e venda veículos"
+                    className="w-full h-40 md:h-56 object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-foreground/70 to-transparent flex items-center">
+                    <div className="p-6 md:p-8">
+                      <span className="text-3xl md:text-4xl font-display font-bold text-white drop-shadow-lg">
+                        🚗 I-TUDO AUTO
+                      </span>
+                      <p className="text-white/90 text-sm md:text-base mt-1 max-w-xs">
+                        Compre e venda carros e motos com facilidade
+                      </p>
+                      <span className="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-sm group-hover:bg-primary/90 transition-colors">
+                        Ver veículos
+                        <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          </div>
+        </section>
+
         {/* Cards */}
         <section className="py-8 md:py-12">
           <div className="container">
