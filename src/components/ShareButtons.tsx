@@ -25,7 +25,7 @@ export function ShareButtons({ listingId, title, description, price, url, type =
   
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const ogShareUrl = `${supabaseUrl}/functions/v1/og-image?id=${listingId}&type=${type}`;
-  const routePrefix = type === 'job' ? '/vaga' : type === 'candidate' ? '/candidato' : '/anuncio';
+  const routePrefix = type === 'vehicle' ? '/veiculo' : type === 'job' ? '/vaga' : type === 'candidate' ? '/candidato' : '/anuncio';
   const directUrl = url || `${window.location.origin}${routePrefix}/${listingId}`;
   const priceText = price ? `\n💰 ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price)}` : '';
   const shareText = `${title}${priceText}\n\n${description.slice(0, 200)}${description.length > 200 ? '...' : ''}`;
