@@ -163,6 +163,14 @@ export function ShareButtons({ listingId, title, description, price, url, type =
           <Send className="h-4 w-4 text-primary" />
           Telegram
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={shareToInstagram} className="gap-2 cursor-pointer">
+          <Instagram className="h-4 w-4 text-primary" />
+          Instagram
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={shareToTikTok} className="gap-2 cursor-pointer">
+          <Video className="h-4 w-4 text-primary" />
+          TikTok
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={copyLink} className="gap-2 cursor-pointer">
           {copied ? (
             <Check className="h-4 w-4 text-primary" />
