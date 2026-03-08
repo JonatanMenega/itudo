@@ -63,7 +63,7 @@ export function useSEO(props: SEOProps = {}) {
     updateMeta('meta[property="og:image"]', image);
     updateMeta('meta[property="og:url"]', url);
     updateMeta('meta[property="og:type"]', type);
-    updateMeta('meta[property="og:site_name"]', 'SOG Marketplace');
+    updateMeta('meta[property="og:site_name"]', 'i-tudo');
     updateMeta('meta[property="og:locale"]', 'pt_BR');
 
     // Twitter Card

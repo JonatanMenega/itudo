@@ -26,24 +26,28 @@ export function ShareAppButton() {
   const [copied, setCopied] = useState(false);
   const shareText = `${APP_TITLE}\n\n${APP_DESCRIPTION}`;
 
+  // Use OG URL so social platforms fetch rich preview with banner image
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const ogUrl = `${supabaseUrl}/functions/v1/og-image?type=app`;
+
   const shareToWhatsApp = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${APP_URL}`)}`, '_blank');
   };
 
   const shareToFacebook = () => {
-    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(APP_URL)}&quote=${encodeURIComponent(shareText)}`, '_blank', 'width=600,height=400');
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ogUrl)}&quote=${encodeURIComponent(shareText)}`, '_blank', 'width=600,height=400');
   };
 
   const shareToTwitter = () => {
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(APP_URL)}`, '_blank', 'width=600,height=400');
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(ogUrl)}`, '_blank', 'width=600,height=400');
   };
 
   const shareToLinkedIn = () => {
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(APP_URL)}`, '_blank', 'width=600,height=400');
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(ogUrl)}`, '_blank', 'width=600,height=400');
   };
 
   const shareToTelegram = () => {
-    window.open(`https://t.me/share/url?url=${encodeURIComponent(APP_URL)}&text=${encodeURIComponent(shareText)}`, '_blank');
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(ogUrl)}&text=${encodeURIComponent(shareText)}`, '_blank');
   };
 
   const copyLink = async () => {
