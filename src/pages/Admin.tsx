@@ -315,6 +315,10 @@ export default function Admin() {
             <AdminAIMarketing />
           </TabsContent>
 
+          <TabsContent value="facebook" className="mt-6">
+            <AdminFacebookPosts />
+          </TabsContent>
+
           <TabsContent value="listings" className="mt-6">
             <Card>
               <CardHeader>
