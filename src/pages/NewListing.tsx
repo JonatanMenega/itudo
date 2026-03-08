@@ -221,7 +221,9 @@ export default function NewListing() {
       }
 
       toast({ title: 'Anúncio criado com sucesso!' });
-      navigate('/marketplace');
+      setCreatedListingId(listing.id);
+      setCreatedListingTitle(data.title);
+      setShareDialogOpen(true);
     } catch (error: any) {
       toast({
         title: 'Erro ao criar anúncio',

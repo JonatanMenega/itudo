@@ -20,6 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Loader2, X, Plus, Upload, Camera, FileText } from 'lucide-react';
 import { AVAILABILITY_LABELS, JOB_TYPE_LABELS } from '@/types/jobs';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const candidateSchema = z.object({
   title: z.string().min(5, 'Título deve ter pelo menos 5 caracteres').max(100),

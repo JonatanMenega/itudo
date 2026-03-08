@@ -17,6 +17,7 @@ import { useCreateJobListing } from '@/hooks/useJobs';
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { JOB_TYPE_LABELS } from '@/types/jobs';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const jobSchema = z.object({
   title: z.string().min(5, 'Título deve ter pelo menos 5 caracteres').max(100),

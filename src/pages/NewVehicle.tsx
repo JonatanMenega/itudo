@@ -22,6 +22,7 @@ import {
 } from '@/types/vehicles';
 import { Loader2, Upload, X, Car, ShieldCheck, Search, ExternalLink, AlertTriangle, HelpCircle, CheckCircle2, Circle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 40 }, (_, i) => currentYear + 1 - i);
