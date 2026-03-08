@@ -20,13 +20,14 @@ import {
   VEHICLE_BRANDS, VEHICLE_COLORS, FUEL_TYPES,
   TRANSMISSIONS, BODY_TYPES, OPTIONAL_FEATURES,
 } from '@/types/vehicles';
-import { Loader2, Upload, X, Car, ShieldCheck, Search, ExternalLink, AlertTriangle } from 'lucide-react';
+import { Loader2, Upload, X, Car, ShieldCheck, Search, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 40 }, (_, i) => currentYear + 1 - i);
 
 const vehicleSchema = z.object({
+  plate: z.string().min(7, 'Informe a placa do veículo').max(8),
   brand: z.string().min(1, 'Selecione a marca'),
   model: z.string().min(1, 'Informe o modelo').max(100),
   year: z.string().min(1, 'Selecione o ano'),
@@ -53,10 +54,16 @@ export default function NewVehicle() {
   const [selectedOptionals, setSelectedOptionals] = useState<string[]>([]);
   const [processingImages, setProcessingImages] = useState(false);
   const [platesBlurred, setPlatesBlurred] = useState<number[]>([]);
-  const [cautelarFile, setCautelarFile] = useState<File | null>(null);
-  const [cautelarPreview, setCautelarPreview] = useState<string | null>(null);
-  const [cautelarVerifying, setCautelarVerifying] = useState(false);
-  const [cautelarResult, setCautelarResult] = useState<{ approved: boolean; reason: string; details: string } | null>(null);
+
+  // Plate check state
+  const [plateChecking, setPlateChecking] = useState(false);
+  const [plateResult, setPlateResult] = useState<{
+    approved: boolean;
+    reason: string;
+    details: string;
+    vehicleInfo?: { brand: string; model: string; year: string; color: string; city: string; region: string };
+  } | null>(null);
+  const [plateChecked, setPlateChecked] = useState(false);
 
   const fileToBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -89,8 +96,6 @@ export default function NewVehicle() {
             const py = (plate.y / 100) * img.height;
             const pw = (plate.width / 100) * img.width;
             const ph = (plate.height / 100) * img.height;
-
-            // Expand coverage area by 40% in each direction to ensure full plate coverage
             const expandX = pw * 0.4;
             const expandY = ph * 0.4;
             const coverX = Math.max(0, px - expandX);
@@ -98,7 +103,6 @@ export default function NewVehicle() {
             const coverW = Math.min(img.width - coverX, pw + expandX * 2);
             const coverH = Math.min(img.height - coverY, ph + expandY * 2);
 
-            // Draw large black rectangle covering entire plate area
             ctx.fillStyle = '#1a1a1a';
             ctx.beginPath();
             const radius = Math.min(coverW, coverH) * 0.12;
@@ -114,12 +118,10 @@ export default function NewVehicle() {
             ctx.closePath();
             ctx.fill();
 
-            // Add border
             ctx.strokeStyle = '#333333';
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Add "PLACA PROTEGIDA" text
             ctx.fillStyle = '#ffffff';
             const fontSize = Math.max(12, Math.min(coverH * 0.35, 24));
             ctx.font = `bold ${fontSize}px sans-serif`;
@@ -172,11 +174,89 @@ export default function NewVehicle() {
   const form = useForm<VehicleFormData>({
     resolver: zodResolver(vehicleSchema),
     defaultValues: {
-      brand: '', model: '', year: '', version: '', mileage: '',
+      plate: '', brand: '', model: '', year: '', version: '', mileage: '',
       color: '', fuel_type: '', transmission: '', body_type: '',
       price: '', description: '', city: '', region: '',
     },
   });
+
+  const handlePlateCheck = async () => {
+    const plate = form.getValues('plate')?.replace(/[-\s]/g, '').toUpperCase();
+    if (!plate || plate.length < 7) {
+      toast({ title: 'Placa inválida', description: 'Informe a placa no formato ABC1234 ou ABC1D23', variant: 'destructive' });
+      return;
+    }
+
+    setPlateChecking(true);
+    setPlateResult(null);
+    setPlateChecked(false);
+    toast({ title: '🔍 Consultando placa...', description: 'Verificando dados e restrições do veículo' });
+
+    try {
+      const { data, error } = await supabase.functions.invoke('check-plate', {
+        body: { plate },
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        setPlateResult({
+          approved: data.approved,
+          reason: data.reason,
+          details: data.details,
+          vehicleInfo: data.vehicleInfo,
+        });
+        setPlateChecked(true);
+
+        // Auto-fill form with vehicle data
+        const info = data.vehicleInfo;
+        if (info) {
+          if (info.brand) {
+            // Try to match brand from our list
+            const matchedBrand = VEHICLE_BRANDS.find(
+              b => info.brand.toLowerCase().includes(b.toLowerCase()) ||
+                   b.toLowerCase().includes(info.brand.split('/')[0]?.toLowerCase()?.trim())
+            );
+            if (matchedBrand) form.setValue('brand', matchedBrand);
+          }
+          if (info.model) {
+            // Extract model from "BRAND/MODEL" format
+            const modelPart = info.model.includes('/') ? info.model.split('/').slice(1).join('/').trim() : info.model;
+            form.setValue('model', modelPart || info.model);
+          }
+          if (info.year) {
+            const yearStr = String(info.year).slice(0, 4);
+            if (years.includes(parseInt(yearStr))) {
+              form.setValue('year', yearStr);
+            }
+          }
+          if (info.color) {
+            const matchedColor = VEHICLE_COLORS.find(
+              c => info.color.toLowerCase().includes(c.toLowerCase())
+            );
+            if (matchedColor) form.setValue('color', matchedColor);
+          }
+          if (info.city) form.setValue('city', info.city);
+          if (info.region) form.setValue('region', info.region);
+        }
+
+        if (data.approved) {
+          toast({ title: '✅ Veículo aprovado!', description: data.reason || 'Sem restrições encontradas' });
+        } else {
+          toast({ title: '❌ Veículo com restrições', description: data.reason || 'Foram encontradas restrições', variant: 'destructive' });
+        }
+      } else {
+        throw new Error(data?.error || 'Erro na consulta');
+      }
+    } catch (err: any) {
+      console.error('Plate check error:', err);
+      setPlateResult({ approved: false, reason: 'Erro ao consultar a placa', details: err.message || '' });
+      setPlateChecked(true);
+      toast({ title: 'Erro na consulta', description: 'Não foi possível verificar a placa. Tente novamente.', variant: 'destructive' });
+    } finally {
+      setPlateChecking(false);
+    }
+  };
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -221,77 +301,15 @@ export default function NewVehicle() {
     );
   };
 
-  const handleCautelarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast({ title: 'Arquivo muito grande', description: 'Máximo 10MB', variant: 'destructive' });
-      return;
-    }
-    setCautelarFile(file);
-    setCautelarResult(null);
-
-    if (file.type.startsWith('image/')) {
-      setCautelarPreview(URL.createObjectURL(file));
-    } else {
-      setCautelarPreview(null);
-    }
-
-    // Trigger AI verification
-    setCautelarVerifying(true);
-    toast({ title: '🤖 Analisando cautelar com IA...', description: 'Verificando se o veículo está livre de restrições' });
-
-    try {
-      const base64 = await fileToBase64(file);
-      const { data, error } = await supabase.functions.invoke('verify-cautelar', {
-        body: { imageBase64: base64, mimeType: file.type, fileName: file.name },
-      });
-
-      if (error) throw error;
-
-      if (data?.success) {
-        setCautelarResult({ approved: data.approved, reason: data.reason, details: data.details });
-        if (data.approved) {
-          toast({ title: '✅ Cautelar aprovada!', description: data.reason || 'Veículo sem restrições' });
-        } else {
-          toast({ title: '❌ Cautelar reprovada', description: data.reason || 'Veículo com restrições', variant: 'destructive' });
-        }
-      } else {
-        throw new Error(data?.error || 'Erro na verificação');
-      }
-    } catch (err: any) {
-      console.error('Cautelar verification error:', err);
-      setCautelarResult({ approved: false, reason: 'Erro ao analisar o documento', details: err.message || '' });
-      toast({ title: 'Erro na verificação', description: 'Não foi possível analisar o documento. Tente novamente.', variant: 'destructive' });
-    } finally {
-      setCautelarVerifying(false);
-    }
-  };
-
   const onSubmit = async (data: VehicleFormData) => {
     if (!user) { navigate('/auth'); return; }
-    if (!cautelarFile) {
-      toast({ title: 'Comprovante obrigatório', description: 'Envie o comprovante da pesquisa cautelar para poder anunciar.', variant: 'destructive' });
-      return;
-    }
-    if (!cautelarResult?.approved) {
-      toast({ title: 'Cautelar não aprovada', description: 'A IA não aprovou o documento enviado. Envie um comprovante válido sem restrições.', variant: 'destructive' });
+    if (!plateChecked || !plateResult?.approved) {
+      toast({ title: 'Verificação obrigatória', description: 'Consulte a placa e aguarde a aprovação antes de anunciar.', variant: 'destructive' });
       return;
     }
     setIsSubmitting(true);
 
     try {
-      // Upload cautelar doc first
-      const cautelarExt = cautelarFile.name.split('.').pop();
-      const cautelarPath = `cautelares/${user.id}/${Date.now()}.${cautelarExt}`;
-      const { error: cautelarUploadError } = await supabase.storage
-        .from('vehicles')
-        .upload(cautelarPath, cautelarFile);
-      if (cautelarUploadError) throw cautelarUploadError;
-      const { data: cautelarPublicUrl } = supabase.storage
-        .from('vehicles')
-        .getPublicUrl(cautelarPath);
-
       const { data: vehicle, error } = await supabase
         .from('vehicles')
         .insert({
@@ -310,8 +328,7 @@ export default function NewVehicle() {
           description: data.description || null,
           city: data.city || null,
           region: data.region || null,
-          cautelar_url: cautelarPublicUrl.publicUrl,
-          cautelar_verified: cautelarResult?.approved ?? false,
+          cautelar_verified: true,
         })
         .select()
         .single();
@@ -372,7 +389,7 @@ export default function NewVehicle() {
                   <Car className="h-8 w-8 text-primary" />
                   <div>
                     <CardTitle className="text-2xl">Anunciar Veículo</CardTitle>
-                    <CardDescription>Cadastro rápido em poucos passos</CardDescription>
+                    <CardDescription>Digite a placa para começar — a IA verifica tudo automaticamente</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -380,333 +397,351 @@ export default function NewVehicle() {
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
-                    {/* Brand & Model */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={form.control} name="brand" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Marca *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              {VEHICLE_BRANDS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="model" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Modelo *</FormLabel>
-                          <FormControl><Input placeholder="Ex: Civic, Onix, CG 160" {...field} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                    </div>
-
-                    {/* Year & Version */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={form.control} name="year" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Ano *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Ano" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              {years.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="version" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Versão</FormLabel>
-                          <FormControl><Input placeholder="Ex: LX, Turbo, Sport" {...field} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                    </div>
-
-                    {/* KM & Color */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={form.control} name="mileage" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Quilometragem (KM)</FormLabel>
-                          <FormControl><Input type="number" placeholder="Ex: 45000" {...field} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="color" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Cor</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              {VEHICLE_COLORS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                    </div>
-
-                    {/* Fuel, Transmission, Body */}
-                    <div className="grid grid-cols-3 gap-4">
-                      <FormField control={form.control} name="fuel_type" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Combustível</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Tipo" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              {FUEL_TYPES.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="transmission" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Câmbio</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Tipo" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              {TRANSMISSIONS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="body_type" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Carroceria</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl><SelectTrigger><SelectValue placeholder="Tipo" /></SelectTrigger></FormControl>
-                            <SelectContent>
-                              {BODY_TYPES.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                    </div>
-
-                    {/* Price */}
-                    <FormField control={form.control} name="price" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Preço (R$)</FormLabel>
-                        <FormControl><Input type="number" placeholder="Ex: 75000" step="0.01" {...field} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-
-                    {/* Optionals */}
-                    <div>
-                      <FormLabel>Opcionais</FormLabel>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
-                        {OPTIONAL_FEATURES.map(opt => (
-                          <label
-                            key={opt}
-                            className="flex items-center gap-2 p-2 rounded-lg border cursor-pointer hover:bg-muted transition-colors text-sm"
-                          >
-                            <Checkbox
-                              checked={selectedOptionals.includes(opt)}
-                              onCheckedChange={() => toggleOptional(opt)}
-                            />
-                            {opt}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <FormField control={form.control} name="description" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Descrição</FormLabel>
-                        <FormControl>
-                          <Textarea placeholder="Conte mais sobre o veículo: estado de conservação, revisões, IPVA pago..." className="min-h-28" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-
-                    {/* Pesquisa Cautelar */}
-                    <Card className="border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20">
+                    {/* PLATE CHECK - First step */}
+                    <Card className="border-primary/30 bg-primary/5">
                       <CardContent className="pt-4 pb-4">
                         <div className="flex items-start gap-3">
-                          <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/40">
-                            <Search className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+                          <div className="p-2 rounded-lg bg-primary/10">
+                            <Search className="h-5 w-5 text-primary" />
                           </div>
                           <div className="flex-1">
-                            <h3 className="font-semibold text-sm flex items-center gap-1.5">
-                              <AlertTriangle className="h-4 w-4 text-amber-600" />
-                              Pesquisa Cautelar Veicular (Obrigatório)
+                            <h3 className="font-semibold text-sm flex items-center gap-1.5 mb-1">
+                              🔍 Consulta Automática por Placa
                             </h3>
-                            <p className="text-xs text-muted-foreground mt-1 mb-3">
-                              Para anunciar, é <strong>obrigatório</strong> enviar o comprovante da pesquisa cautelar <strong>sem restrições</strong>. Faça a consulta em um dos serviços abaixo e envie o print ou PDF do resultado.
+                            <p className="text-xs text-muted-foreground mb-3">
+                              Digite a placa do veículo. A IA consultará automaticamente os dados e verificará se há restrições, bloqueios ou embaraços.
                             </p>
-                            <div className="flex flex-wrap gap-2 mb-4">
+
+                            <div className="flex gap-2">
+                              <FormField control={form.control} name="plate" render={({ field }) => (
+                                <FormItem className="flex-1">
+                                  <FormControl>
+                                    <Input
+                                      placeholder="ABC1D23 ou ABC1234"
+                                      maxLength={8}
+                                      className="uppercase text-lg font-mono tracking-widest h-12 text-center border-2"
+                                      {...field}
+                                      onChange={(e) => {
+                                        const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                                        field.onChange(val);
+                                        // Reset check if plate changes
+                                        if (plateChecked) {
+                                          setPlateChecked(false);
+                                          setPlateResult(null);
+                                        }
+                                      }}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )} />
                               <Button
                                 type="button"
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
-                                onClick={() => window.open('https://www.consultaplacas.com.br/', '_blank')}
+                                onClick={handlePlateCheck}
+                                disabled={plateChecking || (form.watch('plate')?.length || 0) < 7}
+                                className="h-12 px-6 gap-2"
                               >
-                                <ExternalLink className="h-3 w-3" />
-                                Consulta Placas
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
-                                onClick={() => window.open('https://www.olhonocarro.com.br/', '_blank')}
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                                Olho no Carro
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
-                                onClick={() => window.open('https://www.checkauto.com.br/', '_blank')}
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                                Check Auto
+                                {plateChecking ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <Search className="h-4 w-4" />
+                                )}
+                                {plateChecking ? 'Consultando...' : 'Consultar'}
                               </Button>
                             </div>
 
-                            {/* Upload cautelar */}
-                            <div className="border-2 border-dashed border-amber-400/50 rounded-lg p-3">
-                              <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
-                                <Upload className="h-3.5 w-3.5" />
-                                Envie o comprovante da cautelar (print/imagem) *
-                              </p>
-                              {cautelarFile ? (
-                                <div className="space-y-3">
-                                  <div className="flex items-center gap-3">
-                                    {cautelarPreview ? (
-                                      <img src={cautelarPreview} alt="Cautelar" className="h-20 w-28 object-cover rounded border" />
-                                    ) : (
-                                      <div className="h-20 w-28 bg-muted rounded border flex items-center justify-center text-xs text-muted-foreground">
-                                        📄 {cautelarFile.name.split('.').pop()?.toUpperCase()}
-                                      </div>
-                                    )}
-                                    <div className="flex-1">
-                                      <p className="text-xs font-medium truncate">{cautelarFile.name}</p>
-                                      <p className="text-[10px] text-muted-foreground">{(cautelarFile.size / 1024).toFixed(0)} KB</p>
-                                      <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-destructive mt-1 px-2" onClick={() => { setCautelarFile(null); setCautelarPreview(null); setCautelarResult(null); }}>
-                                        <X className="h-3 w-3 mr-1" /> Remover
-                                      </Button>
-                                    </div>
-                                    {cautelarVerifying && <Loader2 className="h-6 w-6 animate-spin text-amber-600" />}
-                                    {!cautelarVerifying && cautelarResult?.approved && <ShieldCheck className="h-6 w-6 text-green-600" />}
-                                    {!cautelarVerifying && cautelarResult && !cautelarResult.approved && <AlertTriangle className="h-6 w-6 text-destructive" />}
+                            {/* Plate Check Status */}
+                            {plateChecking && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -5 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="flex items-center gap-2 p-3 rounded-md bg-primary/10 border border-primary/20 mt-3"
+                              >
+                                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                                <span className="text-xs font-medium text-primary">🤖 IA consultando dados do veículo e verificando restrições...</span>
+                              </motion.div>
+                            )}
+
+                            {plateResult?.approved && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -5 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="p-3 rounded-md bg-green-100/60 dark:bg-green-900/30 border border-green-300/50 mt-3"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <ShieldCheck className="h-5 w-5 text-green-600" />
+                                  <div>
+                                    <p className="text-sm font-semibold text-green-800 dark:text-green-300">✅ Veículo aprovado — sem restrições!</p>
+                                    <p className="text-xs text-green-700 dark:text-green-400">{plateResult.reason}</p>
                                   </div>
-
-                                  {/* AI Verification Status */}
-                                  {cautelarVerifying && (
-                                    <div className="flex items-center gap-2 p-2 rounded-md bg-amber-100/60 dark:bg-amber-900/30 border border-amber-300/50">
-                                      <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
-                                      <span className="text-xs font-medium text-amber-800 dark:text-amber-300">🤖 IA analisando documento em tempo real...</span>
-                                    </div>
-                                  )}
-                                  {cautelarResult?.approved && (
-                                    <div className="flex items-center gap-2 p-2 rounded-md bg-green-100/60 dark:bg-green-900/30 border border-green-300/50">
-                                      <ShieldCheck className="h-4 w-4 text-green-600" />
-                                      <div>
-                                        <p className="text-xs font-semibold text-green-800 dark:text-green-300">✅ Cautelar aprovada pela IA</p>
-                                        <p className="text-[10px] text-green-700 dark:text-green-400">{cautelarResult.reason}</p>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {cautelarResult && !cautelarResult.approved && (
-                                    <div className="flex items-start gap-2 p-2 rounded-md bg-red-100/60 dark:bg-red-900/30 border border-red-300/50">
-                                      <AlertTriangle className="h-4 w-4 text-destructive mt-0.5" />
-                                      <div>
-                                        <p className="text-xs font-semibold text-red-800 dark:text-red-300">❌ Cautelar reprovada</p>
-                                        <p className="text-[10px] text-red-700 dark:text-red-400">{cautelarResult.reason}</p>
-                                        {cautelarResult.details && cautelarResult.details !== cautelarResult.reason && (
-                                          <p className="text-[10px] text-red-600 dark:text-red-500 mt-1">{cautelarResult.details}</p>
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
                                 </div>
-                              ) : (
-                                <label className="flex items-center justify-center gap-2 p-4 cursor-pointer hover:bg-amber-100/30 rounded transition-colors">
-                                  <input type="file" accept="image/*" className="hidden" onChange={handleCautelarUpload} />
-                                  <Upload className="h-5 w-5 text-amber-600" />
-                                  <span className="text-xs text-amber-700 font-medium">Clique para enviar (somente imagens)</span>
-                                </label>
-                              )}
-                            </div>
+                                {plateResult.details && plateResult.details !== plateResult.reason && (
+                                  <p className="text-xs text-green-600 dark:text-green-500 mt-1 ml-7">{plateResult.details}</p>
+                                )}
+                              </motion.div>
+                            )}
+
+                            {plateResult && !plateResult.approved && (
+                              <motion.div
+                                initial={{ opacity: 0, y: -5 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="p-3 rounded-md bg-red-100/60 dark:bg-red-900/30 border border-red-300/50 mt-3"
+                              >
+                                <div className="flex items-start gap-2">
+                                  <AlertTriangle className="h-5 w-5 text-destructive mt-0.5" />
+                                  <div>
+                                    <p className="text-sm font-semibold text-red-800 dark:text-red-300">❌ Veículo com restrições</p>
+                                    <p className="text-xs text-red-700 dark:text-red-400">{plateResult.reason}</p>
+                                    {plateResult.details && plateResult.details !== plateResult.reason && (
+                                      <p className="text-xs text-red-600 dark:text-red-500 mt-1">{plateResult.details}</p>
+                                    )}
+                                    <p className="text-xs text-red-600 dark:text-red-500 mt-2 font-medium">
+                                      Não é possível anunciar veículos com restrições.
+                                    </p>
+                                  </div>
+                                </div>
+                              </motion.div>
+                            )}
                           </div>
                         </div>
                       </CardContent>
                     </Card>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={form.control} name="city" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Cidade</FormLabel>
-                          <FormControl><Input placeholder="Sua cidade" {...field} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                      <FormField control={form.control} name="region" render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Estado</FormLabel>
-                          <FormControl><Input placeholder="RS" maxLength={2} {...field} /></FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )} />
-                    </div>
+                    {/* Rest of form - only show after plate check */}
+                    {plateChecked && plateResult?.approved && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
+                        className="space-y-6"
+                      >
+                        <div className="flex items-center gap-2 p-2 rounded-md bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800">
+                          <CheckCircle2 className="h-4 w-4 text-green-600" />
+                          <span className="text-xs font-medium text-green-700 dark:text-green-400">
+                            Dados preenchidos automaticamente pela consulta. Confira e complete o que faltar.
+                          </span>
+                        </div>
 
-                    {/* Photos */}
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <FormLabel>📸 Fotos do veículo (máx. 10)</FormLabel>
-                        <Badge variant="outline" className="text-xs gap-1 border-green-500/40 text-green-700">
-                          <ShieldCheck className="h-3 w-3" /> Placas protegidas por IA
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground mb-2">
-                        A IA detecta e cobre automaticamente as placas dos veículos para proteger você contra golpes.
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-3">
-                        {imagePreviews.map((preview, index) => (
-                          <div key={index} className="relative w-24 h-24 rounded-lg overflow-hidden border shadow-sm">
-                            <img src={preview} alt="" className="w-full h-full object-cover" />
-                            {platesBlurred.includes(index) && (
-                              <div className="absolute bottom-0 left-0 right-0 bg-green-600/90 text-white text-[9px] text-center py-0.5 font-medium">
-                                🛡️ Placa protegida
+                        {/* Brand & Model */}
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField control={form.control} name="brand" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Marca *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                  {VEHICLE_BRANDS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                          <FormField control={form.control} name="model" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Modelo *</FormLabel>
+                              <FormControl><Input placeholder="Ex: Civic, Onix, CG 160" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                        </div>
+
+                        {/* Year & Version */}
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField control={form.control} name="year" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Ano *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Ano" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                  {years.map(y => <SelectItem key={y} value={y.toString()}>{y}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                          <FormField control={form.control} name="version" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Versão</FormLabel>
+                              <FormControl><Input placeholder="Ex: LX, Turbo, Sport" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                        </div>
+
+                        {/* KM & Color */}
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField control={form.control} name="mileage" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Quilometragem (KM)</FormLabel>
+                              <FormControl><Input type="number" placeholder="Ex: 45000" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                          <FormField control={form.control} name="color" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Cor</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                  {VEHICLE_COLORS.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                        </div>
+
+                        {/* Fuel, Transmission, Body */}
+                        <div className="grid grid-cols-3 gap-4">
+                          <FormField control={form.control} name="fuel_type" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Combustível</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Tipo" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                  {FUEL_TYPES.map(f => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                          <FormField control={form.control} name="transmission" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Câmbio</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Tipo" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                  {TRANSMISSIONS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                          <FormField control={form.control} name="body_type" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Carroceria</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Tipo" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                  {BODY_TYPES.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                        </div>
+
+                        {/* Price */}
+                        <FormField control={form.control} name="price" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Preço (R$)</FormLabel>
+                            <FormControl><Input type="number" placeholder="Ex: 75000" step="0.01" {...field} /></FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )} />
+
+                        {/* Optionals */}
+                        <div>
+                          <FormLabel>Opcionais</FormLabel>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-2">
+                            {OPTIONAL_FEATURES.map(opt => (
+                              <label
+                                key={opt}
+                                className="flex items-center gap-2 p-2 rounded-lg border cursor-pointer hover:bg-muted transition-colors text-sm"
+                              >
+                                <Checkbox
+                                  checked={selectedOptionals.includes(opt)}
+                                  onCheckedChange={() => toggleOptional(opt)}
+                                />
+                                {opt}
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Description */}
+                        <FormField control={form.control} name="description" render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Descrição</FormLabel>
+                            <FormControl>
+                              <Textarea placeholder="Conte mais sobre o veículo: estado de conservação, revisões, IPVA pago..." className="min-h-28" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )} />
+
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField control={form.control} name="city" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Cidade</FormLabel>
+                              <FormControl><Input placeholder="Sua cidade" {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                          <FormField control={form.control} name="region" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Estado</FormLabel>
+                              <FormControl><Input placeholder="RS" maxLength={2} {...field} /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )} />
+                        </div>
+
+                        {/* Photos */}
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <FormLabel>📸 Fotos do veículo (máx. 10)</FormLabel>
+                            <Badge variant="outline" className="text-xs gap-1 border-green-500/40 text-green-700">
+                              <ShieldCheck className="h-3 w-3" /> Placas protegidas por IA
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground mb-2">
+                            A IA detecta e cobre automaticamente as placas dos veículos para proteger você contra golpes.
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-3">
+                            {imagePreviews.map((preview, index) => (
+                              <div key={index} className="relative w-24 h-24 rounded-lg overflow-hidden border shadow-sm">
+                                <img src={preview} alt="" className="w-full h-full object-cover" />
+                                {platesBlurred.includes(index) && (
+                                  <div className="absolute bottom-0 left-0 right-0 bg-green-600/90 text-white text-[9px] text-center py-0.5 font-medium">
+                                    🛡️ Placa protegida
+                                  </div>
+                                )}
+                                <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => removeImage(index)}>
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ))}
+                            {images.length < 10 && !processingImages && (
+                              <label className="w-24 h-24 rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center cursor-pointer hover:border-primary transition-colors">
+                                <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
+                                <Upload className="h-6 w-6 text-muted-foreground" />
+                              </label>
+                            )}
+                            {processingImages && (
+                              <div className="w-24 h-24 rounded-lg border-2 border-dashed border-primary/50 flex flex-col items-center justify-center gap-1 bg-primary/5">
+                                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                                <span className="text-[9px] text-primary font-medium">Analisando...</span>
                               </div>
                             )}
-                            <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => removeImage(index)}>
-                              <X className="h-4 w-4" />
-                            </Button>
                           </div>
-                        ))}
-                        {images.length < 10 && !processingImages && (
-                          <label className="w-24 h-24 rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center cursor-pointer hover:border-primary transition-colors">
-                            <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
-                            <Upload className="h-6 w-6 text-muted-foreground" />
-                          </label>
-                        )}
-                        {processingImages && (
-                          <div className="w-24 h-24 rounded-lg border-2 border-dashed border-primary/50 flex flex-col items-center justify-center gap-1 bg-primary/5">
-                            <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                            <span className="text-[9px] text-primary font-medium">Analisando...</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                        </div>
 
-                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying || !cautelarResult?.approved}>
-                      {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Car className="h-5 w-5" />}
-                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : !cautelarResult?.approved ? 'Envie cautelar aprovada para publicar' : 'Publicar Veículo'}
-                    </Button>
+                        <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting}>
+                          {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Car className="h-5 w-5" />}
+                          {isSubmitting ? 'Publicando...' : 'Publicar Veículo'}
+                        </Button>
+                      </motion.div>
+                    )}
+
+                    {/* Show message if plate rejected */}
+                    {plateChecked && plateResult && !plateResult.approved && (
+                      <div className="text-center py-4">
+                        <p className="text-sm text-muted-foreground">
+                          Resolva as pendências do veículo e tente novamente com outra placa.
+                        </p>
+                      </div>
+                    )}
                   </form>
                 </Form>
               </CardContent>
