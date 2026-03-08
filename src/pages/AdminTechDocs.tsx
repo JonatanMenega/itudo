@@ -699,6 +699,565 @@ font-family: 'Inter', 'system-ui', sans-serif;
       }
     }, null, 2),
   },
+  {
+    id: 'vanilla-js',
+    title: 'Códigos JavaScript Portáveis',
+    icon: <Terminal className="h-5 w-5" />,
+    description: 'Código vanilla JS independente — use em qualquer projeto sem depender do Lovable',
+    language: 'javascript',
+    code: `// ============================================
+// CÓDIGOS JAVASCRIPT PORTÁVEIS — iTudo
+// Todos os scripts funcionam com HTML/JS puro
+// Sem dependência de React, Lovable ou frameworks
+// ============================================
+
+
+// ============================================
+// 1. whatsapp-contact.js
+// Contato via WhatsApp com mensagem pré-preenchida
+// ============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-whatsapp]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const telefone = btn.dataset.telefone || '';
+      const titulo = btn.dataset.titulo || 'Anúncio no iTudo';
+      const preco = btn.dataset.preco || '';
+
+      const telefoneLimpo = telefone.replace(/\\D/g, '');
+      const precoTexto = preco
+        ? '\\n💰 Valor: R$ ' + parseFloat(preco).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+        : '';
+
+      const mensagem = 'Olá! Vi seu anúncio no *i-tudo* e tenho interesse:\\n\\n'
+        + '📦 *' + titulo + '*' + precoTexto + '\\n\\n'
+        + 'Podemos negociar?';
+
+      const url = 'https://wa.me/' + telefoneLimpo + '?text=' + encodeURIComponent(mensagem);
+      window.open(url, '_blank');
+    });
+  });
+});
+
+// HTML de exemplo:
+// <button data-whatsapp data-telefone="+5551986004766"
+//         data-titulo="iPhone 15" data-preco="4500">
+//   Contato WhatsApp
+// </button>
+
+
+// ============================================
+// 2. share-buttons.js
+// Compartilhamento social multi-plataforma
+// ============================================
+
+function compartilhar(plataforma, dados) {
+  const { titulo, descricao, preco, url } = dados;
+  const precoTexto = preco
+    ? '\\n💰 ' + parseFloat(preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    : '';
+  const texto = titulo + precoTexto + '\\n\\n' + (descricao || '').slice(0, 200);
+  const urlCodificada = encodeURIComponent(url || window.location.href);
+  const textoCodificado = encodeURIComponent(texto);
+
+  const links = {
+    whatsapp:  'https://wa.me/?text=' + encodeURIComponent(texto + '\\n\\n' + url),
+    facebook:  'https://www.facebook.com/sharer/sharer.php?u=' + urlCodificada + '&quote=' + textoCodificado,
+    twitter:   'https://twitter.com/intent/tweet?text=' + textoCodificado + '&url=' + urlCodificada,
+    linkedin:  'https://www.linkedin.com/sharing/share-offsite/?url=' + urlCodificada,
+    telegram:  'https://t.me/share/url?url=' + urlCodificada + '&text=' + textoCodificado,
+  };
+
+  if (links[plataforma]) {
+    window.open(links[plataforma], '_blank', 'width=600,height=400');
+  }
+}
+
+function copiarLink(url) {
+  navigator.clipboard.writeText(url || window.location.href).then(() => {
+    alert('Link copiado!');
+  });
+}
+
+// HTML de exemplo:
+// <button onclick="compartilhar('whatsapp', {titulo:'iPhone 15', preco:'4500', url:'https://meusite.com/anuncio/123'})">WhatsApp</button>
+// <button onclick="compartilhar('facebook', {...})">Facebook</button>
+// <button onclick="copiarLink()">Copiar Link</button>
+
+
+// ============================================
+// 3. auth-supabase.js
+// Autenticação com Supabase (signup, login, logout)
+// Requer: <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+// ============================================
+
+const SUPABASE_URL = 'SUA_URL_AQUI';
+const SUPABASE_KEY = 'SUA_ANON_KEY_AQUI';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function cadastrar(email, senha, nome, whatsapp) {
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: senha,
+  });
+  if (error) { alert('Erro: ' + error.message); return null; }
+
+  // Criar perfil
+  if (data.user) {
+    await supabaseClient.from('profiles').insert({
+      user_id: data.user.id,
+      name: nome,
+      whatsapp: whatsapp,
+    });
+  }
+  return data;
+}
+
+async function login(email, senha) {
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: senha,
+  });
+  if (error) { alert('Erro: ' + error.message); return null; }
+  return data;
+}
+
+async function logout() {
+  await supabaseClient.auth.signOut();
+  window.location.href = '/';
+}
+
+async function getUsuarioLogado() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  return session?.user || null;
+}
+
+// Listener de mudança de autenticação
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  console.log('Auth event:', event, session?.user?.email);
+  // Atualizar UI conforme login/logout
+});
+
+
+// ============================================
+// 4. crud-anuncios.js
+// CRUD completo de anúncios (listings)
+// ============================================
+
+async function criarAnuncio(dados) {
+  const usuario = await getUsuarioLogado();
+  if (!usuario) { alert('Faça login primeiro!'); return; }
+
+  const { data, error } = await supabaseClient.from('listings').insert({
+    user_id: usuario.id,
+    title: dados.titulo,
+    description: dados.descricao,
+    type: dados.tipo, // 'produto' ou 'servico'
+    price: dados.preco || null,
+    category_id: dados.categoriaId,
+    city: dados.cidade || null,
+    region: dados.estado || null,
+  }).select().single();
+
+  if (error) { console.error('Erro:', error); return null; }
+  return data;
+}
+
+async function listarAnuncios(filtros) {
+  let query = supabaseClient
+    .from('listings')
+    .select('*, category:categories(*), images:listing_images(*), profile:profiles!listings_user_id_fkey(*)')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
+
+  if (filtros?.tipo) query = query.eq('type', filtros.tipo);
+  if (filtros?.categoriaId) query = query.eq('category_id', filtros.categoriaId);
+  if (filtros?.cidade) query = query.ilike('city', '%' + filtros.cidade + '%');
+  if (filtros?.busca) query = query.or('title.ilike.%' + filtros.busca + '%,description.ilike.%' + filtros.busca + '%');
+  if (filtros?.limite) query = query.limit(filtros.limite);
+
+  const { data, error } = await query;
+  if (error) { console.error('Erro:', error); return []; }
+  return data;
+}
+
+async function buscarAnuncio(id) {
+  const { data, error } = await supabaseClient
+    .from('listings')
+    .select('*, category:categories(*), images:listing_images(*), videos:listing_videos(*), profile:profiles!listings_user_id_fkey(*)')
+    .eq('id', id)
+    .single();
+
+  if (error) { console.error('Erro:', error); return null; }
+
+  // Incrementar views
+  await supabaseClient.from('listings')
+    .update({ views_count: (data.views_count || 0) + 1 })
+    .eq('id', id);
+
+  return data;
+}
+
+async function excluirAnuncio(id) {
+  const { error } = await supabaseClient.from('listings').delete().eq('id', id);
+  return !error;
+}
+
+
+// ============================================
+// 5. upload-imagens.js
+// Upload de imagens para Supabase Storage
+// ============================================
+
+async function uploadImagem(arquivo, pasta) {
+  const nomeArquivo = Date.now() + '-' + arquivo.name.replace(/[^a-zA-Z0-9.]/g, '_');
+  const caminho = (pasta || 'listings') + '/' + nomeArquivo;
+
+  const { data, error } = await supabaseClient.storage
+    .from('images')
+    .upload(caminho, arquivo, {
+      cacheControl: '3600',
+      upsert: false,
+    });
+
+  if (error) { console.error('Erro upload:', error); return null; }
+
+  const { data: urlData } = supabaseClient.storage
+    .from('images')
+    .getPublicUrl(caminho);
+
+  return urlData.publicUrl;
+}
+
+// HTML de exemplo:
+// <input type="file" id="inputFoto" accept="image/*" multiple>
+// <script>
+//   document.getElementById('inputFoto').addEventListener('change', async (e) => {
+//     for (const arquivo of e.target.files) {
+//       const url = await uploadImagem(arquivo, 'listings');
+//       console.log('URL da imagem:', url);
+//     }
+//   });
+// </script>
+
+
+// ============================================
+// 6. crud-vagas.js
+// CRUD de vagas de emprego
+// ============================================
+
+async function criarVaga(dados) {
+  const usuario = await getUsuarioLogado();
+  if (!usuario) return null;
+
+  const { data, error } = await supabaseClient.from('job_listings').insert({
+    user_id: usuario.id,
+    title: dados.titulo,
+    description: dados.descricao,
+    company_name: dados.empresa,
+    job_type: dados.tipoContrato || 'full-time',
+    city: dados.cidade,
+    region: dados.estado,
+    salary_min: dados.salarioMin,
+    salary_max: dados.salarioMax,
+    requirements: dados.requisitos,
+    benefits: dados.beneficios,
+  }).select().single();
+
+  return error ? null : data;
+}
+
+async function listarVagas(filtros) {
+  let query = supabaseClient
+    .from('job_listings')
+    .select('*')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
+
+  if (filtros?.tipo) query = query.eq('job_type', filtros.tipo);
+  if (filtros?.cidade) query = query.ilike('city', '%' + filtros.cidade + '%');
+
+  const { data } = await query;
+  return data || [];
+}
+
+
+// ============================================
+// 7. crud-veiculos.js
+// CRUD de veículos (I-TUDO AUTO)
+// ============================================
+
+async function criarVeiculo(dados) {
+  const usuario = await getUsuarioLogado();
+  if (!usuario) return null;
+
+  const { data, error } = await supabaseClient.from('vehicles').insert({
+    user_id: usuario.id,
+    brand: dados.marca,
+    model: dados.modelo,
+    version: dados.versao,
+    year: dados.ano,
+    mileage: dados.km,
+    color: dados.cor,
+    fuel_type: dados.combustivel,
+    transmission: dados.cambio,
+    body_type: dados.carroceria,
+    optional_features: dados.opcionais || [],
+    description: dados.descricao,
+    price: dados.preco,
+    city: dados.cidade,
+    region: dados.estado,
+  }).select().single();
+
+  return error ? null : data;
+}
+
+async function listarVeiculos(filtros) {
+  let query = supabaseClient
+    .from('vehicles')
+    .select('*, images:vehicle_images(*)')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
+
+  if (filtros?.marca) query = query.eq('brand', filtros.marca);
+  if (filtros?.anoMin) query = query.gte('year', filtros.anoMin);
+  if (filtros?.anoMax) query = query.lte('year', filtros.anoMax);
+  if (filtros?.precoMax) query = query.lte('price', filtros.precoMax);
+  if (filtros?.combustivel) query = query.eq('fuel_type', filtros.combustivel);
+
+  const { data } = await query;
+  return data || [];
+}
+
+
+// ============================================
+// 8. banco-talentos.js
+// Cadastro e busca de candidatos
+// ============================================
+
+async function cadastrarCandidato(dados) {
+  const usuario = await getUsuarioLogado();
+  if (!usuario) return null;
+
+  const { data, error } = await supabaseClient.from('job_candidates').insert({
+    user_id: usuario.id,
+    title: dados.tituloProfissional,
+    description: dados.descricao,
+    skills: dados.habilidades || [],
+    education: dados.escolaridade,
+    experience_years: dados.anosExperiencia,
+    salary_expectation: dados.pretensaoSalarial,
+    city: dados.cidade,
+    region: dados.estado,
+    availability: dados.disponibilidade || 'immediate',
+    work_type: dados.tipoTrabalho || ['full-time'],
+  }).select().single();
+
+  return error ? null : data;
+}
+
+
+// ============================================
+// 9. pwa-install.js
+// Instalação do PWA (Progressive Web App)
+// ============================================
+
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Mostrar botão de instalar
+  const btnInstalar = document.getElementById('btn-instalar');
+  if (btnInstalar) btnInstalar.style.display = 'block';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btnInstalar = document.getElementById('btn-instalar');
+  if (btnInstalar) btnInstalar.style.display = 'none';
+  console.log('App instalado com sucesso!');
+});
+
+async function instalarApp() {
+  if (!deferredPrompt) {
+    alert('O app já está instalado ou o navegador não suporta instalação.');
+    return;
+  }
+  await deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  return outcome === 'accepted';
+}
+
+// Verificar se já está instalado
+function appJaInstalado() {
+  return window.matchMedia('(display-mode: standalone)').matches;
+}
+
+// HTML de exemplo:
+// <button id="btn-instalar" style="display:none" onclick="instalarApp()">
+//   📲 Instalar App
+// </button>
+
+
+// ============================================
+// 10. geolocation.js
+// Geolocalização do navegador
+// ============================================
+
+function obterLocalizacao() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('Geolocalização não suportada'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(err),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+}
+
+// Uso: obterLocalizacao().then(pos => console.log(pos.lat, pos.lng));
+
+
+// ============================================
+// 11. formatadores.js
+// Utilitários de formatação
+// ============================================
+
+function formatarPreco(valor) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+}
+
+function formatarTelefone(tel) {
+  const limpo = tel.replace(/\\D/g, '');
+  if (limpo.length === 11) {
+    return '(' + limpo.slice(0,2) + ') ' + limpo.slice(2,7) + '-' + limpo.slice(7);
+  }
+  return tel;
+}
+
+function tempoRelativo(data) {
+  const agora = new Date();
+  const diff = agora - new Date(data);
+  const minutos = Math.floor(diff / 60000);
+  if (minutos < 1) return 'agora';
+  if (minutos < 60) return minutos + ' min atrás';
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) return horas + 'h atrás';
+  const dias = Math.floor(horas / 24);
+  if (dias < 30) return dias + 'd atrás';
+  const meses = Math.floor(dias / 30);
+  return meses + ' mês(es) atrás';
+}
+
+function slugify(texto) {
+  return texto.toLowerCase()
+    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+
+// ============================================
+// 12. chatbot-ia.js
+// Chamada ao chatbot IA via Edge Function
+// ============================================
+
+async function enviarMensagemChat(mensagens, supabaseUrl, apiKey) {
+  const response = await fetch(supabaseUrl + '/functions/v1/chat-assistant', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey,
+      'apikey': apiKey,
+    },
+    body: JSON.stringify({ messages: mensagens }),
+  });
+
+  if (!response.ok) throw new Error('Erro na resposta: ' + response.status);
+
+  // Lê streaming SSE
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let textoCompleto = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value);
+    const linhas = chunk.split('\\n').filter(l => l.startsWith('data: '));
+
+    for (const linha of linhas) {
+      const json = linha.replace('data: ', '');
+      if (json === '[DONE]') break;
+      try {
+        const parsed = JSON.parse(json);
+        const conteudo = parsed.choices?.[0]?.delta?.content || '';
+        textoCompleto += conteudo;
+        // Atualizar UI em tempo real aqui
+      } catch (e) { /* ignora linhas inválidas */ }
+    }
+  }
+  return textoCompleto;
+}
+
+// Uso:
+// const resposta = await enviarMensagemChat(
+//   [{ role: 'user', content: 'Como criar um anúncio?' }],
+//   'SUA_SUPABASE_URL',
+//   'SUA_ANON_KEY'
+// );
+
+
+// ============================================
+// 13. html-template.html
+// Template HTML completo para usar os scripts
+// ============================================
+
+/*
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iTudo - Meu Site</title>
+  <link rel="manifest" href="/manifest.json">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\\/script>
+</head>
+<body>
+  <h1>iTudo</h1>
+
+  <!-- Botão WhatsApp -->
+  <button data-whatsapp data-telefone="+5551986004766"
+          data-titulo="Produto Exemplo" data-preco="199.90">
+    📱 Chamar no WhatsApp
+  </button>
+
+  <!-- Botão Instalar PWA -->
+  <button id="btn-instalar" style="display:none" onclick="instalarApp()">
+    📲 Instalar App
+  </button>
+
+  <!-- Compartilhar -->
+  <button onclick="compartilhar('whatsapp', {titulo:'Meu produto', url:location.href})">
+    Compartilhar WhatsApp
+  </button>
+
+  <!-- Scripts (coloque todos os .js acima) -->
+  <script src="/js/whatsapp-contact.js"><\\/script>
+  <script src="/js/share-buttons.js"><\\/script>
+  <script src="/js/auth-supabase.js"><\\/script>
+  <script src="/js/crud-anuncios.js"><\\/script>
+  <script src="/js/pwa-install.js"><\\/script>
+  <script src="/js/formatadores.js"><\\/script>
+</body>
+</html>
+*/`,
+  },
 ];
 
 export default function AdminTechDocs() {
