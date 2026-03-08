@@ -24,7 +24,8 @@ import {
   GitBranch,
   FileCode,
   CheckCircle,
-  Terminal
+  Terminal,
+  Boxes
 } from 'lucide-react';
 
 interface TechSection {
