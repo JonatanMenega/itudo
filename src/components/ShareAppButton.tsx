@@ -112,7 +112,7 @@ export function ShareAppButton() {
         window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(selected.shareText)}`, "_blank", "width=600,height=400");
         break;
       case "twitter":
-        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(selected.shareText)}&url=${encodeURIComponent(promoUrl)}`, "_blank", "width=600,height=400");
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(selected.shareText)}&url=${encodeURIComponent(shareUrl)}`, "_blank", "width=600,height=400");
         break;
       case "linkedin":
         window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(promoUrl)}`, "_blank", "width=600,height=400");
