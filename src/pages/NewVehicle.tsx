@@ -219,11 +219,41 @@ export default function NewVehicle() {
     );
   };
 
+  const handleCautelarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: 'Arquivo muito grande', description: 'Máximo 10MB', variant: 'destructive' });
+      return;
+    }
+    setCautelarFile(file);
+    if (file.type.startsWith('image/')) {
+      setCautelarPreview(URL.createObjectURL(file));
+    } else {
+      setCautelarPreview(null);
+    }
+  };
+
   const onSubmit = async (data: VehicleFormData) => {
     if (!user) { navigate('/auth'); return; }
+    if (!cautelarFile) {
+      toast({ title: 'Comprovante obrigatório', description: 'Envie o comprovante da pesquisa cautelar sem restrições para poder anunciar.', variant: 'destructive' });
+      return;
+    }
     setIsSubmitting(true);
 
     try {
+      // Upload cautelar doc first
+      const cautelarExt = cautelarFile.name.split('.').pop();
+      const cautelarPath = `cautelares/${user.id}/${Date.now()}.${cautelarExt}`;
+      const { error: cautelarUploadError } = await supabase.storage
+        .from('vehicles')
+        .upload(cautelarPath, cautelarFile);
+      if (cautelarUploadError) throw cautelarUploadError;
+      const { data: cautelarPublicUrl } = supabase.storage
+        .from('vehicles')
+        .getPublicUrl(cautelarPath);
+
       const { data: vehicle, error } = await supabase
         .from('vehicles')
         .insert({
@@ -242,6 +272,8 @@ export default function NewVehicle() {
           description: data.description || null,
           city: data.city || null,
           region: data.region || null,
+          cautelar_url: cautelarPublicUrl.publicUrl,
+          cautelar_verified: true,
         })
         .select()
         .single();
