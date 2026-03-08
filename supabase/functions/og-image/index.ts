@@ -45,14 +45,14 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
     const baseUrl = "https://group-biz-link.lovable.app";
-    const storageUrl = `${supabaseUrl}/storage/v1/object/public/promo`;
+    const promoImageBase = `${baseUrl}/promo`;
 
     // ===== PROMO SHARING (type=promo) =====
     const promoId = url.searchParams.get("promo");
     if (type === "promo" && promoId) {
       const promoMap: Record<string, { image: string; title: string; desc: string }> = {
         geral: {
-          image: `${storageUrl}/promo-geral.png`,
+          image: `${promoImageBase}/promo-geral.png`,
           title: "i-tudo — Aqui você encontra TUDO!",
           desc: "🛒 Marketplace · 🚗 Auto com vistoria cautelar · 💼 Vagas de emprego · 👥 Banco de talentos. 100% gratuito!",
         },
