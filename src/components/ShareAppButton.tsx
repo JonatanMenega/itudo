@@ -19,7 +19,6 @@ import promoCompleto from "@/assets/promo/promo-completo.jpg";
 import ogImage from "../../public/og-image.png";
 
 const APP_URL = "https://group-biz-link.lovable.app";
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
 interface PromoAsset {
   id: string;
