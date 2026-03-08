@@ -89,7 +89,7 @@ export function Footer() {
         </div>
 
         <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} iTudo. Todos os direitos reservados.</p>
+          <p>&copy; {new Date().getFullYear()} i-tudo. Todos os direitos reservados.</p>
         </div>
       </div>
     </footer>

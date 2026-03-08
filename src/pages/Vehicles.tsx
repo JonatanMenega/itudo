@@ -67,11 +67,11 @@ export default function Vehicles() {
       <main className="flex-1">
         {/* Banner */}
         <div className="relative w-full h-48 md:h-64 overflow-hidden">
-          <img src={itudoAutoBanner} alt="I-TUDO AUTO" className="w-full h-full object-cover" />
+          <img src={itudoAutoBanner} alt="i-tudo AUTO" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
           <div className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-8">
             <h1 className="text-2xl md:text-4xl font-display font-bold text-foreground">
-              🚗 I-TUDO AUTO
+              🚗 i-tudo AUTO
             </h1>
             <p className="text-sm md:text-base text-muted-foreground mt-1">
               Compre e venda carros e motos com facilidade

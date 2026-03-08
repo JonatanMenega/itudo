@@ -41,7 +41,7 @@ export function ShareAppButton() {
     try {
       await navigator.clipboard.writeText(APP_URL);
       setCopied(true);
-      toast({ title: "Link copiado!", description: "O link do SOG Marketplace foi copiado." });
+      toast({ title: "Link copiado!", description: "O link do i-tudo foi copiado." });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast({ title: "Erro ao copiar", variant: "destructive" });

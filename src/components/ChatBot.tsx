@@ -134,7 +134,7 @@ export function ChatBot() {
             <div className="bg-primary text-primary-foreground px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Bot className="h-5 w-5" />
-                <span className="font-semibold">Assistente iTudo</span>
+                <span className="font-semibold">Assistente i-tudo</span>
               </div>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/20" onClick={() => setIsOpen(false)}>
                 <X className="h-4 w-4" />

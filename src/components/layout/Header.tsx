@@ -142,8 +142,8 @@ export function Header() {
             <div className="flex flex-col h-full">
               <div className="flex items-center justify-between pb-4 border-b">
                 <div className="flex items-center gap-2">
-                  <img src={itudoLogo} alt="iTudo" className="h-8 w-8 rounded-lg object-cover" />
-                  <span className="font-display font-bold text-lg">iTudo</span>
+                  <img src={itudoLogo} alt="i-tudo" className="h-8 w-8 rounded-lg object-cover" />
+                  <span className="font-display font-bold text-lg">i-tudo</span>
                 </div>
                 <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)}>
                   <X className="h-5 w-5" />

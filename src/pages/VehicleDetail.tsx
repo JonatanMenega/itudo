@@ -232,7 +232,7 @@ export default function VehicleDetail() {
                       className="w-full gap-2"
                       onClick={() => {
                         const msg = encodeURIComponent(
-                          `Olá! Vi seu anúncio do ${vehicle.brand} ${vehicle.model} ${vehicle.year} no iTudo Auto e tenho interesse!`
+                          `Olá! Vi seu anúncio do ${vehicle.brand} ${vehicle.model} ${vehicle.year} no i-tudo Auto e tenho interesse!`
                         );
                         window.open(`https://wa.me/55${vehicle.profile!.whatsapp}?text=${msg}`, '_blank');
                       }}

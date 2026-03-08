@@ -48,7 +48,7 @@ export default function Candidates() {
     if (!whatsapp) return;
     const phone = whatsapp.replace(/\D/g, '');
     const message = encodeURIComponent(
-      `Olá ${name}! Vi seu perfil no *iTudo* e tenho interesse:\n\n` +
+      `Olá ${name}! Vi seu perfil no *i-tudo* e tenho interesse:\n\n` +
       `👤 *${title}*\n\n` +
       `Gostaria de conversar sobre uma oportunidade.`
     );
