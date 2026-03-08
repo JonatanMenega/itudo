@@ -348,7 +348,14 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                <img src={itudoLogo} alt="i-tudo" className="h-20 w-20 mx-auto mb-8 rounded-2xl shadow-2xl" style={{ boxShadow: '0 0 60px rgba(255,215,0,0.2)' }} />
+                <motion.img 
+                  src={itudoLogo} 
+                  alt="i-tudo" 
+                  className="h-28 w-28 md:h-36 md:w-36 mx-auto mb-8 drop-shadow-2xl" 
+                  style={{ filter: 'drop-shadow(0 0 40px rgba(255,215,0,0.3))' }}
+                  animate={{ rotateY: [0, 360] }}
+                  transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+                />
                 <h2
                   className="text-4xl md:text-6xl font-display font-black mb-6"
                   style={{ 
