@@ -16,6 +16,7 @@ import NewJob from "./pages/NewJob";
 import RegisterCandidate from "./pages/RegisterCandidate";
 import MyProfile from "./pages/MyProfile";
 import Admin from "./pages/Admin";
+import AdminTechDocs from "./pages/AdminTechDocs";
 import Vehicles from "./pages/Vehicles";
 import NewVehicle from "./pages/NewVehicle";
 import VehicleDetail from "./pages/VehicleDetail";
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/cadastrar-candidato" element={<RegisterCandidate />} />
             <Route path="/meu-perfil" element={<MyProfile />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/tech" element={<AdminTechDocs />} />
             <Route path="/auto" element={<Vehicles />} />
             <Route path="/novo-veiculo" element={<NewVehicle />} />
             <Route path="/veiculo/:id" element={<VehicleDetail />} />

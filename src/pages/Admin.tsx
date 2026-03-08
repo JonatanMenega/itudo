@@ -24,7 +24,8 @@ import {
   Play,
   Loader2,
   BarChart3,
-  TrendingUp
+  TrendingUp,
+  Code2
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -178,9 +179,15 @@ export default function Admin() {
       <Header />
 
       <main className="container py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-display font-bold mb-2">Painel Administrativo</h1>
-          <p className="text-muted-foreground">Gerencie anúncios, vagas e usuários</p>
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-display font-bold mb-2">Painel Administrativo</h1>
+            <p className="text-muted-foreground">Gerencie anúncios, vagas e usuários</p>
+          </div>
+          <Button onClick={() => navigate('/admin/tech')} variant="outline" className="gap-2">
+            <Code2 className="h-4 w-4" />
+            Ficha Técnica
+          </Button>
         </div>
 
         {/* Stats Cards */}
