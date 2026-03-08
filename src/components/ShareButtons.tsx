@@ -56,7 +56,7 @@ export function ShareButtons({ listingId, title, description, price, url, type =
 
   const shareToWhatsApp = () => {
     trackShare('whatsapp');
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${ogShareUrl}`)}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${publishedUrl}`)}`;
     window.open(whatsappUrl, '_blank');
   };
 
