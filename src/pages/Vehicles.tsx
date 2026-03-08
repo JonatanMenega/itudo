@@ -14,8 +14,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useVehicles } from '@/hooks/useVehicles';
 import { useAuth } from '@/hooks/useAuth';
 import { VEHICLE_BRANDS, FUEL_TYPES, TRANSMISSIONS, BODY_TYPES } from '@/types/vehicles';
-import { Search, Plus, Car, MapPin, Calendar, Gauge, Fuel, Eye, SlidersHorizontal, X } from 'lucide-react';
-import itudoAutoBanner from '@/assets/itudo-auto-banner.jpg';
+import { Search, Plus, Car, MapPin, Calendar, Gauge, Fuel, Eye, SlidersHorizontal, X, ShieldCheck, Lock, ScanEye, BadgeCheck } from 'lucide-react';
 
 const currentYear = new Date().getFullYear();
 
@@ -65,19 +64,89 @@ export default function Vehicles() {
       <Header />
 
       <main className="flex-1">
-        {/* Banner */}
-        <div className="relative w-full h-48 md:h-64 overflow-hidden">
-          <img src={itudoAutoBanner} alt="i-tudo AUTO" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
-          <div className="absolute bottom-4 left-4 right-4 md:bottom-6 md:left-8">
-            <h1 className="text-2xl md:text-4xl font-display font-bold text-foreground">
-              🚗 i-tudo AUTO
-            </h1>
-            <p className="text-sm md:text-base text-muted-foreground mt-1">
-              Compre e venda carros e motos com facilidade
-            </p>
+        {/* Security Hero */}
+        <section className="relative overflow-hidden bg-[hsl(222,47%,11%)]">
+          {/* Animated grid background */}
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute inset-0" style={{
+              backgroundImage: 'linear-gradient(hsl(168,76%,36%) 1px, transparent 1px), linear-gradient(90deg, hsl(168,76%,36%) 1px, transparent 1px)',
+              backgroundSize: '40px 40px'
+            }} />
           </div>
-        </div>
+          
+          <div className="container relative py-10 md:py-16">
+            <div className="text-center max-w-3xl mx-auto">
+              {/* Shield icon animated */}
+              <motion.div
+                initial={{ scale: 0, rotateY: 180 }}
+                animate={{ scale: 1, rotateY: 0 }}
+                transition={{ type: 'spring', stiffness: 100, delay: 0.1 }}
+                className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-[hsl(168,76%,28%)] mb-6 shadow-[0_0_40px_hsl(168,76%,36%,0.4)]"
+              >
+                <ShieldCheck className="h-10 w-10 text-primary-foreground" />
+              </motion.div>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.6 }}
+                className="text-3xl md:text-5xl lg:text-6xl font-display font-black text-white leading-tight"
+              >
+                A plataforma{' '}
+                <span className="relative inline-block">
+                  <span className="relative z-10 text-transparent bg-clip-text bg-gradient-to-r from-primary to-[hsl(45,93%,58%)]">
+                    mais segura
+                  </span>
+                  <motion.span
+                    animate={{ opacity: [0.3, 0.6, 0.3] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    className="absolute -inset-2 bg-primary/20 rounded-lg blur-xl -z-0"
+                  />
+                </span>
+                <br />
+                para comprar seu veículo
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="mt-4 text-base md:text-lg text-white/70 max-w-xl mx-auto"
+              >
+                Todos os veículos passam por verificação de cautelar com inteligência artificial. 
+                Compre com confiança e transparência total.
+              </motion.p>
+
+              {/* Feature pills */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.55 }}
+                className="flex flex-wrap justify-center gap-3 mt-8"
+              >
+                {[
+                  { icon: ScanEye, label: 'Verificação por IA' },
+                  { icon: Lock, label: 'Sem restrições ocultas' },
+                  { icon: BadgeCheck, label: 'Selo de autenticidade' },
+                ].map((item, i) => (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.65 + i * 0.1 }}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 border border-white/10 backdrop-blur-sm"
+                  >
+                    <item.icon className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium text-white/90">{item.label}</span>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Bottom gradient fade */}
+          <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-background to-transparent" />
+        </section>
 
         <div className="container py-6">
           {/* Basic Filters */}
@@ -232,6 +301,11 @@ export default function Vehicles() {
                         {vehicle.price && (
                           <Badge className="absolute top-3 right-3 bg-primary text-primary-foreground text-sm font-bold px-3 py-1">
                             R$ {vehicle.price.toLocaleString('pt-BR')}
+                          </Badge>
+                        )}
+                        {vehicle.cautelar_verified && (
+                          <Badge className="absolute top-3 left-3 bg-[hsl(142,71%,45%)] text-white text-xs gap-1 px-2 py-1">
+                            <ShieldCheck className="h-3 w-3" /> Cautelar em dia
                           </Badge>
                         )}
                       </div>
