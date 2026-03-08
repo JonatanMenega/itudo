@@ -11,3 +11,9 @@ verify_jwt = false
 
 [functions.verify-cautelar]
 verify_jwt = false
+
+[functions.fix-listings-spelling]
+verify_jwt = false
+
+[functions.ai-marketing]
+verify_jwt = false

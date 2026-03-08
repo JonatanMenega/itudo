@@ -26,9 +26,11 @@ import {
   BarChart3,
   TrendingUp,
   Code2,
-  Bot
+  Bot,
+  Megaphone
 } from 'lucide-react';
 import { AdminDevMonitor } from '@/components/AdminDevMonitor';
+import { AdminAIMarketing } from '@/components/AdminAIMarketing';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Listing } from '@/types/marketplace';
@@ -277,6 +279,10 @@ export default function Admin() {
               <Bot className="h-4 w-4" />
               IA Monitor
             </TabsTrigger>
+            <TabsTrigger value="marketing" className="gap-2">
+              <Megaphone className="h-4 w-4" />
+              IA Marketing
+            </TabsTrigger>
             <TabsTrigger value="listings" className="gap-2">
               <Package className="h-4 w-4" />
               Anúncios ({stats?.totalListings})
@@ -297,6 +303,10 @@ export default function Admin() {
 
           <TabsContent value="monitor" className="mt-6">
             <AdminDevMonitor />
+          </TabsContent>
+
+          <TabsContent value="marketing" className="mt-6">
+            <AdminAIMarketing />
           </TabsContent>
 
           <TabsContent value="listings" className="mt-6">
