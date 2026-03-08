@@ -25,7 +25,7 @@ export function ListingCard({ listing, onViewDetails }: ListingCardProps) {
       ? `\n💰 Valor: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(listing.price)}`
       : '';
     const message = encodeURIComponent(
-      `Olá! Vi seu anúncio no *iTudo* e tenho interesse:\n\n` +
+      `Olá! Vi seu anúncio no *i-tudo* e tenho interesse:\n\n` +
       `📦 *${listing.title}*${priceText}\n\n` +
       `Podemos negociar?`
     );

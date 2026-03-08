@@ -24,8 +24,8 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
       },
       manifest: {
-        name: "iTudo - Aqui você encontra tudo",
-        short_name: "iTudo",
+        name: "i-tudo - Aqui você encontra tudo",
+        short_name: "i-tudo",
         description: "Plataforma completa para comprar, vender, contratar e encontrar oportunidades.",
         theme_color: "#006644",
         background_color: "#f8fafc",

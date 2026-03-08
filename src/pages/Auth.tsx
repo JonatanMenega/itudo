@@ -123,7 +123,7 @@ export default function Auth() {
             <div className="mx-auto mb-4 h-12 w-12 rounded-xl bg-gradient-primary flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-xl">i</span>
             </div>
-            <CardTitle className="text-2xl font-display">iTudo</CardTitle>
+            <CardTitle className="text-2xl font-display">i-tudo</CardTitle>
             <CardDescription>
               Acesse sua conta para anunciar e negociar
             </CardDescription>

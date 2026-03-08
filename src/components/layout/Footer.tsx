@@ -10,8 +10,8 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <img src={itudoLogo} alt="iTudo" className="h-9 w-9 rounded-lg object-cover" />
-              <span className="font-display font-bold text-xl">iTudo</span>
+              <img src={itudoLogo} alt="i-tudo" className="h-9 w-9 rounded-lg object-cover" />
+              <span className="font-display font-bold text-xl">i-tudo</span>
             </div>
             <p className="text-sm text-muted-foreground">
               Aqui você encontra tudo o que precisa. Produtos, serviços, vagas e banco de talentos em um só lugar.
@@ -89,7 +89,7 @@ export function Footer() {
         </div>
 
         <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} iTudo. Todos os direitos reservados.</p>
+          <p>&copy; {new Date().getFullYear()} i-tudo. Todos os direitos reservados.</p>
         </div>
       </div>
     </footer>

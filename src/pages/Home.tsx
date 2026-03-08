@@ -68,11 +68,11 @@ export default function Home() {
             >
               <img 
                 src={itudoLogo} 
-                alt="iTudo" 
+                alt="i-tudo" 
                 className="h-20 w-20 mx-auto mb-4 rounded-2xl shadow-2xl"
               />
               <h1 className="text-4xl md:text-6xl font-display font-bold mb-2">
-                iTudo
+                i-tudo
               </h1>
               <p className="text-lg text-[hsl(51,100%,50%)] font-medium">
                 Aqui você encontra tudo o que precisa
@@ -112,13 +112,13 @@ export default function Home() {
                 <div className="relative rounded-2xl overflow-hidden group cursor-pointer shadow-lg hover:shadow-xl transition-shadow">
                   <img
                     src={itudoAutoBanner}
-                    alt="I-TUDO AUTO — Compre e venda veículos"
+                    alt="i-tudo AUTO — Compre e venda veículos"
                     className="w-full h-40 md:h-56 object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-foreground/70 to-transparent flex items-center">
                     <div className="p-6 md:p-8">
                       <span className="text-3xl md:text-4xl font-display font-bold text-white drop-shadow-lg">
-                        🚗 I-TUDO AUTO
+                        🚗 i-tudo AUTO
                       </span>
                       <p className="text-white/90 text-sm md:text-base mt-1 max-w-xs">
                         Compre e venda carros e motos com facilidade

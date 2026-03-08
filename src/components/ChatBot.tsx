@@ -11,7 +11,7 @@ const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-assista
 export function ChatBot() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: 'assistant', content: 'Olá! 👋 Sou o assistente do **iTudo**. Como posso te ajudar a usar a plataforma?' }
+    { role: 'assistant', content: 'Olá! 👋 Sou o assistente do **i-tudo**. Como posso te ajudar a usar a plataforma?' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -134,7 +134,7 @@ export function ChatBot() {
             <div className="bg-primary text-primary-foreground px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Bot className="h-5 w-5" />
-                <span className="font-semibold">Assistente iTudo</span>
+                <span className="font-semibold">Assistente i-tudo</span>
               </div>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/20" onClick={() => setIsOpen(false)}>
                 <X className="h-4 w-4" />

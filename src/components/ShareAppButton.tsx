@@ -10,8 +10,8 @@ import { Share2, MessageCircle, Facebook, Twitter, Linkedin, Send, Copy, Check }
 import { toast } from "@/hooks/use-toast";
 
 const APP_URL = "https://group-biz-link.lovable.app";
-const APP_TITLE = "SOG Marketplace";
-const APP_DESCRIPTION = "Marketplace interno do Grupo SOG - Compre, venda, contrate e encontre oportunidades!";
+const APP_TITLE = "i-tudo";
+const APP_DESCRIPTION = "Plataforma completa - Compre, venda, contrate e encontre oportunidades!";
 
 export function ShareAppButton() {
   const [copied, setCopied] = useState(false);
@@ -41,7 +41,7 @@ export function ShareAppButton() {
     try {
       await navigator.clipboard.writeText(APP_URL);
       setCopied(true);
-      toast({ title: "Link copiado!", description: "O link do SOG Marketplace foi copiado." });
+      toast({ title: "Link copiado!", description: "O link do i-tudo foi copiado." });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast({ title: "Erro ao copiar", variant: "destructive" });

@@ -64,7 +64,7 @@ export default function VehicleDetail() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO
-        title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} | I-TUDO AUTO`}
+        title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} | i-tudo AUTO`}
         description={`${vehicle.brand} ${vehicle.model} ${vehicle.year}${vehicle.version ? ` ${vehicle.version}` : ''}${vehicle.price ? ` por R$ ${vehicle.price.toLocaleString('pt-BR')}` : ''}`}
       />
       <Header />
@@ -232,7 +232,7 @@ export default function VehicleDetail() {
                       className="w-full gap-2"
                       onClick={() => {
                         const msg = encodeURIComponent(
-                          `Olá! Vi seu anúncio do ${vehicle.brand} ${vehicle.model} ${vehicle.year} no iTudo Auto e tenho interesse!`
+                          `Olá! Vi seu anúncio do ${vehicle.brand} ${vehicle.model} ${vehicle.year} no i-tudo Auto e tenho interesse!`
                         );
                         window.open(`https://wa.me/55${vehicle.profile!.whatsapp}?text=${msg}`, '_blank');
                       }}

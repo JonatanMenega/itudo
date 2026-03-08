@@ -65,7 +65,7 @@ export default function Jobs() {
     }
     const phone = whatsapp.replace(/\D/g, '');
     const message = encodeURIComponent(
-      `🔔 *Nova Candidatura - iTudo*\n\n` +
+      `🔔 *Nova Candidatura - i-tudo*\n\n` +
       `Vaga: *${title}*\n\n` +
       `👤 *Dados do Candidato:*\n` +
       `Nome: ${profile.name}\n` +
