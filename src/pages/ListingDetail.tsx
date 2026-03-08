@@ -80,7 +80,7 @@ export default function ListingDetail() {
   return (
     <>
       <Helmet>
-        <title>{listing.title} - iTudo</title>
+        <title>{listing.title} - i-tudo</title>
         <meta name="description" content={listing.description?.slice(0, 160)} />
         <meta property="og:type" content="product" />
         <meta property="og:url" content={pageUrl} />
