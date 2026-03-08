@@ -20,7 +20,7 @@ import {
   VEHICLE_BRANDS, VEHICLE_COLORS, FUEL_TYPES,
   TRANSMISSIONS, BODY_TYPES, OPTIONAL_FEATURES,
 } from '@/types/vehicles';
-import { Loader2, Upload, X, Car, ShieldCheck, Search, ExternalLink, AlertTriangle } from 'lucide-react';
+import { Loader2, Upload, X, Car, ShieldCheck, Search, ExternalLink, AlertTriangle, HelpCircle, CheckCircle2, Circle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const currentYear = new Date().getFullYear();
@@ -44,6 +44,29 @@ const vehicleSchema = z.object({
 
 type VehicleFormData = z.infer<typeof vehicleSchema>;
 
+const CAUTELAR_STEPS = [
+  {
+    step: 1,
+    title: 'Acesse um site de consulta veicular',
+    description: 'Clique em um dos links abaixo para consultar a situação do veículo gratuitamente.',
+  },
+  {
+    step: 2,
+    title: 'Digite a placa do veículo',
+    description: 'No site de consulta, informe a placa do veículo que deseja anunciar.',
+  },
+  {
+    step: 3,
+    title: 'Verifique o resultado da pesquisa',
+    description: 'Analise se o veículo está "Regular", "Sem restrições" ou "Nada consta".',
+  },
+  {
+    step: 4,
+    title: 'Tire um print/screenshot do resultado',
+    description: 'Faça um print da tela mostrando o resultado da pesquisa e envie abaixo para receber o selo ✅.',
+  },
+];
+
 export default function NewVehicle() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
@@ -57,6 +80,7 @@ export default function NewVehicle() {
   const [cautelarPreview, setCautelarPreview] = useState<string | null>(null);
   const [cautelarVerifying, setCautelarVerifying] = useState(false);
   const [cautelarResult, setCautelarResult] = useState<{ approved: boolean; reason: string; details: string } | null>(null);
+  const [currentGuideStep, setCurrentGuideStep] = useState(0);
 
   const fileToBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -89,8 +113,6 @@ export default function NewVehicle() {
             const py = (plate.y / 100) * img.height;
             const pw = (plate.width / 100) * img.width;
             const ph = (plate.height / 100) * img.height;
-
-            // Expand coverage area by 40% in each direction to ensure full plate coverage
             const expandX = pw * 0.4;
             const expandY = ph * 0.4;
             const coverX = Math.max(0, px - expandX);
@@ -98,7 +120,6 @@ export default function NewVehicle() {
             const coverW = Math.min(img.width - coverX, pw + expandX * 2);
             const coverH = Math.min(img.height - coverY, ph + expandY * 2);
 
-            // Draw large black rectangle covering entire plate area
             ctx.fillStyle = '#1a1a1a';
             ctx.beginPath();
             const radius = Math.min(coverW, coverH) * 0.12;
@@ -113,13 +134,9 @@ export default function NewVehicle() {
             ctx.quadraticCurveTo(coverX, coverY, coverX + radius, coverY);
             ctx.closePath();
             ctx.fill();
-
-            // Add border
             ctx.strokeStyle = '#333333';
             ctx.lineWidth = 2;
             ctx.stroke();
-
-            // Add "PLACA PROTEGIDA" text
             ctx.fillStyle = '#ffffff';
             const fontSize = Math.max(12, Math.min(coverH * 0.35, 24));
             ctx.font = `bold ${fontSize}px sans-serif`;
@@ -151,17 +168,14 @@ export default function NewVehicle() {
       const { data, error } = await supabase.functions.invoke('blur-plate', {
         body: { imageBase64: base64, mimeType: file.type },
       });
-
       if (error) {
         console.error('Plate detection error:', error);
         return { file, preview: URL.createObjectURL(file), hadPlates: false };
       }
-
       const plates = data?.plates || [];
       if (plates.length > 0) {
         return await coverPlatesOnCanvas(file, plates);
       }
-
       return { file, preview: URL.createObjectURL(file), hadPlates: false };
     } catch (err) {
       console.error('Image processing error:', err);
@@ -184,25 +198,20 @@ export default function NewVehicle() {
       toast({ title: 'Máximo de 10 fotos permitido', variant: 'destructive' });
       return;
     }
-
     setProcessingImages(true);
     toast({ title: '🔍 Analisando fotos...', description: 'Detectando e cobrindo placas automaticamente' });
-
     const results = await Promise.all(
       files.map((file, i) => processImageForPlates(file, images.length + i))
     );
-
     const newFiles = results.map(r => r.file);
     const newPreviews = results.map(r => r.preview);
     const blurredIndices = results
       .map((r, i) => (r.hadPlates ? images.length + i : -1))
       .filter(i => i >= 0);
-
     setImages(prev => [...prev, ...newFiles]);
     setImagePreviews(prev => [...prev, ...newPreviews]);
     setPlatesBlurred(prev => [...prev, ...blurredIndices]);
     setProcessingImages(false);
-
     const platesFound = results.filter(r => r.hadPlates).length;
     if (platesFound > 0) {
       toast({ title: `🛡️ ${platesFound} placa(s) protegida(s)!`, description: 'As placas foram cobertas automaticamente para sua segurança' });
@@ -237,9 +246,12 @@ export default function NewVehicle() {
       setCautelarPreview(null);
     }
 
+    // Advance guide to final step
+    setCurrentGuideStep(4);
+
     // Trigger AI verification
     setCautelarVerifying(true);
-    toast({ title: '🤖 Analisando cautelar com IA...', description: 'Verificando se o veículo está livre de restrições' });
+    toast({ title: '🤖 IA analisando cautelar...', description: 'Verificando se o veículo está livre de restrições em tempo real' });
 
     try {
       const base64 = await fileToBase64(file);
@@ -252,17 +264,17 @@ export default function NewVehicle() {
       if (data?.success) {
         setCautelarResult({ approved: data.approved, reason: data.reason, details: data.details });
         if (data.approved) {
-          toast({ title: '✅ Cautelar aprovada!', description: data.reason || 'Veículo sem restrições' });
+          toast({ title: '✅ Cautelar aprovada pela IA!', description: data.reason || 'Veículo sem restrições — selo liberado' });
         } else {
-          toast({ title: '❌ Cautelar reprovada', description: data.reason || 'Veículo com restrições', variant: 'destructive' });
+          toast({ title: '⚠️ Cautelar com ressalvas', description: data.reason || 'Veículo pode ter restrições', variant: 'destructive' });
         }
       } else {
         throw new Error(data?.error || 'Erro na verificação');
       }
     } catch (err: any) {
       console.error('Cautelar verification error:', err);
-      setCautelarResult({ approved: false, reason: 'Erro ao analisar o documento', details: err.message || '' });
-      toast({ title: 'Erro na verificação', description: 'Não foi possível analisar o documento. Tente novamente.', variant: 'destructive' });
+      setCautelarResult({ approved: false, reason: 'Erro ao analisar. Tente enviar outra imagem mais nítida.', details: err.message || '' });
+      toast({ title: 'Erro na verificação', description: 'Não foi possível analisar. Tente outra imagem ou publique sem o selo.', variant: 'destructive' });
     } finally {
       setCautelarVerifying(false);
     }
@@ -270,27 +282,24 @@ export default function NewVehicle() {
 
   const onSubmit = async (data: VehicleFormData) => {
     if (!user) { navigate('/auth'); return; }
-    if (!cautelarFile) {
-      toast({ title: 'Comprovante obrigatório', description: 'Envie o comprovante da pesquisa cautelar para poder anunciar.', variant: 'destructive' });
-      return;
-    }
-    if (!cautelarResult?.approved) {
-      toast({ title: 'Cautelar não aprovada', description: 'A IA não aprovou o documento enviado. Envie um comprovante válido sem restrições.', variant: 'destructive' });
-      return;
-    }
     setIsSubmitting(true);
 
     try {
-      // Upload cautelar doc first
-      const cautelarExt = cautelarFile.name.split('.').pop();
-      const cautelarPath = `cautelares/${user.id}/${Date.now()}.${cautelarExt}`;
-      const { error: cautelarUploadError } = await supabase.storage
-        .from('vehicles')
-        .upload(cautelarPath, cautelarFile);
-      if (cautelarUploadError) throw cautelarUploadError;
-      const { data: cautelarPublicUrl } = supabase.storage
-        .from('vehicles')
-        .getPublicUrl(cautelarPath);
+      let cautelarPublicUrl = null;
+
+      // Upload cautelar doc if provided
+      if (cautelarFile) {
+        const cautelarExt = cautelarFile.name.split('.').pop();
+        const cautelarPath = `cautelares/${user.id}/${Date.now()}.${cautelarExt}`;
+        const { error: cautelarUploadError } = await supabase.storage
+          .from('vehicles')
+          .upload(cautelarPath, cautelarFile);
+        if (cautelarUploadError) throw cautelarUploadError;
+        const { data: urlData } = supabase.storage
+          .from('vehicles')
+          .getPublicUrl(cautelarPath);
+        cautelarPublicUrl = urlData.publicUrl;
+      }
 
       const { data: vehicle, error } = await supabase
         .from('vehicles')
@@ -310,7 +319,7 @@ export default function NewVehicle() {
           description: data.description || null,
           city: data.city || null,
           region: data.region || null,
-          cautelar_url: cautelarPublicUrl.publicUrl,
+          cautelar_url: cautelarPublicUrl,
           cautelar_verified: cautelarResult?.approved ?? false,
         })
         .select()
@@ -323,17 +332,13 @@ export default function NewVehicle() {
         const file = images[i];
         const fileExt = file.name.split('.').pop();
         const fileName = `${vehicle.id}/${Date.now()}-${i}.${fileExt}`;
-
         const { error: uploadError } = await supabase.storage
           .from('vehicles')
           .upload(fileName, file);
-
         if (uploadError) { console.error('Upload error:', uploadError); continue; }
-
         const { data: publicUrl } = supabase.storage
           .from('vehicles')
           .getPublicUrl(fileName);
-
         await supabase.from('vehicle_images').insert({
           vehicle_id: vehicle.id,
           url: publicUrl.publicUrl,
@@ -372,7 +377,7 @@ export default function NewVehicle() {
                   <Car className="h-8 w-8 text-primary" />
                   <div>
                     <CardTitle className="text-2xl">Anunciar Veículo</CardTitle>
-                    <CardDescription>Cadastro rápido em poucos passos</CardDescription>
+                    <CardDescription>Cadastro rápido em poucos passos — 100% gratuito!</CardDescription>
                   </div>
                 </div>
               </CardHeader>
@@ -528,121 +533,146 @@ export default function NewVehicle() {
                       </FormItem>
                     )} />
 
-                    {/* Pesquisa Cautelar */}
-                    <Card className="border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20">
-                      <CardContent className="pt-4 pb-4">
-                        <div className="flex items-start gap-3">
-                          <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/40">
-                            <Search className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+                    {/* Pesquisa Cautelar - AI Guided */}
+                    <Card className="border-primary/30 bg-primary/5">
+                      <CardContent className="pt-5 pb-5">
+                        <div className="flex items-start gap-3 mb-4">
+                          <div className="p-2 rounded-lg bg-primary/10">
+                            <ShieldCheck className="h-5 w-5 text-primary" />
                           </div>
                           <div className="flex-1">
-                            <h3 className="font-semibold text-sm flex items-center gap-1.5">
-                              <AlertTriangle className="h-4 w-4 text-amber-600" />
-                              Pesquisa Cautelar Veicular (Obrigatório)
+                            <h3 className="font-bold text-sm flex items-center gap-2">
+                              🤖 Verificação Cautelar com IA
+                              <Badge variant="outline" className="text-[10px] border-primary/40 text-primary">Opcional</Badge>
                             </h3>
-                            <p className="text-xs text-muted-foreground mt-1 mb-3">
-                              Para anunciar, é <strong>obrigatório</strong> enviar o comprovante da pesquisa cautelar <strong>sem restrições</strong>. Faça a consulta em um dos serviços abaixo e envie o print ou PDF do resultado.
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Envie o print da pesquisa cautelar e a IA verifica automaticamente se o veículo está livre de restrições. 
+                              Veículos aprovados recebem o <strong>selo ✅ Cautelar em dia</strong>.
                             </p>
-                            <div className="flex flex-wrap gap-2 mb-4">
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
-                                onClick={() => window.open('https://www.consultaplacas.com.br/', '_blank')}
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                                Consulta Placas
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
-                                onClick={() => window.open('https://www.olhonocarro.com.br/', '_blank')}
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                                Olho no Carro
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
-                                onClick={() => window.open('https://www.checkauto.com.br/', '_blank')}
-                              >
-                                <ExternalLink className="h-3 w-3" />
-                                Check Auto
-                              </Button>
-                            </div>
-
-                            {/* Upload cautelar */}
-                            <div className="border-2 border-dashed border-amber-400/50 rounded-lg p-3">
-                              <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
-                                <Upload className="h-3.5 w-3.5" />
-                                Envie o comprovante da cautelar (print/imagem) *
-                              </p>
-                              {cautelarFile ? (
-                                <div className="space-y-3">
-                                  <div className="flex items-center gap-3">
-                                    {cautelarPreview ? (
-                                      <img src={cautelarPreview} alt="Cautelar" className="h-20 w-28 object-cover rounded border" />
-                                    ) : (
-                                      <div className="h-20 w-28 bg-muted rounded border flex items-center justify-center text-xs text-muted-foreground">
-                                        📄 {cautelarFile.name.split('.').pop()?.toUpperCase()}
-                                      </div>
-                                    )}
-                                    <div className="flex-1">
-                                      <p className="text-xs font-medium truncate">{cautelarFile.name}</p>
-                                      <p className="text-[10px] text-muted-foreground">{(cautelarFile.size / 1024).toFixed(0)} KB</p>
-                                      <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-destructive mt-1 px-2" onClick={() => { setCautelarFile(null); setCautelarPreview(null); setCautelarResult(null); }}>
-                                        <X className="h-3 w-3 mr-1" /> Remover
-                                      </Button>
-                                    </div>
-                                    {cautelarVerifying && <Loader2 className="h-6 w-6 animate-spin text-amber-600" />}
-                                    {!cautelarVerifying && cautelarResult?.approved && <ShieldCheck className="h-6 w-6 text-green-600" />}
-                                    {!cautelarVerifying && cautelarResult && !cautelarResult.approved && <AlertTriangle className="h-6 w-6 text-destructive" />}
-                                  </div>
-
-                                  {/* AI Verification Status */}
-                                  {cautelarVerifying && (
-                                    <div className="flex items-center gap-2 p-2 rounded-md bg-amber-100/60 dark:bg-amber-900/30 border border-amber-300/50">
-                                      <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
-                                      <span className="text-xs font-medium text-amber-800 dark:text-amber-300">🤖 IA analisando documento em tempo real...</span>
-                                    </div>
-                                  )}
-                                  {cautelarResult?.approved && (
-                                    <div className="flex items-center gap-2 p-2 rounded-md bg-green-100/60 dark:bg-green-900/30 border border-green-300/50">
-                                      <ShieldCheck className="h-4 w-4 text-green-600" />
-                                      <div>
-                                        <p className="text-xs font-semibold text-green-800 dark:text-green-300">✅ Cautelar aprovada pela IA</p>
-                                        <p className="text-[10px] text-green-700 dark:text-green-400">{cautelarResult.reason}</p>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {cautelarResult && !cautelarResult.approved && (
-                                    <div className="flex items-start gap-2 p-2 rounded-md bg-red-100/60 dark:bg-red-900/30 border border-red-300/50">
-                                      <AlertTriangle className="h-4 w-4 text-destructive mt-0.5" />
-                                      <div>
-                                        <p className="text-xs font-semibold text-red-800 dark:text-red-300">❌ Cautelar reprovada</p>
-                                        <p className="text-[10px] text-red-700 dark:text-red-400">{cautelarResult.reason}</p>
-                                        {cautelarResult.details && cautelarResult.details !== cautelarResult.reason && (
-                                          <p className="text-[10px] text-red-600 dark:text-red-500 mt-1">{cautelarResult.details}</p>
-                                        )}
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              ) : (
-                                <label className="flex items-center justify-center gap-2 p-4 cursor-pointer hover:bg-amber-100/30 rounded transition-colors">
-                                  <input type="file" accept="image/*" className="hidden" onChange={handleCautelarUpload} />
-                                  <Upload className="h-5 w-5 text-amber-600" />
-                                  <span className="text-xs text-amber-700 font-medium">Clique para enviar (somente imagens)</span>
-                                </label>
-                              )}
-                            </div>
                           </div>
                         </div>
+
+                        {/* Step-by-step guide */}
+                        <div className="space-y-2 mb-4">
+                          <p className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                            <HelpCircle className="h-3.5 w-3.5" />
+                            Passo a passo para obter a cautelar:
+                          </p>
+                          {CAUTELAR_STEPS.map((step) => (
+                            <div
+                              key={step.step}
+                              className={`flex items-start gap-2.5 p-2.5 rounded-lg border transition-all cursor-pointer ${
+                                currentGuideStep >= step.step 
+                                  ? 'bg-primary/10 border-primary/30' 
+                                  : 'bg-background border-border hover:border-primary/20'
+                              }`}
+                              onClick={() => setCurrentGuideStep(step.step)}
+                            >
+                              {currentGuideStep >= step.step ? (
+                                <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                              ) : (
+                                <Circle className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                              )}
+                              <div>
+                                <p className="text-xs font-semibold">{step.title}</p>
+                                <p className="text-[10px] text-muted-foreground">{step.description}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Links para consulta */}
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="gap-1.5 text-xs border-primary/30 hover:bg-primary/10"
+                            onClick={() => { setCurrentGuideStep(prev => Math.max(prev, 1)); window.open('https://www.consultaplacas.com.br/', '_blank'); }}
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            Consulta Placas
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="gap-1.5 text-xs border-primary/30 hover:bg-primary/10"
+                            onClick={() => { setCurrentGuideStep(prev => Math.max(prev, 1)); window.open('https://www.olhonocarro.com.br/', '_blank'); }}
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            Olho no Carro
+                          </Button>
+                        </div>
+
+                        {/* Upload cautelar (OPCIONAL) */}
+                        <div className="border-2 border-dashed border-primary/30 rounded-lg p-3">
+                          <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
+                            <Upload className="h-3.5 w-3.5" />
+                            Envie o print da cautelar para ganhar o selo ✅ (opcional)
+                          </p>
+                          {cautelarFile ? (
+                            <div className="space-y-3">
+                              <div className="flex items-center gap-3">
+                                {cautelarPreview ? (
+                                  <img src={cautelarPreview} alt="Cautelar" className="h-20 w-28 object-cover rounded border" />
+                                ) : (
+                                  <div className="h-20 w-28 bg-muted rounded border flex items-center justify-center text-xs text-muted-foreground">
+                                    📄 {cautelarFile.name.split('.').pop()?.toUpperCase()}
+                                  </div>
+                                )}
+                                <div className="flex-1">
+                                  <p className="text-xs font-medium truncate">{cautelarFile.name}</p>
+                                  <p className="text-[10px] text-muted-foreground">{(cautelarFile.size / 1024).toFixed(0)} KB</p>
+                                  <Button type="button" variant="ghost" size="sm" className="h-6 text-xs text-destructive mt-1 px-2" onClick={() => { setCautelarFile(null); setCautelarPreview(null); setCautelarResult(null); }}>
+                                    <X className="h-3 w-3 mr-1" /> Remover
+                                  </Button>
+                                </div>
+                                {cautelarVerifying && <Loader2 className="h-6 w-6 animate-spin text-primary" />}
+                                {!cautelarVerifying && cautelarResult?.approved && <ShieldCheck className="h-6 w-6 text-green-600" />}
+                                {!cautelarVerifying && cautelarResult && !cautelarResult.approved && <AlertTriangle className="h-6 w-6 text-amber-500" />}
+                              </div>
+
+                              {cautelarVerifying && (
+                                <div className="flex items-center gap-2 p-2 rounded-md bg-primary/10 border border-primary/30">
+                                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                                  <span className="text-xs font-medium text-primary">🤖 IA analisando documento em tempo real...</span>
+                                </div>
+                              )}
+                              {cautelarResult?.approved && (
+                                <div className="flex items-center gap-2 p-2 rounded-md bg-green-100/60 dark:bg-green-900/30 border border-green-300/50">
+                                  <ShieldCheck className="h-4 w-4 text-green-600" />
+                                  <div>
+                                    <p className="text-xs font-semibold text-green-800 dark:text-green-300">✅ Cautelar aprovada — Selo liberado!</p>
+                                    <p className="text-[10px] text-green-700 dark:text-green-400">{cautelarResult.reason}</p>
+                                  </div>
+                                </div>
+                              )}
+                              {cautelarResult && !cautelarResult.approved && (
+                                <div className="flex items-start gap-2 p-2 rounded-md bg-amber-100/60 dark:bg-amber-900/30 border border-amber-300/50">
+                                  <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
+                                  <div>
+                                    <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">⚠️ Não foi possível aprovar automaticamente</p>
+                                    <p className="text-[10px] text-amber-700 dark:text-amber-400">{cautelarResult.reason}</p>
+                                    <p className="text-[10px] text-muted-foreground mt-1">Você pode publicar sem o selo ou enviar outra imagem mais nítida.</p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <label className="flex items-center justify-center gap-2 p-4 cursor-pointer hover:bg-primary/5 rounded transition-colors">
+                              <input type="file" accept="image/*" className="hidden" onChange={handleCautelarUpload} />
+                              <Upload className="h-5 w-5 text-primary" />
+                              <span className="text-xs text-primary font-medium">Clique para enviar print da cautelar</span>
+                            </label>
+                          )}
+                        </div>
+
+                        {!cautelarFile && (
+                          <p className="text-[10px] text-muted-foreground mt-2 text-center">
+                            💡 Sem o comprovante, o veículo será publicado sem o selo de verificação.
+                          </p>
+                        )}
                       </CardContent>
                     </Card>
 
@@ -703,9 +733,9 @@ export default function NewVehicle() {
                       </div>
                     </div>
 
-                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying || !cautelarResult?.approved}>
+                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying}>
                       {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Car className="h-5 w-5" />}
-                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : !cautelarResult?.approved ? 'Envie cautelar aprovada para publicar' : 'Publicar Veículo'}
+                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : 'Publicar Veículo'}
                     </Button>
                   </form>
                 </Form>
