@@ -456,7 +456,58 @@ export default function NewVehicle() {
                       </FormItem>
                     )} />
 
-                    {/* Location */}
+                    {/* Pesquisa Cautelar */}
+                    <Card className="border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20">
+                      <CardContent className="pt-4 pb-4">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/40">
+                            <Search className="h-5 w-5 text-amber-700 dark:text-amber-400" />
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-sm flex items-center gap-1.5">
+                              <AlertTriangle className="h-4 w-4 text-amber-600" />
+                              Pesquisa Cautelar Veicular
+                            </h3>
+                            <p className="text-xs text-muted-foreground mt-1 mb-3">
+                              Antes de anunciar, recomendamos verificar a situação do veículo. Garanta transparência e confiança na venda consultando restrições, débitos, sinistros e leilão.
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
+                                onClick={() => window.open('https://www.consultaplacas.com.br/', '_blank')}
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                Consulta Placas
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
+                                onClick={() => window.open('https://www.olhonocarro.com.br/', '_blank')}
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                Olho no Carro
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="gap-1.5 text-xs border-amber-400/50 hover:bg-amber-100/50"
+                                onClick={() => window.open('https://www.checkauto.com.br/', '_blank')}
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                Check Auto
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
                     <div className="grid grid-cols-2 gap-4">
                       <FormField control={form.control} name="city" render={({ field }) => (
                         <FormItem>
