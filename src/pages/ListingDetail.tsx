@@ -89,7 +89,7 @@ export default function ListingDetail() {
         <meta property="og:image" content={ogImageUrl} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:site_name" content="iTudo" />
+        <meta property="og:site_name" content="i-tudo" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={listing.title} />
         <meta name="twitter:description" content={listing.description?.slice(0, 160)} />

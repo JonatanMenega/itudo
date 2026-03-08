@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    let title = "iTudo - Aqui você encontra tudo o que precisa";
+    let title = "i-tudo - Aqui você encontra tudo o que precisa";
     let description = "Produtos, serviços, vagas e banco de talentos em um só lugar.";
     let imageUrl = `${baseUrl}/og-image.png`;
     let extraInfo = "";
