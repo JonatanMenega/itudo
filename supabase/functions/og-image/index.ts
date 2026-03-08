@@ -45,38 +45,39 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
     const baseUrl = "https://group-biz-link.lovable.app";
+    const storageUrl = `${supabaseUrl}/storage/v1/object/public/promo`;
 
     // ===== PROMO SHARING (type=promo) =====
     const promoId = url.searchParams.get("promo");
     if (type === "promo" && promoId) {
       const promoMap: Record<string, { image: string; title: string; desc: string }> = {
         geral: {
-          image: `${baseUrl}/promo/promo-geral.png`,
+          image: `${storageUrl}/promo-geral.png`,
           title: "i-tudo — Aqui você encontra TUDO!",
           desc: "🛒 Marketplace · 🚗 Auto com vistoria cautelar · 💼 Vagas de emprego · 👥 Banco de talentos. 100% gratuito!",
         },
         anuncie: {
-          image: `${baseUrl}/promo/promo-anuncie-gratis.jpg`,
+          image: `${storageUrl}/promo-anuncie-gratis.jpg`,
           title: "Anuncie Grátis no i-tudo!",
           desc: "📱 Anuncie produtos, veículos e serviços gratuitamente. Contato direto via WhatsApp!",
         },
         auto: {
-          image: `${baseUrl}/promo/promo-auto.jpg`,
+          image: `${storageUrl}/promo-auto.jpg`,
           title: "i-tudo Auto — Compre com Segurança!",
           desc: "🚗 Veículos com vistoria cautelar, fotos profissionais e contato direto via WhatsApp.",
         },
         vagas: {
-          image: `${baseUrl}/promo/promo-vagas.jpg`,
+          image: `${storageUrl}/promo-vagas.jpg`,
           title: "Vagas de Emprego no i-tudo",
           desc: "💼 Encontre oportunidades na sua região. Cadastre seu currículo grátis!",
         },
         marketplace: {
-          image: `${baseUrl}/promo/promo-marketplace.jpg`,
+          image: `${storageUrl}/promo-marketplace.jpg`,
           title: "Marketplace i-tudo — Compre e Venda!",
           desc: "🛒 Compre e venda pelo WhatsApp. 100% gratuito, sem intermediários!",
         },
         completo: {
-          image: `${baseUrl}/promo/promo-completo.jpg`,
+          image: `${storageUrl}/promo-completo.jpg`,
           title: "i-tudo — Tudo em um só lugar!",
           desc: "🛒 Marketplace · 🚗 Auto · 💼 Vagas · 👥 Talentos. Baixe o app grátis!",
         },

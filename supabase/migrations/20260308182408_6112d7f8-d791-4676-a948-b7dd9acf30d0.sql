@@ -1,0 +1,1 @@
+INSERT INTO storage.buckets (id, name, public) VALUES ('promo', 'promo', true) ON CONFLICT (id) DO NOTHING;
