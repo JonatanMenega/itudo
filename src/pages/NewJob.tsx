@@ -60,7 +60,7 @@ export default function NewJob() {
 
   const onSubmit = async (data: JobFormData) => {
     try {
-      await createJob.mutateAsync({
+      const result = await createJob.mutateAsync({
         title: data.title,
         description: data.description,
         company_name: data.company_name || undefined,
@@ -74,7 +74,9 @@ export default function NewJob() {
       });
 
       toast({ title: 'Vaga publicada com sucesso!' });
-      navigate('/vagas');
+      setCreatedJobId(result.id);
+      setCreatedJobTitle(data.title);
+      setShareDialogOpen(true);
     } catch (error: any) {
       toast({
         title: 'Erro ao publicar vaga',
