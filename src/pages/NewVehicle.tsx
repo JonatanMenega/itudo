@@ -351,7 +351,9 @@ export default function NewVehicle() {
       }
 
       toast({ title: 'Veículo anunciado com sucesso!' });
-      navigate('/auto');
+      setCreatedVehicleId(vehicle.id);
+      setCreatedVehicleTitle(`${data.brand} ${data.model} ${data.year}`);
+      setShareDialogOpen(true);
     } catch (err: any) {
       toast({ title: 'Erro ao criar anúncio', description: err.message, variant: 'destructive' });
     } finally {
