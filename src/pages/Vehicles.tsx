@@ -14,8 +14,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useVehicles } from '@/hooks/useVehicles';
 import { useAuth } from '@/hooks/useAuth';
 import { VEHICLE_BRANDS, FUEL_TYPES, TRANSMISSIONS, BODY_TYPES } from '@/types/vehicles';
-import { Search, Plus, Car, MapPin, Calendar, Gauge, Fuel, Eye, SlidersHorizontal, X } from 'lucide-react';
-import itudoAutoBanner from '@/assets/itudo-auto-banner.jpg';
+import { Search, Plus, Car, MapPin, Calendar, Gauge, Fuel, Eye, SlidersHorizontal, X, ShieldCheck, Lock, ScanEye, BadgeCheck } from 'lucide-react';
 
 const currentYear = new Date().getFullYear();
 
