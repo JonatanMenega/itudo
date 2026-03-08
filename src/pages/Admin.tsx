@@ -26,9 +26,11 @@ import {
   BarChart3,
   TrendingUp,
   Code2,
-  Bot
+  Bot,
+  Megaphone
 } from 'lucide-react';
 import { AdminDevMonitor } from '@/components/AdminDevMonitor';
+import { AdminAIMarketing } from '@/components/AdminAIMarketing';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Listing } from '@/types/marketplace';
