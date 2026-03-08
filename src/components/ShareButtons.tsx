@@ -80,7 +80,7 @@ export function ShareButtons({ listingId, title, description, price, url, type =
 
   const shareToTelegram = () => {
     trackShare('telegram');
-    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(ogShareUrl)}&text=${encodeURIComponent(shareText)}`;
+    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(publishedUrl)}&text=${encodeURIComponent(shareText)}`;
     window.open(telegramUrl, '_blank');
   };
 
