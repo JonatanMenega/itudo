@@ -30,7 +30,7 @@ export function useSEO(props: SEOProps = {}) {
     } = props;
 
     // Update document title
-    document.title = title.includes('SOG') ? title : `${title} | SOG Marketplace`;
+    document.title = title.includes('i-tudo') ? title : `${title} | i-tudo`;
 
     // Helper to update meta tags
     const updateMeta = (selector: string, content: string, attr = 'content') => {
