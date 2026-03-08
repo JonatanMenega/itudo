@@ -1263,6 +1263,1080 @@ async function enviarMensagemChat(mensagens, supabaseUrl, apiKey) {
 </html>
 */`,
   },
+  {
+    id: 'nextjs',
+    title: 'Projeto Next.js Completo',
+    icon: <Boxes className="h-5 w-5" />,
+    description: 'Código refatorado para Next.js 14 (App Router) — rode fora do Lovable com npx create-next-app',
+    language: 'typescript',
+    code: `// ============================================
+// PROJETO iTUDO — REFATORADO PARA NEXT.JS 14
+// App Router + Server Components + Supabase SSR
+// ============================================
+// Para iniciar:
+//   npx create-next-app@latest itudo --typescript --tailwind --app --src-dir
+//   cd itudo
+//   npm install @supabase/supabase-js @supabase/ssr
+//   npm install lucide-react framer-motion date-fns zod
+//   npm install react-hook-form @hookform/resolvers
+//   npm install embla-carousel-react recharts sonner
+// ============================================
+
+
+// ============================================
+// ARQUIVO: .env.local
+// ============================================
+// NEXT_PUBLIC_SUPABASE_URL=https://ydafaawlriqthflbgkrh.supabase.co
+// NEXT_PUBLIC_SUPABASE_ANON_KEY=SUA_ANON_KEY_AQUI
+// SUPABASE_SERVICE_ROLE_KEY=SUA_SERVICE_ROLE_KEY_AQUI
+
+
+// ============================================
+// ARQUIVO: src/lib/supabase/client.ts
+// Cliente Supabase para Client Components (browser)
+// ============================================
+import { createBrowserClient } from '@supabase/ssr';
+
+export function createClient() {
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
+
+
+// ============================================
+// ARQUIVO: src/lib/supabase/server.ts
+// Cliente Supabase para Server Components / Route Handlers
+// ============================================
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
+
+export async function createServerSupabase() {
+  const cookieStore = await cookies();
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        },
+      },
+    }
+  );
+}
+
+
+// ============================================
+// ARQUIVO: src/middleware.ts
+// Middleware para refresh de sessão em cada request
+// ============================================
+import { createServerClient } from '@supabase/ssr';
+import { NextResponse, type NextRequest } from 'next/server';
+
+export async function middleware(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          );
+          supabaseResponse = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          );
+        },
+      },
+    }
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // Proteger rotas admin
+  if (request.nextUrl.pathname.startsWith('/admin') && !user) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/auth';
+    return NextResponse.redirect(url);
+  }
+
+  return supabaseResponse;
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+};
+
+
+// ============================================
+// ARQUIVO: src/app/layout.tsx
+// Layout raiz com Header e Footer
+// ============================================
+import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
+import './globals.css';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { Toaster } from 'sonner';
+import { QueryProvider } from '@/providers/QueryProvider';
+
+const inter = Inter({ subsets: ['latin'] });
+
+export const metadata: Metadata = {
+  title: 'iTudo - Aqui você encontra tudo o que precisa',
+  description: 'Plataforma completa para comprar, vender, contratar e encontrar oportunidades.',
+  openGraph: {
+    title: 'iTudo - Aqui você encontra tudo o que precisa',
+    description: 'Plataforma completa para comprar, vender, contratar e encontrar oportunidades.',
+    url: 'https://group-biz-link.lovable.app',
+    images: ['/og-image.png'],
+    type: 'website',
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR">
+      <body className={inter.className}>
+        <QueryProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+          <Toaster />
+        </QueryProvider>
+      </body>
+    </html>
+  );
+}
+
+
+// ============================================
+// ARQUIVO: src/providers/QueryProvider.tsx
+// Provider do TanStack Query (client component)
+// ============================================
+'use client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
+
+export function QueryProvider({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: { queries: { staleTime: 60 * 1000 } },
+  }));
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/page.tsx
+// Página inicial (Server Component com dados pré-carregados)
+// ============================================
+import { createServerSupabase } from '@/lib/supabase/server';
+import { HomeClient } from '@/components/HomeClient';
+
+export default async function HomePage() {
+  const supabase = await createServerSupabase();
+
+  const [{ data: listings }, { data: categories }] = await Promise.all([
+    supabase.from('listings')
+      .select('*, category:categories(*), images:listing_images(*)')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false })
+      .limit(12),
+    supabase.from('categories').select('*'),
+  ]);
+
+  return <HomeClient listings={listings || []} categories={categories || []} />;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/marketplace/page.tsx
+// Lista de anúncios com filtros (Server Component)
+// ============================================
+import { createServerSupabase } from '@/lib/supabase/server';
+import { MarketplaceClient } from '@/components/MarketplaceClient';
+
+export const metadata = {
+  title: 'Marketplace - iTudo',
+  description: 'Produtos e serviços no iTudo',
+};
+
+export default async function MarketplacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tipo?: string; categoria?: string; busca?: string; cidade?: string }>;
+}) {
+  const params = await searchParams;
+  const supabase = await createServerSupabase();
+
+  let query = supabase
+    .from('listings')
+    .select('*, category:categories(*), images:listing_images(*)')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
+
+  if (params.tipo) query = query.eq('type', params.tipo);
+  if (params.categoria) query = query.eq('category_id', params.categoria);
+  if (params.busca) query = query.or(\`title.ilike.%\${params.busca}%,description.ilike.%\${params.busca}%\`);
+  if (params.cidade) query = query.ilike('city', \`%\${params.cidade}%\`);
+
+  const { data: listings } = await query;
+  const { data: categories } = await supabase.from('categories').select('*');
+
+  return <MarketplaceClient listings={listings || []} categories={categories || []} />;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/anuncio/[id]/page.tsx
+// Detalhe de anúncio (Server Component com SEO dinâmico)
+// ============================================
+import { createServerSupabase } from '@/lib/supabase/server';
+import { ListingDetailClient } from '@/components/ListingDetailClient';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createServerSupabase();
+  const { data } = await supabase.from('listings').select('title, description, price').eq('id', id).single();
+  if (!data) return { title: 'Anúncio não encontrado' };
+  return {
+    title: \`\${data.title} - iTudo\`,
+    description: data.description?.slice(0, 160),
+  };
+}
+
+export default async function ListingDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const supabase = await createServerSupabase();
+
+  const { data: listing } = await supabase
+    .from('listings')
+    .select('*, category:categories(*), images:listing_images(*), videos:listing_videos(*)')
+    .eq('id', id)
+    .single();
+
+  if (!listing) notFound();
+
+  // Buscar perfil do anunciante
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('user_id', listing.user_id)
+    .single();
+
+  // Incrementar views (fire and forget)
+  supabase.from('listings')
+    .update({ views_count: (listing.views_count || 0) + 1 })
+    .eq('id', id)
+    .then();
+
+  return <ListingDetailClient listing={listing} profile={profile} />;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/veiculos/page.tsx
+// Lista de veículos I-TUDO AUTO
+// ============================================
+import { createServerSupabase } from '@/lib/supabase/server';
+import { VehiclesClient } from '@/components/VehiclesClient';
+
+export const metadata = {
+  title: 'I-TUDO AUTO - Compre e venda veículos',
+  description: 'Veículos novos e usados no iTudo Auto',
+};
+
+export default async function VehiclesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ marca?: string; busca?: string; precoMax?: string }>;
+}) {
+  const params = await searchParams;
+  const supabase = await createServerSupabase();
+
+  let query = supabase
+    .from('vehicles')
+    .select('*, images:vehicle_images(*)')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
+
+  if (params.marca) query = query.eq('brand', params.marca);
+  if (params.busca) query = query.or(\`brand.ilike.%\${params.busca}%,model.ilike.%\${params.busca}%\`);
+  if (params.precoMax) query = query.lte('price', Number(params.precoMax));
+
+  const { data: vehicles } = await query;
+  return <VehiclesClient vehicles={vehicles || []} />;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/veiculo/[id]/page.tsx
+// Detalhe do veículo
+// ============================================
+import { createServerSupabase } from '@/lib/supabase/server';
+import { VehicleDetailClient } from '@/components/VehicleDetailClient';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createServerSupabase();
+  const { data } = await supabase.from('vehicles').select('brand, model, year, price').eq('id', id).single();
+  if (!data) return { title: 'Veículo não encontrado' };
+  return {
+    title: \`\${data.brand} \${data.model} \${data.year} - iTudo Auto\`,
+    description: \`\${data.brand} \${data.model} \${data.year} à venda no iTudo Auto\`,
+  };
+}
+
+export default async function VehicleDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const supabase = await createServerSupabase();
+
+  const { data: vehicle } = await supabase
+    .from('vehicles')
+    .select('*, images:vehicle_images(*)')
+    .eq('id', id)
+    .single();
+
+  if (!vehicle) notFound();
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('user_id', vehicle.user_id)
+    .single();
+
+  return <VehicleDetailClient vehicle={vehicle} profile={profile} />;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/vagas/page.tsx
+// Lista de vagas de emprego
+// ============================================
+import { createServerSupabase } from '@/lib/supabase/server';
+import { JobsClient } from '@/components/JobsClient';
+
+export const metadata = {
+  title: 'Vagas de Emprego - iTudo',
+  description: 'Encontre vagas de emprego no iTudo',
+};
+
+export default async function JobsPage() {
+  const supabase = await createServerSupabase();
+  const { data: jobs } = await supabase
+    .from('job_listings')
+    .select('*')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false });
+
+  return <JobsClient jobs={jobs || []} />;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/candidatos/page.tsx
+// Banco de Talentos
+// ============================================
+import { createServerSupabase } from '@/lib/supabase/server';
+import { CandidatesClient } from '@/components/CandidatesClient';
+
+export const metadata = {
+  title: 'Banco de Talentos - iTudo',
+};
+
+export default async function CandidatesPage() {
+  const supabase = await createServerSupabase();
+  const { data: candidates } = await supabase
+    .from('job_candidates')
+    .select('*')
+    .eq('is_available', true)
+    .order('created_at', { ascending: false });
+
+  return <CandidatesClient candidates={candidates || []} />;
+}
+
+
+// ============================================
+// ARQUIVO: src/app/auth/page.tsx
+// Página de login/cadastro (Client Component)
+// ============================================
+'use client';
+import { useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
+
+export default function AuthPage() {
+  const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const router = useRouter();
+  const supabase = createClient();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    if (isLogin) {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) { setError(error.message); setLoading(false); return; }
+    } else {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) { setError(error.message); setLoading(false); return; }
+      if (data.user) {
+        await supabase.from('profiles').insert({
+          user_id: data.user.id,
+          name,
+          whatsapp,
+        });
+      }
+    }
+    router.push('/');
+    router.refresh();
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4 bg-white p-8 rounded-xl shadow-lg">
+        <h1 className="text-2xl font-bold text-center">
+          {isLogin ? 'Entrar' : 'Criar Conta'}
+        </h1>
+        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+        {!isLogin && (
+          <>
+            <input type="text" placeholder="Nome completo" value={name}
+              onChange={(e) => setName(e.target.value)} required
+              className="w-full border rounded-lg px-4 py-2" />
+            <input type="tel" placeholder="WhatsApp" value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)} required
+              className="w-full border rounded-lg px-4 py-2" />
+          </>
+        )}
+        <input type="email" placeholder="E-mail" value={email}
+          onChange={(e) => setEmail(e.target.value)} required
+          className="w-full border rounded-lg px-4 py-2" />
+        <input type="password" placeholder="Senha" value={password}
+          onChange={(e) => setPassword(e.target.value)} required
+          className="w-full border rounded-lg px-4 py-2" />
+        <button type="submit" disabled={loading}
+          className="w-full bg-green-700 text-white py-2 rounded-lg hover:bg-green-800 disabled:opacity-50">
+          {loading ? 'Aguarde...' : isLogin ? 'Entrar' : 'Cadastrar'}
+        </button>
+        <p className="text-center text-sm">
+          {isLogin ? 'Não tem conta? ' : 'Já tem conta? '}
+          <button type="button" onClick={() => setIsLogin(!isLogin)}
+            className="text-green-700 font-semibold underline">
+            {isLogin ? 'Cadastre-se' : 'Faça login'}
+          </button>
+        </p>
+      </form>
+    </div>
+  );
+}
+
+
+// ============================================
+// ARQUIVO: src/app/novo-anuncio/page.tsx
+// Criar novo anúncio (Client Component protegido)
+// ============================================
+'use client';
+import { useState, useEffect } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
+
+export default function NewListingPage() {
+  const supabase = createClient();
+  const router = useRouter();
+  const [user, setUser] = useState<any>(null);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [form, setForm] = useState({
+    title: '', description: '', type: 'produto',
+    price: '', category_id: '', city: '', region: '',
+  });
+  const [images, setImages] = useState<File[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) router.push('/auth');
+      else setUser(data.user);
+    });
+    supabase.from('categories').select('*').then(({ data }) => setCategories(data || []));
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setLoading(true);
+
+    const { data: listing, error } = await supabase.from('listings').insert({
+      user_id: user.id,
+      ...form,
+      price: form.price ? Number(form.price) : null,
+    }).select().single();
+
+    if (error || !listing) { setLoading(false); return; }
+
+    // Upload images
+    for (let i = 0; i < images.length; i++) {
+      const file = images[i];
+      const path = \`\${user.id}/\${Date.now()}-\${file.name}\`;
+      const { error: upErr } = await supabase.storage.from('listings').upload(path, file);
+      if (!upErr) {
+        const { data: urlData } = supabase.storage.from('listings').getPublicUrl(path);
+        await supabase.from('listing_images').insert({
+          listing_id: listing.id,
+          url: urlData.publicUrl,
+          is_primary: i === 0,
+        });
+      }
+    }
+
+    router.push('/marketplace');
+  };
+
+  return (
+    <div className="container max-w-2xl py-8">
+      <h1 className="text-2xl font-bold mb-6">Novo Anúncio</h1>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <input placeholder="Título" value={form.title}
+          onChange={e => setForm({...form, title: e.target.value})} required
+          className="w-full border rounded-lg px-4 py-2" />
+        <textarea placeholder="Descrição" value={form.description}
+          onChange={e => setForm({...form, description: e.target.value})} required
+          className="w-full border rounded-lg px-4 py-2 h-32" />
+        <select value={form.type}
+          onChange={e => setForm({...form, type: e.target.value})}
+          className="w-full border rounded-lg px-4 py-2">
+          <option value="produto">Produto</option>
+          <option value="servico">Serviço</option>
+        </select>
+        <select value={form.category_id}
+          onChange={e => setForm({...form, category_id: e.target.value})} required
+          className="w-full border rounded-lg px-4 py-2">
+          <option value="">Selecione a categoria</option>
+          {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <input type="number" placeholder="Preço (R$)" value={form.price}
+          onChange={e => setForm({...form, price: e.target.value})}
+          className="w-full border rounded-lg px-4 py-2" />
+        <input placeholder="Cidade" value={form.city}
+          onChange={e => setForm({...form, city: e.target.value})}
+          className="w-full border rounded-lg px-4 py-2" />
+        <input type="file" accept="image/*" multiple
+          onChange={e => setImages(Array.from(e.target.files || []))}
+          className="w-full" />
+        <button type="submit" disabled={loading}
+          className="w-full bg-green-700 text-white py-3 rounded-lg font-semibold hover:bg-green-800">
+          {loading ? 'Publicando...' : 'Publicar Anúncio'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+
+// ============================================
+// ARQUIVO: src/app/novo-veiculo/page.tsx
+// Cadastrar veículo (Client Component)
+// ============================================
+'use client';
+import { useState, useEffect } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
+
+export default function NewVehiclePage() {
+  const supabase = createClient();
+  const router = useRouter();
+  const [user, setUser] = useState<any>(null);
+  const [form, setForm] = useState({
+    brand: '', model: '', year: '', price: '',
+    mileage: '', color: '', fuel_type: 'flex',
+    transmission: 'manual', description: '', city: '', region: '',
+  });
+  const [images, setImages] = useState<File[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) router.push('/auth');
+      else setUser(data.user);
+    });
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setLoading(true);
+
+    const { data: vehicle, error } = await supabase.from('vehicles').insert({
+      user_id: user.id,
+      brand: form.brand,
+      model: form.model,
+      year: Number(form.year),
+      price: form.price ? Number(form.price) : null,
+      mileage: form.mileage ? Number(form.mileage) : null,
+      color: form.color,
+      fuel_type: form.fuel_type,
+      transmission: form.transmission,
+      description: form.description,
+      city: form.city,
+      region: form.region,
+    }).select().single();
+
+    if (error || !vehicle) { setLoading(false); return; }
+
+    for (let i = 0; i < images.length; i++) {
+      const file = images[i];
+      const path = \`\${user.id}/\${Date.now()}-\${file.name}\`;
+      const { error: upErr } = await supabase.storage.from('vehicles').upload(path, file);
+      if (!upErr) {
+        const { data: urlData } = supabase.storage.from('vehicles').getPublicUrl(path);
+        await supabase.from('vehicle_images').insert({
+          vehicle_id: vehicle.id,
+          url: urlData.publicUrl,
+          is_primary: i === 0,
+        });
+      }
+    }
+
+    router.push('/veiculos');
+  };
+
+  return (
+    <div className="container max-w-2xl py-8">
+      <h1 className="text-2xl font-bold mb-6">Cadastrar Veículo</h1>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <input placeholder="Marca" value={form.brand}
+            onChange={e => setForm({...form, brand: e.target.value})} required
+            className="border rounded-lg px-4 py-2" />
+          <input placeholder="Modelo" value={form.model}
+            onChange={e => setForm({...form, model: e.target.value})} required
+            className="border rounded-lg px-4 py-2" />
+          <input type="number" placeholder="Ano" value={form.year}
+            onChange={e => setForm({...form, year: e.target.value})} required
+            className="border rounded-lg px-4 py-2" />
+          <input type="number" placeholder="KM" value={form.mileage}
+            onChange={e => setForm({...form, mileage: e.target.value})}
+            className="border rounded-lg px-4 py-2" />
+          <input type="number" placeholder="Preço (R$)" value={form.price}
+            onChange={e => setForm({...form, price: e.target.value})}
+            className="border rounded-lg px-4 py-2" />
+          <input placeholder="Cor" value={form.color}
+            onChange={e => setForm({...form, color: e.target.value})}
+            className="border rounded-lg px-4 py-2" />
+        </div>
+        <select value={form.fuel_type}
+          onChange={e => setForm({...form, fuel_type: e.target.value})}
+          className="w-full border rounded-lg px-4 py-2">
+          <option value="flex">Flex</option>
+          <option value="gasolina">Gasolina</option>
+          <option value="etanol">Etanol</option>
+          <option value="diesel">Diesel</option>
+          <option value="eletrico">Elétrico</option>
+          <option value="hibrido">Híbrido</option>
+        </select>
+        <select value={form.transmission}
+          onChange={e => setForm({...form, transmission: e.target.value})}
+          className="w-full border rounded-lg px-4 py-2">
+          <option value="manual">Manual</option>
+          <option value="automatico">Automático</option>
+          <option value="cvt">CVT</option>
+        </select>
+        <textarea placeholder="Descrição" value={form.description}
+          onChange={e => setForm({...form, description: e.target.value})}
+          className="w-full border rounded-lg px-4 py-2 h-24" />
+        <input placeholder="Cidade" value={form.city}
+          onChange={e => setForm({...form, city: e.target.value})}
+          className="w-full border rounded-lg px-4 py-2" />
+        <input type="file" accept="image/*" multiple
+          onChange={e => setImages(Array.from(e.target.files || []))}
+          className="w-full" />
+        <button type="submit" disabled={loading}
+          className="w-full bg-green-700 text-white py-3 rounded-lg font-semibold">
+          {loading ? 'Cadastrando...' : 'Cadastrar Veículo'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+
+// ============================================
+// ARQUIVO: src/app/api/chat/route.ts
+// API Route para o chatbot IA (substitui Edge Function)
+// ============================================
+import { NextRequest, NextResponse } from 'next/server';
+
+const SYSTEM_PROMPT = \`Você é o assistente virtual do i-tudo, uma plataforma brasileira de marketplace, vagas de emprego, banco de talentos e venda de veículos. Responda sempre em português do Brasil.\`;
+
+export async function POST(req: NextRequest) {
+  const { messages } = await req.json();
+
+  // Substitua pela sua API de IA preferida (OpenAI, Google, etc)
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': \`Bearer \${process.env.OPENAI_API_KEY}\`,
+    },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+      stream: true,
+    }),
+  });
+
+  // Retornar stream SSE
+  return new NextResponse(response.body, {
+    headers: {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+    },
+  });
+}
+
+
+// ============================================
+// ARQUIVO: src/hooks/useAuth.ts
+// Hook de autenticação para Client Components
+// ============================================
+'use client';
+import { useEffect, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import type { User } from '@supabase/supabase-js';
+
+export function useAuth() {
+  const [user, setUser] = useState<User | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+      if (data.user) {
+        supabase.from('user_roles')
+          .select('role')
+          .eq('user_id', data.user.id)
+          .eq('role', 'admin')
+          .maybeSingle()
+          .then(({ data: role }) => setIsAdmin(!!role));
+      }
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+    setIsAdmin(false);
+    window.location.href = '/';
+  };
+
+  return { user, isAdmin, loading, signOut };
+}
+
+
+// ============================================
+// ARQUIVO: src/components/ShareButtons.tsx
+// Compartilhamento social (Client Component)
+// ============================================
+'use client';
+import { useState } from 'react';
+import { Share2, MessageCircle, Copy, Check } from 'lucide-react';
+
+interface ShareButtonsProps {
+  title: string;
+  description: string;
+  price?: number;
+  url: string;
+}
+
+export function ShareButtons({ title, description, price, url }: ShareButtonsProps) {
+  const [copied, setCopied] = useState(false);
+  const priceText = price
+    ? '\\n💰 ' + new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price)
+    : '';
+  const shareText = title + priceText + '\\n\\n' + description.slice(0, 200);
+
+  const shareToWhatsApp = () => {
+    window.open(\`https://wa.me/?text=\${encodeURIComponent(shareText + '\\n\\n' + url)}\`, '_blank');
+  };
+
+  const copyLink = async () => {
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="flex gap-2">
+      <button onClick={shareToWhatsApp}
+        className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+        <MessageCircle size={18} /> WhatsApp
+      </button>
+      <button onClick={copyLink}
+        className="flex items-center gap-2 border px-4 py-2 rounded-lg hover:bg-gray-100">
+        {copied ? <Check size={18} /> : <Copy size={18} />}
+        {copied ? 'Copiado!' : 'Copiar link'}
+      </button>
+    </div>
+  );
+}
+
+
+// ============================================
+// ARQUIVO: src/components/ChatBot.tsx
+// Chatbot IA flutuante (Client Component)
+// ============================================
+'use client';
+import { useState, useRef, useEffect } from 'react';
+import { MessageCircle, X, Send, Bot, User, Loader2 } from 'lucide-react';
+
+type Msg = { role: 'user' | 'assistant'; content: string };
+
+export function ChatBot() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([
+    { role: 'assistant', content: 'Olá! 👋 Sou o assistente do **i-tudo**. Como posso ajudar?' },
+  ]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
+
+  const send = async () => {
+    if (!input.trim() || loading) return;
+    const userMsg: Msg = { role: 'user', content: input.trim() };
+    const allMessages = [...messages, userMsg];
+    setMessages(allMessages);
+    setInput('');
+    setLoading(true);
+
+    try {
+      const resp = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: allMessages }),
+      });
+
+      const reader = resp.body!.getReader();
+      const decoder = new TextDecoder();
+      let text = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        for (const line of chunk.split('\\n')) {
+          if (!line.startsWith('data: ') || line.includes('[DONE]')) continue;
+          try {
+            const parsed = JSON.parse(line.slice(6));
+            const content = parsed.choices?.[0]?.delta?.content || '';
+            text += content;
+            setMessages(prev => {
+              const last = prev[prev.length - 1];
+              if (last?.role === 'assistant' && prev.length > allMessages.length) {
+                return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: text } : m);
+              }
+              return [...prev, { role: 'assistant', content: text }];
+            });
+          } catch {}
+        }
+      }
+    } catch {
+      setMessages(prev => [...prev, { role: 'assistant', content: 'Erro. Tente novamente.' }]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) {
+    return (
+      <button onClick={() => setIsOpen(true)}
+        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full bg-green-700 text-white shadow-lg flex items-center justify-center hover:bg-green-800">
+        <MessageCircle size={24} />
+      </button>
+    );
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 z-50 w-[360px] h-[500px] bg-white border rounded-2xl shadow-xl flex flex-col overflow-hidden">
+      <div className="bg-green-700 text-white px-4 py-3 flex items-center justify-between">
+        <span className="font-semibold flex items-center gap-2"><Bot size={20} /> Assistente iTudo</span>
+        <button onClick={() => setIsOpen(false)}><X size={18} /></button>
+      </div>
+      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        {messages.map((msg, i) => (
+          <div key={i} className={\`flex \${msg.role === 'user' ? 'justify-end' : 'justify-start'}\`}>
+            <div className={\`max-w-[80%] px-3 py-2 rounded-xl text-sm \${
+              msg.role === 'user' ? 'bg-green-700 text-white' : 'bg-gray-100'
+            }\`}>{msg.content}</div>
+          </div>
+        ))}
+        {loading && <Loader2 className="animate-spin text-gray-400" size={20} />}
+        <div ref={endRef} />
+      </div>
+      <div className="border-t p-3 flex gap-2">
+        <input value={input} onChange={e => setInput(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && send()}
+          placeholder="Digite sua dúvida..." disabled={loading}
+          className="flex-1 border rounded-lg px-3 py-2 text-sm" />
+        <button onClick={send} disabled={loading || !input.trim()}
+          className="bg-green-700 text-white px-3 py-2 rounded-lg">
+          <Send size={18} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+
+// ============================================
+// ARQUIVO: next.config.mjs
+// Configuração do Next.js
+// ============================================
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'ydafaawlriqthflbgkrh.supabase.co',
+        port: '',
+        pathname: '/storage/v1/object/public/**',
+      },
+    ],
+  },
+};
+
+export default nextConfig;
+
+
+// ============================================
+// ARQUIVO: tailwind.config.ts (Next.js)
+// ============================================
+import type { Config } from 'tailwindcss';
+
+const config: Config = {
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          DEFAULT: 'hsl(153, 100%, 20%)',
+          foreground: 'hsl(60, 9.1%, 97.8%)',
+        },
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
+
+
+// ============================================
+// ESTRUTURA DE PASTAS FINAL (Next.js App Router)
+// ============================================
+/*
+itudo-nextjs/
+├── .env.local
+├── next.config.mjs
+├── tailwind.config.ts
+├── package.json
+├── public/
+│   ├── favicon.ico
+│   ├── og-image.png
+│   ├── pwa-192x192.png
+│   └── pwa-512x512.png
+├── src/
+│   ├── middleware.ts
+│   ├── lib/supabase/
+│   │   ├── client.ts          (browser)
+│   │   └── server.ts          (SSR)
+│   ├── hooks/
+│   │   └── useAuth.ts
+│   ├── providers/
+│   │   └── QueryProvider.tsx
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── Header.tsx
+│   │   │   └── Footer.tsx
+│   │   ├── HomeClient.tsx
+│   │   ├── MarketplaceClient.tsx
+│   │   ├── ListingDetailClient.tsx
+│   │   ├── VehiclesClient.tsx
+│   │   ├── VehicleDetailClient.tsx
+│   │   ├── JobsClient.tsx
+│   │   ├── CandidatesClient.tsx
+│   │   ├── ShareButtons.tsx
+│   │   └── ChatBot.tsx
+│   └── app/
+│       ├── layout.tsx
+│       ├── page.tsx              (Home)
+│       ├── globals.css
+│       ├── auth/page.tsx
+│       ├── marketplace/page.tsx
+│       ├── anuncio/[id]/page.tsx
+│       ├── veiculos/page.tsx
+│       ├── veiculo/[id]/page.tsx
+│       ├── vagas/page.tsx
+│       ├── candidatos/page.tsx
+│       ├── novo-anuncio/page.tsx
+│       ├── novo-veiculo/page.tsx
+│       ├── admin/page.tsx
+│       └── api/chat/route.ts
+*/`,
+  },
 ];
 
 export default function AdminTechDocs() {
