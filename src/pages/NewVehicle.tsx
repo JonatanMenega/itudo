@@ -451,21 +451,40 @@ export default function NewVehicle() {
 
                     {/* Photos */}
                     <div>
-                      <FormLabel>📸 Fotos do veículo (máx. 10)</FormLabel>
+                      <div className="flex items-center gap-2 mb-1">
+                        <FormLabel>📸 Fotos do veículo (máx. 10)</FormLabel>
+                        <Badge variant="outline" className="text-xs gap-1 border-green-500/40 text-green-700">
+                          <ShieldCheck className="h-3 w-3" /> Placas protegidas por IA
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        A IA detecta e cobre automaticamente as placas dos veículos para proteger você contra golpes.
+                      </p>
                       <div className="mt-2 flex flex-wrap gap-3">
                         {imagePreviews.map((preview, index) => (
                           <div key={index} className="relative w-24 h-24 rounded-lg overflow-hidden border shadow-sm">
                             <img src={preview} alt="" className="w-full h-full object-cover" />
+                            {platesBlurred.includes(index) && (
+                              <div className="absolute bottom-0 left-0 right-0 bg-green-600/90 text-white text-[9px] text-center py-0.5 font-medium">
+                                🛡️ Placa protegida
+                              </div>
+                            )}
                             <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => removeImage(index)}>
                               <X className="h-4 w-4" />
                             </Button>
                           </div>
                         ))}
-                        {images.length < 10 && (
+                        {images.length < 10 && !processingImages && (
                           <label className="w-24 h-24 rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center cursor-pointer hover:border-primary transition-colors">
                             <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
                             <Upload className="h-6 w-6 text-muted-foreground" />
                           </label>
+                        )}
+                        {processingImages && (
+                          <div className="w-24 h-24 rounded-lg border-2 border-dashed border-primary/50 flex flex-col items-center justify-center gap-1 bg-primary/5">
+                            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                            <span className="text-[9px] text-primary font-medium">Analisando...</span>
+                          </div>
                         )}
                       </div>
                     </div>
