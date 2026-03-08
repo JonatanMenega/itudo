@@ -64,7 +64,7 @@ export default function VehicleDetail() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SEO
-        title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} | I-TUDO AUTO`}
+        title={`${vehicle.brand} ${vehicle.model} ${vehicle.year} | i-tudo AUTO`}
         description={`${vehicle.brand} ${vehicle.model} ${vehicle.year}${vehicle.version ? ` ${vehicle.version}` : ''}${vehicle.price ? ` por R$ ${vehicle.price.toLocaleString('pt-BR')}` : ''}`}
       />
       <Header />
