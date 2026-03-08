@@ -174,6 +174,7 @@ Deno.serve(async (req) => {
         };
         if (candidate.availability) parts.push(`⏰ Disponibilidade: ${availMap[candidate.availability] || candidate.availability}`);
         extraInfo = parts.join(" | ");
+      }
     } else if (type === "vehicle") {
       const { data: vehicle } = await supabase
         .from("vehicles")
@@ -216,7 +217,6 @@ Deno.serve(async (req) => {
         if (profileName) parts.push(`👤 ${profileName}`);
         extraInfo = parts.join(" | ");
       }
-    }
     }
 
     const safeTitle = escapeHtml(title);
