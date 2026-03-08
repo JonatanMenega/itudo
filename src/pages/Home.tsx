@@ -409,7 +409,7 @@ export default function Home() {
       <footer className="bg-[hsl(0,0%,4%)] text-white py-10 border-t border-white/5">
         <div className="container">
           <div className="flex flex-col items-center gap-4">
-            <img src={itudoLogo} alt="i-tudo" className="h-12 w-12 rounded-xl" />
+            <img src={itudoLogo} alt="i-tudo" className="h-16 w-16 drop-shadow-lg" />
             <p className="flex items-center gap-2 text-sm font-medium text-white/60">
               Feito com <Heart className="h-4 w-4 text-[hsl(45,100%,50%)] fill-[hsl(45,100%,50%)]" /> no Brasil
             </p>
