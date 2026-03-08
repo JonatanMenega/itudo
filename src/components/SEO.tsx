@@ -12,8 +12,8 @@ interface SEOProps {
 const defaultSEO = {
   title: 'i-tudo - Aqui você encontra tudo o que precisa',
   description: '🛒 Marketplace · 🚗 Auto com vistoria cautelar · 💼 Vagas · 👥 Talentos — Tudo em um só lugar! 100% gratuito, contato direto via WhatsApp.',
-  image: 'https://id-preview--2c458faf-955b-49a0-a8b7-91d32d1ccec8.lovable.app/og-image.png',
-  url: 'https://id-preview--2c458faf-955b-49a0-a8b7-91d32d1ccec8.lovable.app',
+  image: 'https://group-biz-link.lovable.app/og-image.png',
+  url: 'https://group-biz-link.lovable.app',
   type: 'website' as const,
   keywords: 'marketplace, i-tudo, produtos, serviços, vagas, emprego, veículos, talentos',
 };
