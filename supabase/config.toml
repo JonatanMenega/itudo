@@ -11,6 +11,3 @@ verify_jwt = false
 
 [functions.verify-cautelar]
 verify_jwt = false
-
-[functions.check-plate]
-verify_jwt = false
