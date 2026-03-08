@@ -1,0 +1,864 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Header } from '@/components/layout/Header';
+import { useAuth } from '@/hooks/useAuth';
+import { toast } from '@/hooks/use-toast';
+import {
+  Code2,
+  Copy,
+  Download,
+  Loader2,
+  ArrowLeft,
+  Layers,
+  Database,
+  Shield,
+  Palette,
+  Server,
+  Smartphone,
+  Globe,
+  GitBranch,
+  FileCode,
+  CheckCircle
+} from 'lucide-react';
+
+interface TechSection {
+  id: string;
+  title: string;
+  icon: React.ReactNode;
+  description: string;
+  language: string;
+  code: string;
+}
+
+const projectTimeline = [
+  { date: 'Início do Projeto', desc: 'Criação da estrutura base com React + Vite + TypeScript + Tailwind CSS + shadcn/ui' },
+  { date: 'Autenticação', desc: 'Sistema de login/cadastro com Lovable Cloud (Supabase Auth), proteção de rotas e perfis de usuário' },
+  { date: 'Marketplace', desc: 'CRUD completo de anúncios (produtos e serviços) com upload de imagens e vídeos, categorias e busca' },
+  { date: 'Compartilhamento Social', desc: 'Botões de compartilhamento para WhatsApp, Facebook, X, LinkedIn e Telegram com mensagens pré-formatadas' },
+  { date: 'Vagas de Emprego', desc: 'Módulo de publicação e busca de vagas, com filtros por tipo, cidade e faixa salarial' },
+  { date: 'Banco de Talentos', desc: 'Cadastro de candidatos com habilidades, experiência, currículo e foto profissional' },
+  { date: 'Painel Administrativo', desc: 'Dashboard com estatísticas, gestão de anúncios, vagas, candidatos e usuários' },
+  { date: 'PWA (Progressive Web App)', desc: 'Instalação como app nativo no celular, funcionamento offline e notificações' },
+  { date: 'Chatbot com IA', desc: 'Assistente virtual integrado com modelos de IA para suporte ao usuário' },
+  { date: 'SEO Avançado', desc: 'Meta tags Open Graph, Twitter Cards, JSON-LD, favicon e imagem OG personalizada' },
+  { date: 'I-TUDO AUTO', desc: 'Módulo completo de compra/venda de veículos com filtros avançados, galeria de fotos e gestão no perfil' },
+  { date: 'Ficha Técnica & Exportação', desc: 'Aba admin com documentação técnica completa e exportação de código' },
+];
+
+const techSections: TechSection[] = [
+  {
+    id: 'stack',
+    title: 'Stack Tecnológica',
+    icon: <Layers className="h-5 w-5" />,
+    description: 'Frameworks e bibliotecas principais do projeto',
+    language: 'json',
+    code: JSON.stringify({
+      "frontend": {
+        "framework": "React 18.3",
+        "bundler": "Vite 5",
+        "language": "TypeScript 5",
+        "styling": "Tailwind CSS 3 + tailwindcss-animate",
+        "ui_library": "shadcn/ui (Radix UI primitives)",
+        "routing": "React Router DOM 6",
+        "state": "TanStack React Query 5",
+        "forms": "React Hook Form + Zod validation",
+        "animations": "Framer Motion 12",
+        "charts": "Recharts 2",
+        "icons": "Lucide React",
+        "dates": "date-fns 3",
+        "carousel": "Embla Carousel React 8",
+        "seo": "React Helmet Async",
+        "pwa": "vite-plugin-pwa (Workbox)",
+        "toasts": "Sonner + Radix Toast"
+      },
+      "backend": {
+        "platform": "Lovable Cloud (Supabase)",
+        "database": "PostgreSQL 15",
+        "auth": "Supabase Auth (email + password)",
+        "storage": "Supabase Storage (imagens e arquivos)",
+        "edge_functions": "Deno (Supabase Edge Functions)",
+        "realtime": "Supabase Realtime (WebSockets)",
+        "rls": "Row Level Security (políticas por tabela)"
+      },
+      "deploy": {
+        "hosting": "Lovable Cloud",
+        "domain": "group-biz-link.lovable.app",
+        "ssl": "HTTPS automático",
+        "cdn": "Edge global"
+      }
+    }, null, 2),
+  },
+  {
+    id: 'database',
+    title: 'Esquema do Banco de Dados',
+    icon: <Database className="h-5 w-5" />,
+    description: 'Todas as tabelas, colunas e relacionamentos',
+    language: 'sql',
+    code: `-- ============================================
+-- ESQUEMA COMPLETO DO BANCO DE DADOS iTudo
+-- PostgreSQL 15 (Lovable Cloud / Supabase)
+-- ============================================
+
+-- ENUM de papéis de usuário
+CREATE TYPE public.app_role AS ENUM ('admin', 'moderator', 'user');
+
+-- ============================================
+-- TABELA: profiles (Perfis de Usuário)
+-- ============================================
+CREATE TABLE public.profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  name VARCHAR NOT NULL,
+  whatsapp VARCHAR NOT NULL,
+  city VARCHAR,
+  region VARCHAR,
+  is_admin BOOLEAN DEFAULT false,
+  is_blocked BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- TABELA: user_roles (Papéis de Usuário)
+-- ============================================
+CREATE TABLE public.user_roles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  role app_role NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE(user_id, role)
+);
+
+-- ============================================
+-- TABELA: categories (Categorias)
+-- ============================================
+CREATE TABLE public.categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name VARCHAR NOT NULL,
+  slug VARCHAR NOT NULL,
+  type VARCHAR NOT NULL,
+  icon VARCHAR,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- TABELA: listings (Anúncios do Marketplace)
+-- ============================================
+CREATE TABLE public.listings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  category_id UUID NOT NULL REFERENCES categories(id),
+  title VARCHAR NOT NULL,
+  description TEXT NOT NULL,
+  type VARCHAR NOT NULL, -- 'produto' | 'servico'
+  price NUMERIC,
+  city VARCHAR,
+  region VARCHAR,
+  status VARCHAR DEFAULT 'active',
+  content_hash VARCHAR,
+  views_count INTEGER DEFAULT 0,
+  shares_count INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ DEFAULT (now() + INTERVAL '30 days')
+);
+
+-- ============================================
+-- TABELA: listing_images (Imagens dos Anúncios)
+-- ============================================
+CREATE TABLE public.listing_images (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id UUID NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  is_primary BOOLEAN DEFAULT false,
+  image_hash VARCHAR,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- TABELA: listing_videos (Vídeos dos Anúncios)
+-- ============================================
+CREATE TABLE public.listing_videos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id UUID NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  video_type VARCHAR NOT NULL DEFAULT 'upload',
+  thumbnail_url TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- TABELA: listing_shares (Compartilhamentos)
+-- ============================================
+CREATE TABLE public.listing_shares (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id UUID NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
+  platform VARCHAR NOT NULL,
+  shared_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- TABELA: job_listings (Vagas de Emprego)
+-- ============================================
+CREATE TABLE public.job_listings (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  title VARCHAR NOT NULL,
+  description TEXT NOT NULL,
+  company_name VARCHAR,
+  job_type VARCHAR NOT NULL DEFAULT 'full-time',
+  city VARCHAR,
+  region VARCHAR,
+  salary_min NUMERIC,
+  salary_max NUMERIC,
+  requirements TEXT,
+  benefits TEXT,
+  status VARCHAR DEFAULT 'active',
+  views_count INTEGER DEFAULT 0,
+  applications_count INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ DEFAULT (now() + INTERVAL '30 days')
+);
+
+-- ============================================
+-- TABELA: job_candidates (Banco de Talentos)
+-- ============================================
+CREATE TABLE public.job_candidates (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  profile_id UUID REFERENCES profiles(id),
+  title VARCHAR NOT NULL,
+  description TEXT NOT NULL,
+  skills TEXT[],
+  education VARCHAR,
+  experience_years INTEGER DEFAULT 0,
+  salary_expectation NUMERIC,
+  city VARCHAR,
+  region VARCHAR,
+  availability VARCHAR DEFAULT 'immediate',
+  work_type TEXT[] DEFAULT ARRAY['full-time'],
+  photo_url TEXT,
+  resume_url TEXT,
+  certificates TEXT[] DEFAULT '{}',
+  is_available BOOLEAN DEFAULT true,
+  views_count INTEGER DEFAULT 0,
+  contacts_count INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- TABELA: job_applications (Candidaturas)
+-- ============================================
+CREATE TABLE public.job_applications (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id UUID NOT NULL REFERENCES job_listings(id) ON DELETE CASCADE,
+  candidate_id UUID NOT NULL REFERENCES job_candidates(id) ON DELETE CASCADE,
+  message TEXT,
+  status VARCHAR DEFAULT 'pending',
+  applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- TABELA: vehicles (Veículos - I-TUDO AUTO)
+-- ============================================
+CREATE TABLE public.vehicles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  brand VARCHAR NOT NULL,
+  model VARCHAR NOT NULL,
+  version VARCHAR,
+  year INTEGER NOT NULL,
+  mileage INTEGER,
+  color VARCHAR,
+  fuel_type VARCHAR,
+  transmission VARCHAR,
+  body_type VARCHAR,
+  optional_features TEXT[] DEFAULT '{}',
+  description TEXT,
+  price NUMERIC,
+  city VARCHAR,
+  region VARCHAR,
+  status VARCHAR DEFAULT 'active',
+  views_count INTEGER DEFAULT 0,
+  shares_count INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ DEFAULT (now() + INTERVAL '30 days')
+);
+
+-- ============================================
+-- TABELA: vehicle_images (Imagens de Veículos)
+-- ============================================
+CREATE TABLE public.vehicle_images (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  vehicle_id UUID NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE,
+  url TEXT NOT NULL,
+  is_primary BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ============================================
+-- FUNÇÃO: has_role (Verificar papel do usuário)
+-- ============================================
+CREATE OR REPLACE FUNCTION public.has_role(_user_id UUID, _role app_role)
+RETURNS BOOLEAN
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = _user_id AND role = _role
+  )
+$$;`,
+  },
+  {
+    id: 'rls',
+    title: 'Políticas de Segurança (RLS)',
+    icon: <Shield className="h-5 w-5" />,
+    description: 'Row Level Security — controle de acesso por tabela',
+    language: 'sql',
+    code: `-- ============================================
+-- POLÍTICAS RLS (Row Level Security)
+-- ============================================
+
+-- PROFILES
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Profiles são visíveis para todos" ON profiles FOR SELECT USING (true);
+CREATE POLICY "Usuários podem criar seu perfil" ON profiles FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Usuários podem editar seu perfil" ON profiles FOR UPDATE USING (auth.uid() = user_id);
+
+-- USER_ROLES
+ALTER TABLE user_roles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can view their own roles" ON user_roles FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Admins can view all roles" ON user_roles FOR SELECT USING (has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins can manage roles" ON user_roles FOR ALL USING (has_role(auth.uid(), 'admin'));
+
+-- CATEGORIES
+ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Categorias são públicas" ON categories FOR SELECT USING (true);
+
+-- LISTINGS
+ALTER TABLE listings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Anúncios ativos são públicos" ON listings FOR SELECT USING (status = 'active' OR auth.uid() = user_id);
+CREATE POLICY "Usuários podem criar anúncios" ON listings FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Usuários podem editar seus anúncios" ON listings FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Usuários podem deletar seus anúncios" ON listings FOR DELETE USING (auth.uid() = user_id);
+
+-- LISTING_IMAGES
+ALTER TABLE listing_images ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Imagens são públicas" ON listing_images FOR SELECT USING (true);
+CREATE POLICY "Usuários podem adicionar imagens" ON listing_images FOR INSERT
+  WITH CHECK (EXISTS (SELECT 1 FROM listings WHERE listings.id = listing_images.listing_id AND listings.user_id = auth.uid()));
+CREATE POLICY "Usuários podem deletar suas imagens" ON listing_images FOR DELETE
+  USING (EXISTS (SELECT 1 FROM listings WHERE listings.id = listing_images.listing_id AND listings.user_id = auth.uid()));
+
+-- LISTING_VIDEOS
+ALTER TABLE listing_videos ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Vídeos são públicos" ON listing_videos FOR SELECT USING (true);
+CREATE POLICY "Usuários podem adicionar vídeos" ON listing_videos FOR INSERT
+  WITH CHECK (EXISTS (SELECT 1 FROM listings WHERE listings.id = listing_videos.listing_id AND listings.user_id = auth.uid()));
+CREATE POLICY "Usuários podem deletar seus vídeos" ON listing_videos FOR DELETE
+  USING (EXISTS (SELECT 1 FROM listings WHERE listings.id = listing_videos.listing_id AND listings.user_id = auth.uid()));
+
+-- LISTING_SHARES
+ALTER TABLE listing_shares ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Compartilhamentos são públicos para leitura" ON listing_shares FOR SELECT USING (true);
+CREATE POLICY "Compartilhamentos de anúncios ativos" ON listing_shares FOR INSERT
+  WITH CHECK (EXISTS (SELECT 1 FROM listings WHERE listings.id = listing_shares.listing_id AND listings.status = 'active'));
+
+-- JOB_LISTINGS
+ALTER TABLE job_listings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Job listings are publicly viewable" ON job_listings FOR SELECT USING (status = 'active' OR auth.uid() = user_id);
+CREATE POLICY "Users can create job listings" ON job_listings FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update their job listings" ON job_listings FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete their job listings" ON job_listings FOR DELETE USING (auth.uid() = user_id);
+
+-- JOB_CANDIDATES
+ALTER TABLE job_candidates ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Available candidates are publicly viewable" ON job_candidates FOR SELECT USING (is_available = true OR auth.uid() = user_id);
+CREATE POLICY "Users can create their candidate profile" ON job_candidates FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update their candidate profile" ON job_candidates FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete their candidate profile" ON job_candidates FOR DELETE USING (auth.uid() = user_id);
+
+-- JOB_APPLICATIONS
+ALTER TABLE job_applications ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Applicants can view their applications" ON job_applications FOR SELECT
+  USING (EXISTS (SELECT 1 FROM job_candidates WHERE job_candidates.id = candidate_id AND job_candidates.user_id = auth.uid())
+    OR EXISTS (SELECT 1 FROM job_listings WHERE job_listings.id = job_id AND job_listings.user_id = auth.uid()));
+CREATE POLICY "Candidates can apply to jobs" ON job_applications FOR INSERT
+  WITH CHECK (EXISTS (SELECT 1 FROM job_candidates WHERE job_candidates.id = candidate_id AND job_candidates.user_id = auth.uid()));
+
+-- VEHICLES
+ALTER TABLE vehicles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Veículos ativos são públicos" ON vehicles FOR SELECT USING (status = 'active' OR auth.uid() = user_id);
+CREATE POLICY "Usuários podem criar veículos" ON vehicles FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Usuários podem editar seus veículos" ON vehicles FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Usuários podem deletar seus veículos" ON vehicles FOR DELETE USING (auth.uid() = user_id);
+
+-- VEHICLE_IMAGES
+ALTER TABLE vehicle_images ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Imagens de veículos são públicas" ON vehicle_images FOR SELECT USING (true);
+CREATE POLICY "Usuários podem adicionar imagens de veículos" ON vehicle_images FOR INSERT
+  WITH CHECK (EXISTS (SELECT 1 FROM vehicles WHERE vehicles.id = vehicle_images.vehicle_id AND vehicles.user_id = auth.uid()));
+CREATE POLICY "Usuários podem deletar imagens de veículos" ON vehicle_images FOR DELETE
+  USING (EXISTS (SELECT 1 FROM vehicles WHERE vehicles.id = vehicle_images.vehicle_id AND vehicles.user_id = auth.uid()));`,
+  },
+  {
+    id: 'components',
+    title: 'Estrutura de Componentes',
+    icon: <FileCode className="h-5 w-5" />,
+    description: 'Árvore de arquivos e componentes React do projeto',
+    language: 'text',
+    code: `src/
+├── App.tsx                      # Rotas principais (React Router)
+├── main.tsx                     # Entry point
+├── index.css                    # Design tokens (Tailwind CSS)
+│
+├── assets/
+│   ├── itudo-logo-new.png       # Logo oficial da plataforma
+│   └── itudo-auto-banner.jpg    # Banner seção I-TUDO AUTO
+│
+├── components/
+│   ├── layout/
+│   │   ├── Header.tsx           # Navbar responsiva com menu mobile
+│   │   └── Footer.tsx           # Rodapé
+│   ├── ui/                      # ~50 componentes shadcn/ui (Button, Card, Dialog, Tabs...)
+│   ├── AuthGate.tsx             # Proteção de conteúdo (exige login)
+│   ├── ChatBot.tsx              # Assistente IA flutuante
+│   ├── HeroCarousel.tsx         # Carrossel de destaques (Embla)
+│   ├── InstallAppButton.tsx     # Botão instalar PWA
+│   ├── ListingCard.tsx          # Card de anúncio (marketplace)
+│   ├── ListingDialog.tsx        # Modal detalhes do anúncio
+│   ├── NavLink.tsx              # Link ativo na navbar
+│   ├── SEO.tsx                  # Meta tags dinâmicas
+│   ├── ShareAppButton.tsx       # Compartilhar a plataforma
+│   ├── ShareButtons.tsx         # Compartilhar anúncio (WhatsApp, FB, etc)
+│   └── VideoPlayer.tsx          # Player de vídeo
+│
+├── hooks/
+│   ├── useAuth.ts               # Autenticação (login, signup, isAdmin)
+│   ├── useGeolocation.ts        # Geolocalização do navegador
+│   ├── useJobs.ts               # CRUD vagas de emprego
+│   ├── useListings.ts           # CRUD anúncios marketplace
+│   ├── usePWAInstall.ts         # Hook para instalação PWA
+│   └── useVehicles.ts           # CRUD veículos I-TUDO AUTO
+│
+├── pages/
+│   ├── Home.tsx                 # Página inicial com banner + cards
+│   ├── Auth.tsx                 # Login / Cadastro
+│   ├── Marketplace.tsx          # Lista de anúncios com filtros
+│   ├── ListingDetail.tsx        # Detalhe de um anúncio
+│   ├── NewListing.tsx           # Criar novo anúncio
+│   ├── Jobs.tsx                 # Lista de vagas
+│   ├── NewJob.tsx               # Criar nova vaga
+│   ├── Candidates.tsx           # Banco de talentos
+│   ├── RegisterCandidate.tsx    # Cadastro de candidato
+│   ├── Vehicles.tsx             # I-TUDO AUTO (lista + filtros avançados)
+│   ├── NewVehicle.tsx           # Cadastrar veículo
+│   ├── VehicleDetail.tsx        # Detalhe do veículo
+│   ├── MyProfile.tsx            # Perfil + gestão de anúncios/veículos
+│   ├── Admin.tsx                # Painel administrativo
+│   ├── AdminTechDocs.tsx        # Ficha técnica (esta página!)
+│   └── NotFound.tsx             # Página 404
+│
+├── integrations/supabase/
+│   ├── client.ts                # Cliente Supabase (auto-gerado)
+│   └── types.ts                 # Tipos TypeScript do banco (auto-gerado)
+│
+├── types/
+│   ├── marketplace.ts           # Tipos do marketplace
+│   ├── jobs.ts                  # Tipos de vagas
+│   └── vehicles.ts              # Tipos de veículos (marcas, opcionais)
+│
+└── lib/
+    └── utils.ts                 # Utilitários (cn, formatação)
+
+supabase/
+├── config.toml                  # Configuração do projeto
+└── functions/
+    ├── chat-assistant/
+    │   └── index.ts             # Edge Function do chatbot IA
+    └── og-image/
+        └── index.ts             # Geração dinâmica de imagem OG
+
+public/
+├── favicon.ico                  # Ícone da aba do navegador
+├── og-image.png                 # Imagem OpenGraph para compartilhamento
+├── pwa-192x192.png              # Ícone PWA 192px
+├── pwa-512x512.png              # Ícone PWA 512px
+├── placeholder.svg              # Placeholder de imagem
+└── robots.txt                   # Configuração SEO para crawlers`,
+  },
+  {
+    id: 'edge-functions',
+    title: 'Edge Functions (Backend)',
+    icon: <Server className="h-5 w-5" />,
+    description: 'Funções serverless em Deno executadas no edge',
+    language: 'typescript',
+    code: `// ============================================
+// EDGE FUNCTION: chat-assistant
+// Localização: supabase/functions/chat-assistant/index.ts
+// Runtime: Deno (Supabase Edge Functions)
+// Propósito: Chatbot IA para atendimento ao usuário
+// ============================================
+
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  const { message } = await req.json();
+
+  // Integração com modelo de IA (Lovable AI)
+  // Responde em português sobre a plataforma iTudo
+  // Conhece: marketplace, vagas, candidatos, I-TUDO AUTO
+
+  return new Response(
+    JSON.stringify({ reply: "..." }),
+    { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  );
+});
+
+// ============================================
+// EDGE FUNCTION: og-image
+// Localização: supabase/functions/og-image/index.ts
+// Runtime: Deno (Supabase Edge Functions)
+// Propósito: Gerar imagem OpenGraph dinâmica
+// ============================================`,
+  },
+  {
+    id: 'pwa',
+    title: 'PWA (Progressive Web App)',
+    icon: <Smartphone className="h-5 w-5" />,
+    description: 'Configuração para instalação como app nativo',
+    language: 'typescript',
+    code: `// ============================================
+// CONFIGURAÇÃO PWA — vite.config.ts
+// Plugin: vite-plugin-pwa (Workbox)
+// ============================================
+
+VitePWA({
+  registerType: "autoUpdate",
+  includeAssets: ["favicon.ico", "og-image.png"],
+  workbox: {
+    navigateFallbackDenylist: [/^\\/~oauth/],
+    globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+  },
+  manifest: {
+    name: "iTudo - Aqui você encontra tudo",
+    short_name: "iTudo",
+    description: "Plataforma completa para comprar, vender, contratar e encontrar oportunidades.",
+    theme_color: "#006644",
+    background_color: "#f8fafc",
+    display: "standalone",
+    orientation: "portrait",
+    start_url: "/",
+    icons: [
+      { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
+      { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
+      { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  },
+})`,
+  },
+  {
+    id: 'seo',
+    title: 'SEO & Meta Tags',
+    icon: <Globe className="h-5 w-5" />,
+    description: 'Configuração completa de SEO e social sharing',
+    language: 'html',
+    code: `<!-- ============================================ -->
+<!-- index.html — Meta Tags SEO Completas -->
+<!-- ============================================ -->
+
+<!-- Primary Meta Tags -->
+<title>iTudo - Aqui você encontra tudo o que precisa</title>
+<meta name="title" content="iTudo - Aqui você encontra tudo o que precisa" />
+<meta name="description" content="Plataforma completa para comprar, vender, contratar e encontrar oportunidades." />
+<meta name="keywords" content="marketplace, itudo, produtos, serviços, vagas, emprego, talentos, RH" />
+<meta name="robots" content="index, follow" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://group-biz-link.lovable.app/" />
+<meta property="og:title" content="iTudo - Aqui você encontra tudo o que precisa" />
+<meta property="og:description" content="Plataforma completa para comprar, vender, contratar e encontrar oportunidades." />
+<meta property="og:image" content="https://group-biz-link.lovable.app/og-image.png" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="iTudo - Aqui você encontra tudo o que precisa" />
+<meta name="twitter:image" content="https://group-biz-link.lovable.app/og-image.png" />
+
+<!-- Canonical -->
+<link rel="canonical" href="https://group-biz-link.lovable.app/" />
+
+<!-- Theme Color -->
+<meta name="theme-color" content="#006644" />`,
+  },
+  {
+    id: 'design-tokens',
+    title: 'Design System (Tokens CSS)',
+    icon: <Palette className="h-5 w-5" />,
+    description: 'Variáveis CSS, cores e tipografia',
+    language: 'css',
+    code: `/* ============================================
+   Design Tokens — index.css (Tailwind CSS)
+   Todas as cores em formato HSL
+   ============================================ */
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 20 14.3% 4.1%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 14.3% 4.1%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14.3% 4.1%;
+  --primary: 153 100% 20%;      /* Verde iTudo principal */
+  --primary-foreground: 60 9.1% 97.8%;
+  --secondary: 60 4.8% 95.9%;
+  --secondary-foreground: 24 9.8% 10%;
+  --muted: 60 4.8% 95.9%;
+  --muted-foreground: 25 5.3% 44.7%;
+  --accent: 60 4.8% 95.9%;
+  --accent-foreground: 24 9.8% 10%;
+  --destructive: 0 84.2% 60.2%;
+  --border: 20 5.9% 90%;
+  --ring: 153 100% 20%;
+  --radius: 0.75rem;
+}
+
+/* Font Stack */
+font-family: 'Inter', 'system-ui', sans-serif;
+/* Display: font-display class → headings */
+
+/* Breakpoints (Tailwind defaults) */
+/* sm: 640px | md: 768px | lg: 1024px | xl: 1280px | 2xl: 1536px */`,
+  },
+  {
+    id: 'dependencies',
+    title: 'Dependências (package.json)',
+    icon: <GitBranch className="h-5 w-5" />,
+    description: 'Todas as dependências npm do projeto',
+    language: 'json',
+    code: JSON.stringify({
+      "dependencies": {
+        "@hookform/resolvers": "^3.10.0",
+        "@supabase/supabase-js": "^2.94.1",
+        "@tanstack/react-query": "^5.83.0",
+        "class-variance-authority": "^0.7.1",
+        "clsx": "^2.1.1",
+        "cmdk": "^1.1.1",
+        "date-fns": "^3.6.0",
+        "embla-carousel-react": "^8.6.0",
+        "framer-motion": "^12.31.2",
+        "input-otp": "^1.4.2",
+        "lucide-react": "^0.462.0",
+        "next-themes": "^0.3.0",
+        "react": "^18.3.1",
+        "react-day-picker": "^8.10.1",
+        "react-dom": "^18.3.1",
+        "react-helmet-async": "^2.0.5",
+        "react-hook-form": "^7.61.1",
+        "react-resizable-panels": "^2.1.9",
+        "react-router-dom": "^6.30.1",
+        "recharts": "^2.15.4",
+        "sonner": "^1.7.4",
+        "tailwind-merge": "^2.6.0",
+        "tailwindcss-animate": "^1.0.7",
+        "vaul": "^0.9.9",
+        "vite-plugin-pwa": "^1.2.0",
+        "zod": "^3.25.76"
+      },
+      "devDependencies": {
+        "@vitejs/plugin-react-swc": "latest",
+        "autoprefixer": "latest",
+        "postcss": "latest",
+        "tailwindcss": "latest",
+        "typescript": "latest",
+        "vite": "latest",
+        "vitest": "latest"
+      }
+    }, null, 2),
+  },
+];
+
+export default function AdminTechDocs() {
+  const navigate = useNavigate();
+  const { isAdmin, isLoading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !isAdmin) {
+      navigate('/');
+    }
+  }, [isAdmin, authLoading, navigate]);
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: `${label} copiado!`, description: 'Conteúdo copiado para a área de transferência.' });
+  };
+
+  const exportAll = () => {
+    const fullExport = techSections.map(s => 
+      `${'='.repeat(60)}\n${s.title.toUpperCase()}\n${s.description}\nLinguagem: ${s.language}\n${'='.repeat(60)}\n\n${s.code}`
+    ).join('\n\n\n');
+
+    const blob = new Blob([fullExport], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `itudo-ficha-tecnica-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: 'Exportado!', description: 'Arquivo baixado com sucesso.' });
+  };
+
+  const exportSection = (section: TechSection) => {
+    const content = `// ${section.title}\n// ${section.description}\n// Linguagem: ${section.language}\n\n${section.code}`;
+    const ext = section.language === 'sql' ? 'sql' : section.language === 'html' ? 'html' : section.language === 'css' ? 'css' : section.language === 'typescript' ? 'ts' : section.language === 'json' ? 'json' : 'txt';
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `itudo-${section.id}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: `${section.title} exportado!` });
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) return null;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+
+      <main className="container py-8">
+        <div className="flex items-center gap-4 mb-8">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div className="flex-1">
+            <h1 className="text-3xl font-display font-bold">Ficha Técnica</h1>
+            <p className="text-muted-foreground">Documentação completa, códigos e exportação do projeto iTudo</p>
+          </div>
+          <Button onClick={exportAll} className="gap-2">
+            <Download className="h-4 w-4" />
+            Exportar Tudo
+          </Button>
+        </div>
+
+        {/* Timeline */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <GitBranch className="h-5 w-5 text-primary" />
+              Histórico de Melhorias
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {projectTimeline.map((item, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="flex items-start gap-3"
+                >
+                  <div className="mt-1 flex-shrink-0">
+                    <CheckCircle className="h-4 w-4 text-primary" />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-sm">{item.date}</span>
+                    <p className="text-sm text-muted-foreground">{item.desc}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Tech Sections */}
+        <Tabs defaultValue="stack">
+          <TabsList className="flex flex-wrap h-auto gap-1 mb-6">
+            {techSections.map((s) => (
+              <TabsTrigger key={s.id} value={s.id} className="gap-2 text-xs sm:text-sm">
+                {s.icon}
+                <span className="hidden sm:inline">{s.title}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          {techSections.map((section) => (
+            <TabsContent key={section.id} value={section.id}>
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        {section.icon}
+                        {section.title}
+                      </CardTitle>
+                      <p className="text-sm text-muted-foreground mt-1">{section.description}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Badge variant="outline">{section.language.toUpperCase()}</Badge>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="gap-1"
+                        onClick={() => copyToClipboard(section.code, section.title)}
+                      >
+                        <Copy className="h-3 w-3" />
+                        Copiar
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="gap-1"
+                        onClick={() => exportSection(section)}
+                      >
+                        <Download className="h-3 w-3" />
+                        Baixar
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="relative">
+                    <pre className="bg-muted rounded-lg p-4 overflow-x-auto text-sm leading-relaxed max-h-[600px] overflow-y-auto">
+                      <code>{section.code}</code>
+                    </pre>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          ))}
+        </Tabs>
+      </main>
+    </div>
+  );
+}

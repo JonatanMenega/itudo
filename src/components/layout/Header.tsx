@@ -20,7 +20,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import { ShareAppButton } from '@/components/ShareAppButton';
 import { InstallAppButton } from '@/components/InstallAppButton';
-import itudoLogo from '@/assets/itudo-logo.png';
+import itudoLogo from '@/assets/itudo-logo-new.png';
 
 const navLinks = [
   { href: '/', label: 'Início', icon: Home },

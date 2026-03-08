@@ -43,6 +43,7 @@ const App = () => (
             <Route path="/cadastrar-candidato" element={<RegisterCandidate />} />
             <Route path="/meu-perfil" element={<MyProfile />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/tech" element={<AdminTechDocs />} />
             <Route path="/auto" element={<Vehicles />} />
             <Route path="/novo-veiculo" element={<NewVehicle />} />
             <Route path="/veiculo/:id" element={<VehicleDetail />} />
