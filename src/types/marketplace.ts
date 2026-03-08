@@ -68,4 +68,4 @@ export interface ListingShare {
   shared_at: string;
 }
 
-export type SharePlatform = 'whatsapp' | 'facebook' | 'twitter' | 'linkedin' | 'telegram' | 'copy';
+export type SharePlatform = 'whatsapp' | 'facebook' | 'twitter' | 'linkedin' | 'telegram' | 'instagram' | 'tiktok' | 'copy';

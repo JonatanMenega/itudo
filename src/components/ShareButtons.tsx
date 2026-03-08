@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Share2, MessageCircle, Facebook, Twitter, Linkedin, Send, Copy, Check } from "lucide-react";
+import { Share2, MessageCircle, Facebook, Twitter, Linkedin, Send, Copy, Check, Instagram, Video } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { SharePlatform } from "@/types/marketplace";
@@ -85,6 +85,33 @@ export function ShareButtons({ listingId, title, description, price, url, type =
     window.open(telegramUrl, '_blank');
   };
 
+  const shareToInstagram = async () => {
+    trackShare('instagram');
+    // Instagram doesn't have a direct share URL - copy link and guide user
+    try {
+      await navigator.clipboard.writeText(`${shareText}\n\n${directUrl}`);
+      toast({
+        title: "Texto copiado!",
+        description: "Cole no Instagram Stories ou Direct. O texto do anúncio foi copiado.",
+      });
+    } catch {
+      toast({ title: "Erro ao copiar", variant: "destructive" });
+    }
+  };
+
+  const shareToTikTok = async () => {
+    trackShare('tiktok');
+    try {
+      await navigator.clipboard.writeText(`${shareText}\n\n${directUrl}`);
+      toast({
+        title: "Texto copiado!",
+        description: "Cole no TikTok. O texto do anúncio foi copiado.",
+      });
+    } catch {
+      toast({ title: "Erro ao copiar", variant: "destructive" });
+    }
+  };
+
   const copyLink = async () => {
     try {
       // Copy the direct URL for users to paste
@@ -135,6 +162,14 @@ export function ShareButtons({ listingId, title, description, price, url, type =
         <DropdownMenuItem onClick={shareToTelegram} className="gap-2 cursor-pointer">
           <Send className="h-4 w-4 text-primary" />
           Telegram
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={shareToInstagram} className="gap-2 cursor-pointer">
+          <Instagram className="h-4 w-4 text-primary" />
+          Instagram
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={shareToTikTok} className="gap-2 cursor-pointer">
+          <Video className="h-4 w-4 text-primary" />
+          TikTok
         </DropdownMenuItem>
         <DropdownMenuItem onClick={copyLink} className="gap-2 cursor-pointer">
           {copied ? (

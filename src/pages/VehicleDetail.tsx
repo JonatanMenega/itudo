@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { SEOHead as SEO } from '@/components/SEO';
@@ -12,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { ShareButtons } from '@/components/ShareButtons';
 import {
   Car, Calendar, Gauge, Fuel, MapPin, Eye, ArrowLeft,
-  MessageCircle, Settings, Palette, Cog,
+  MessageCircle, Settings, Palette, Cog, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 
 export default function VehicleDetail() {
@@ -20,6 +21,7 @@ export default function VehicleDetail() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: vehicle, isLoading } = useVehicle(id || '');
+  const [currentImage, setCurrentImage] = useState(0);
 
   if (isLoading) {
     return (
@@ -53,9 +55,11 @@ export default function VehicleDetail() {
   }
 
   const allImages = vehicle.images || [];
-  const primaryImage = allImages.find(img => img.is_primary) || allImages[0];
   const shareUrl = `${window.location.origin}/veiculo/${vehicle.id}`;
   const shareText = `${vehicle.brand} ${vehicle.model} ${vehicle.year}${vehicle.price ? ` - R$ ${vehicle.price.toLocaleString('pt-BR')}` : ''}`;
+
+  const nextImage = () => setCurrentImage(prev => (prev + 1) % allImages.length);
+  const prevImage = () => setCurrentImage(prev => (prev - 1 + allImages.length) % allImages.length);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -72,29 +76,78 @@ export default function VehicleDetail() {
           </Button>
 
           <div className="grid md:grid-cols-5 gap-6">
-            {/* Images */}
+            {/* Carousel */}
             <div className="md:col-span-3">
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                {primaryImage ? (
-                  <img
-                    src={primaryImage.url}
-                    alt={`${vehicle.brand} ${vehicle.model}`}
-                    className="w-full h-72 md:h-96 object-cover rounded-xl"
-                  />
+                {allImages.length > 0 ? (
+                  <div className="relative overflow-hidden rounded-xl bg-muted">
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={currentImage}
+                        src={allImages[currentImage].url}
+                        alt={`${vehicle.brand} ${vehicle.model} - Foto ${currentImage + 1}`}
+                        className="w-full h-72 md:h-96 object-cover"
+                        initial={{ opacity: 0, x: 40 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -40 }}
+                        transition={{ duration: 0.3 }}
+                      />
+                    </AnimatePresence>
+
+                    {allImages.length > 1 && (
+                      <>
+                        <button
+                          onClick={prevImage}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors backdrop-blur-sm"
+                        >
+                          <ChevronLeft className="h-5 w-5" />
+                        </button>
+                        <button
+                          onClick={nextImage}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors backdrop-blur-sm"
+                        >
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
+
+                        {/* Counter */}
+                        <div className="absolute top-3 right-3 bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm">
+                          {currentImage + 1} / {allImages.length}
+                        </div>
+
+                        {/* Dots */}
+                        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+                          {allImages.map((_, i) => (
+                            <button
+                              key={i}
+                              onClick={() => setCurrentImage(i)}
+                              className={`h-2 rounded-full transition-all ${
+                                i === currentImage ? 'bg-white w-5' : 'bg-white/50 w-2'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
                 ) : (
                   <div className="w-full h-72 md:h-96 bg-muted rounded-xl flex items-center justify-center">
                     <Car className="h-24 w-24 text-muted-foreground/20" />
                   </div>
                 )}
+
+                {/* Thumbnails */}
                 {allImages.length > 1 && (
                   <div className="flex gap-2 mt-3 overflow-x-auto pb-2">
-                    {allImages.map((img) => (
-                      <img
+                    {allImages.map((img, i) => (
+                      <button
                         key={img.id}
-                        src={img.url}
-                        alt=""
-                        className="h-16 w-24 object-cover rounded-lg border flex-shrink-0"
-                      />
+                        onClick={() => setCurrentImage(i)}
+                        className={`h-16 w-24 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-all ${
+                          i === currentImage ? 'border-primary ring-1 ring-primary' : 'border-transparent opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img src={img.url} alt="" className="h-full w-full object-cover" />
+                      </button>
                     ))}
                   </div>
                 )}
