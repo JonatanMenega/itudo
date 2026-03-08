@@ -366,7 +366,7 @@ export default function Admin() {
                         <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                           <span className="flex items-center gap-1">
                             <Eye className="h-3 w-3" />
-                            {job.views_count} views
+                            {job.views_count} visualizações
                           </span>
                           <span>
                             {formatDistanceToNow(new Date(job.created_at), { addSuffix: true, locale: ptBR })}
