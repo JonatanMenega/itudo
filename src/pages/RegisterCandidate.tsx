@@ -193,12 +193,14 @@ export default function RegisterCandidate() {
       if (isEditing && existingCandidate) {
         await updateCandidate.mutateAsync({ id: existingCandidate.id, ...candidateData } as any);
         toast({ title: 'Perfil atualizado com sucesso!' });
+        navigate('/candidatos');
       } else {
-        await createCandidate.mutateAsync(candidateData as any);
+        const result = await createCandidate.mutateAsync(candidateData as any);
         toast({ title: 'Perfil criado com sucesso!' });
+        setCreatedCandidateId((result as any).id);
+        setCreatedCandidateTitle(data.title);
+        setShareDialogOpen(true);
       }
-      
-      navigate('/candidatos');
     } catch (error: any) {
       toast({ title: 'Erro ao salvar perfil', description: error.message, variant: 'destructive' });
     } finally {
