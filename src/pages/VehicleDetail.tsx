@@ -202,6 +202,17 @@ export default function VehicleDetail() {
                 )}
               </div>
 
+              {/* Cautelar Seal */}
+              {vehicle.cautelar_verified && (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800">
+                  <ShieldCheck className="h-6 w-6 text-green-600 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-green-700 dark:text-green-400">✅ Cautelar em dia</p>
+                    <p className="text-[10px] text-green-600/80 dark:text-green-500/80">Veículo sem restrições verificadas</p>
+                  </div>
+                </div>
+              )}
+
               {vehicle.city && (
                 <p className="text-sm text-muted-foreground flex items-center gap-1">
                   <MapPin className="h-4 w-4" /> {vehicle.city}{vehicle.region ? `, ${vehicle.region}` : ''}
