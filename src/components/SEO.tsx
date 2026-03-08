@@ -55,7 +55,7 @@ export function useSEO(props: SEOProps = {}) {
     // Basic meta
     updateMeta('meta[name="description"]', description);
     updateMeta('meta[name="keywords"]', keywords);
-    updateMeta('meta[name="author"]', 'SOG Marketplace');
+    updateMeta('meta[name="author"]', 'i-tudo');
 
     // Open Graph
     updateMeta('meta[property="og:title"]', title);
