@@ -305,6 +305,13 @@ export default function NewJob() {
           </motion.div>
         </div>
       </main>
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/vagas'); }}
+        sourceType="job"
+        sourceId={createdJobId}
+        title={createdJobTitle}
+      />
 
       <Footer />
     </div>

@@ -470,6 +470,14 @@ export default function RegisterCandidate() {
         </div>
       </main>
 
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/candidatos'); }}
+        sourceType="candidate"
+        sourceId={createdCandidateId}
+        title={createdCandidateTitle}
+      />
+
       <Footer />
     </div>
   );

@@ -529,6 +529,14 @@ export default function NewListing() {
         </div>
       </main>
 
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/marketplace'); }}
+        sourceType="listing"
+        sourceId={createdListingId}
+        title={createdListingTitle}
+      />
+
       <Footer />
     </div>
   );

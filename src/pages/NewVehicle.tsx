@@ -750,6 +750,13 @@ export default function NewVehicle() {
           </motion.div>
         </div>
       </main>
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/auto'); }}
+        sourceType="vehicle"
+        sourceId={createdVehicleId}
+        title={createdVehicleTitle}
+      />
       <Footer />
     </div>
   );
