@@ -68,7 +68,7 @@ export function ShareButtons({ listingId, title, description, price, url, type =
 
   const shareToTwitter = () => {
     trackShare('twitter');
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(ogShareUrl)}`;
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(publishedUrl)}`;
     window.open(twitterUrl, '_blank', 'width=600,height=400');
   };
 
