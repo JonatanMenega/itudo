@@ -182,6 +182,8 @@ export default function VehicleDetail() {
               <ShareButtons
                 url={shareUrl}
                 title={shareText}
+                description={vehicle.description || `${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
+                price={vehicle.price}
                 listingId={vehicle.id}
               />
             </div>
