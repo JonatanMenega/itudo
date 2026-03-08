@@ -101,8 +101,8 @@ export function ShareAppButton() {
 
   const handleShare = async (platformId: SocialPlatformId) => {
     if (!selected) return;
-    const promoUrl = `${SUPABASE_URL}/functions/v1/og-image?type=promo&promo=${selected.id}`;
-    const text = `${selected.shareText}\n\n${promoUrl}`;
+    const shareUrl = APP_URL;
+    const text = `${selected.shareText}\n\n${shareUrl}`;
 
     switch (platformId) {
       case "whatsapp":
