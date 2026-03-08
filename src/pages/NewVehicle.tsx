@@ -72,6 +72,9 @@ export default function NewVehicle() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdVehicleId, setCreatedVehicleId] = useState('');
+  const [createdVehicleTitle, setCreatedVehicleTitle] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [selectedOptionals, setSelectedOptionals] = useState<string[]>([]);
