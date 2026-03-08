@@ -23,7 +23,8 @@ import {
   Globe,
   GitBranch,
   FileCode,
-  CheckCircle
+  CheckCircle,
+  Terminal
 } from 'lucide-react';
 
 interface TechSection {
