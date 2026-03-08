@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
           desc: "🚗 Veículos com vistoria cautelar, fotos profissionais e contato direto via WhatsApp.",
         },
         vagas: {
-          image: `${storageUrl}/promo-vagas.jpg`,
+          image: `${promoImageBase}/promo-vagas.jpg`,
           title: "Vagas de Emprego no i-tudo",
           desc: "💼 Encontre oportunidades na sua região. Cadastre seu currículo grátis!",
         },
