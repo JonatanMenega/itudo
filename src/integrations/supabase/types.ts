@@ -41,6 +41,42 @@ export type Database = {
         }
         Relationships: []
       }
+      facebook_posts: {
+        Row: {
+          content: string
+          created_at: string
+          hashtags: string | null
+          id: string
+          posted_at: string | null
+          source_id: string
+          source_type: string
+          status: string
+          title: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          hashtags?: string | null
+          id?: string
+          posted_at?: string | null
+          source_id: string
+          source_type: string
+          status?: string
+          title: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          hashtags?: string | null
+          id?: string
+          posted_at?: string | null
+          source_id?: string
+          source_type?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       job_applications: {
         Row: {
           applied_at: string

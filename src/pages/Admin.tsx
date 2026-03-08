@@ -27,10 +27,12 @@ import {
   TrendingUp,
   Code2,
   Bot,
-  Megaphone
+  Megaphone,
+  Facebook
 } from 'lucide-react';
 import { AdminDevMonitor } from '@/components/AdminDevMonitor';
 import { AdminAIMarketing } from '@/components/AdminAIMarketing';
+import { AdminFacebookPosts } from '@/components/AdminFacebookPosts';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Listing } from '@/types/marketplace';
@@ -283,6 +285,10 @@ export default function Admin() {
               <Megaphone className="h-4 w-4" />
               IA Marketing
             </TabsTrigger>
+            <TabsTrigger value="facebook" className="gap-2">
+              <Facebook className="h-4 w-4" />
+              Facebook
+            </TabsTrigger>
             <TabsTrigger value="listings" className="gap-2">
               <Package className="h-4 w-4" />
               Anúncios ({stats?.totalListings})
@@ -307,6 +313,10 @@ export default function Admin() {
 
           <TabsContent value="marketing" className="mt-6">
             <AdminAIMarketing />
+          </TabsContent>
+
+          <TabsContent value="facebook" className="mt-6">
+            <AdminFacebookPosts />
           </TabsContent>
 
           <TabsContent value="listings" className="mt-6">
