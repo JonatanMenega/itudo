@@ -68,11 +68,11 @@ export default function Home() {
             >
               <img 
                 src={itudoLogo} 
-                alt="iTudo" 
+                alt="i-tudo" 
                 className="h-20 w-20 mx-auto mb-4 rounded-2xl shadow-2xl"
               />
               <h1 className="text-4xl md:text-6xl font-display font-bold mb-2">
-                iTudo
+                i-tudo
               </h1>
               <p className="text-lg text-[hsl(51,100%,50%)] font-medium">
                 Aqui você encontra tudo o que precisa
