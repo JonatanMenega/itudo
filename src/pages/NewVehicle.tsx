@@ -51,6 +51,94 @@ export default function NewVehicle() {
   const [images, setImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [selectedOptionals, setSelectedOptionals] = useState<string[]>([]);
+  const [processingImages, setProcessingImages] = useState(false);
+  const [platesBlurred, setPlatesBlurred] = useState<number[]>([]);
+
+  const fileToBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        resolve(result.split(',')[1]);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+  const coverPlatesOnCanvas = async (
+    file: File,
+    plates: Array<{ x: number; y: number; width: number; height: number }>
+  ): Promise<{ file: File; preview: string; hadPlates: boolean }> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+
+        if (plates.length > 0) {
+          plates.forEach((plate) => {
+            const px = (plate.x / 100) * img.width;
+            const py = (plate.y / 100) * img.height;
+            const pw = (plate.width / 100) * img.width;
+            const ph = (plate.height / 100) * img.height;
+
+            // Draw black rectangle with rounded appearance
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(px - 4, py - 4, pw + 8, ph + 8);
+
+            // Add "PLACA PROTEGIDA" text
+            ctx.fillStyle = '#ffffff';
+            const fontSize = Math.max(10, Math.min(ph * 0.4, 18));
+            ctx.font = `bold ${fontSize}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔒 PROTEGIDA', px + pw / 2, py + ph / 2);
+          });
+        }
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const processedFile = new File([blob], file.name, { type: 'image/jpeg' });
+            const preview = canvas.toDataURL('image/jpeg', 0.9);
+            resolve({ file: processedFile, preview, hadPlates: plates.length > 0 });
+          } else {
+            resolve({ file, preview: url, hadPlates: false });
+          }
+        }, 'image/jpeg', 0.9);
+
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+  };
+
+  const processImageForPlates = useCallback(async (file: File, index: number) => {
+    try {
+      const base64 = await fileToBase64(file);
+      const { data, error } = await supabase.functions.invoke('blur-plate', {
+        body: { imageBase64: base64, mimeType: file.type },
+      });
+
+      if (error) {
+        console.error('Plate detection error:', error);
+        return { file, preview: URL.createObjectURL(file), hadPlates: false };
+      }
+
+      const plates = data?.plates || [];
+      if (plates.length > 0) {
+        return await coverPlatesOnCanvas(file, plates);
+      }
+
+      return { file, preview: URL.createObjectURL(file), hadPlates: false };
+    } catch (err) {
+      console.error('Image processing error:', err);
+      return { file, preview: URL.createObjectURL(file), hadPlates: false };
+    }
+  }, []);
 
   const form = useForm<VehicleFormData>({
     resolver: zodResolver(vehicleSchema),
