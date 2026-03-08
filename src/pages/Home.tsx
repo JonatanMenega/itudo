@@ -338,8 +338,11 @@ export default function Home() {
                 <img 
                   src={itudoLogo} 
                   alt="i-tudo" 
-                  className="h-28 w-28 md:h-36 md:w-36 mx-auto mb-8 object-contain" 
-                  style={{ filter: 'drop-shadow(0 0 30px rgba(220,38,38,0.3))' }}
+                  className="h-28 w-28 md:h-36 md:w-36 mx-auto mb-8 object-contain rounded-2xl" 
+                  style={{ 
+                    mixBlendMode: 'lighten',
+                    filter: 'drop-shadow(0 0 2px rgba(255,255,255,0.8)) drop-shadow(0 0 20px rgba(220,38,38,0.3))'
+                  }}
                 />
                 <h2
                   className="text-4xl md:text-6xl font-display font-black mb-6"
