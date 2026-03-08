@@ -118,7 +118,7 @@ export function ShareAppButton() {
         window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`, "_blank", "width=600,height=400");
         break;
       case "telegram":
-        window.open(`https://t.me/share/url?url=${encodeURIComponent(promoUrl)}&text=${encodeURIComponent(selected.shareText)}`, "_blank");
+        window.open(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(selected.shareText)}`, "_blank");
         break;
       case "instagram":
       case "tiktok":
