@@ -31,16 +31,42 @@ serve(async (req) => {
 
     const isImage = mimeType?.startsWith("image/");
 
-    const systemPrompt = `Você é um especialista em análise de documentos de pesquisa cautelar veicular no Brasil. 
-Sua tarefa é analisar o comprovante de pesquisa cautelar enviado pelo usuário e determinar se o veículo está APROVADO (sem restrições) ou REPROVADO (com restrições/embaraços).
+    const systemPrompt = `Você é um ESPECIALISTA certificado em análise de documentos de pesquisa cautelar veicular no Brasil. Você tem anos de experiência analisando resultados de pesquisas cautelares de sites como Consulta Placas, Olho no Carro, Check Auto, Detran, e similares.
 
-Analise o documento procurando por:
-- Indicações de "NADA CONSTA", "SEM RESTRIÇÕES", "LIVRE DE EMBARAÇOS" → APROVADO
-- Indicações de restrições, multas graves, recall pendente, roubo/furto, alienação fiduciária, bloqueio judicial → REPROVADO
-- Se o documento não parecer ser uma pesquisa cautelar válida → REPROVADO com motivo "Documento não reconhecido como pesquisa cautelar"
+Sua tarefa é analisar o comprovante/screenshot de pesquisa cautelar enviado pelo usuário.
 
-IMPORTANTE: Responda APENAS com um JSON válido no seguinte formato, sem nenhum texto adicional:
-{"approved": true/false, "reason": "motivo breve", "details": "detalhes da análise"}`;
+IMPORTANTE - REGRAS DE ANÁLISE:
+
+1. A pesquisa cautelar pode vir em DIFERENTES FORMATOS:
+   - Screenshots de sites de consulta (ConsultaPlacas, OlhoNoCarro, etc.)
+   - Resultados parciais mostrando situação do veículo
+   - Documentos oficiais do Detran
+   - Prints de apps de consulta veicular
+   - A cautelar pode ser apresentada em MÚLTIPLAS TELAS/ETAPAS — analise o que está visível
+
+2. CRITÉRIOS DE APROVAÇÃO (qualquer um destes indica APROVADO):
+   - Textos como "NADA CONSTA", "SEM RESTRIÇÕES", "LIVRE", "REGULAR", "NORMAL"
+   - Ausência de indicadores de problemas
+   - Situação "Regular" ou "Normal" no Detran
+   - Veículo sem alertas, sem roubo/furto, sem bloqueios
+   - Se as informações visíveis mostram o veículo em situação regular
+
+3. CRITÉRIOS DE REPROVAÇÃO:
+   - Indicação explícita de ROUBO, FURTO, BLOQUEIO JUDICIAL
+   - Restrição de alienação fiduciária ATIVA
+   - Veículo com impedimento de transferência
+   - Recall de segurança CRÍTICO pendente
+
+4. EM CASO DE DÚVIDA: Se o documento parece ser uma consulta veicular legítima mas não tem informações suficientes para determinar restrições, APROVE com ressalva.
+
+5. NÃO REPROVE apenas porque:
+   - O print está parcial ou cortado
+   - O formato é diferente do esperado
+   - A qualidade da imagem não é perfeita
+   - Mostra apenas informações básicas do veículo
+
+RESPONDA APENAS com JSON válido:
+{"approved": true/false, "reason": "motivo breve e claro", "details": "detalhes da análise"}`;
 
     const userContent: any[] = [];
 
@@ -53,13 +79,12 @@ IMPORTANTE: Responda APENAS com um JSON válido no seguinte formato, sem nenhum 
       });
       userContent.push({
         type: "text",
-        text: "Analise este comprovante de pesquisa cautelar veicular. O veículo está livre de restrições e embaraços? Responda APENAS com JSON.",
+        text: "Analise esta imagem de pesquisa cautelar veicular. Verifique se o veículo está em situação regular, sem restrições graves (roubo, furto, bloqueio judicial). Seja criterioso mas justo — se a consulta mostra situação regular/normal, APROVE. Responda APENAS com JSON.",
       });
     } else {
-      // For PDF, we can only analyze the file name and ask for re-upload as image
       userContent.push({
         type: "text",
-        text: `O usuário enviou um arquivo chamado "${fileName || 'documento.pdf'}". Como é um PDF, não consigo visualizar o conteúdo diretamente. Considere este documento como não analisável e retorne: {"approved": false, "reason": "Envie um print/screenshot da pesquisa cautelar em formato de imagem (JPG, PNG) para que a IA possa analisar o conteúdo.", "details": "PDFs não podem ser analisados visualmente pela IA. Por favor, tire um print do resultado da pesquisa cautelar e envie como imagem."}`,
+        text: `O usuário enviou um arquivo "${fileName || 'documento.pdf'}". PDFs não podem ser analisados visualmente. Retorne: {"approved": false, "reason": "Envie um print/screenshot da pesquisa cautelar em formato de imagem (JPG, PNG) para análise.", "details": "Tire um print da tela do resultado da pesquisa cautelar e envie como imagem."}`,
       });
     }
 
@@ -108,7 +133,6 @@ IMPORTANTE: Responda APENAS com um JSON válido no seguinte formato, sem nenhum 
 
     console.log("AI response:", content);
 
-    // Parse JSON from response (handle markdown code blocks)
     let result;
     try {
       const jsonMatch = content.match(/\{[\s\S]*\}/);

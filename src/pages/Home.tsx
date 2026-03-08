@@ -58,13 +58,13 @@ export default function Home() {
       
       <main className="flex-1">
         {/* Hero */}
-        <section className="bg-[hsl(120,100%,20%)] text-white py-10 md:py-16">
+        <section className="bg-[hsl(120,100%,20%)] text-white py-10 md:py-16 overflow-hidden">
           <div className="container">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="text-center max-w-2xl mx-auto mb-8"
+              className="text-center max-w-3xl mx-auto mb-8"
             >
               <img 
                 src={itudoLogo} 
@@ -74,9 +74,45 @@ export default function Home() {
               <h1 className="text-4xl md:text-6xl font-display font-bold mb-2">
                 i-tudo
               </h1>
-              <p className="text-lg text-[hsl(51,100%,50%)] font-medium">
+              <p className="text-lg text-[hsl(51,100%,50%)] font-medium mb-6">
                 Aqui você encontra tudo o que precisa
               </p>
+
+              {/* 3D Cinematic "Todos os anúncios são gratuitos!" */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.7, rotateX: 40 }}
+                animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+                transition={{ delay: 0.4, duration: 0.8, type: 'spring', stiffness: 80 }}
+                className="relative"
+                style={{ perspective: '800px' }}
+              >
+                <div className="relative inline-block">
+                  <motion.h2
+                    animate={{ 
+                      textShadow: [
+                        '0 0 20px rgba(255,215,0,0.6), 0 4px 8px rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.2)',
+                        '0 0 40px rgba(255,215,0,0.8), 0 4px 8px rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.2)',
+                        '0 0 20px rgba(255,215,0,0.6), 0 4px 8px rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.2)',
+                      ]
+                    }}
+                    transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                    className="text-3xl md:text-5xl lg:text-6xl font-display font-black uppercase tracking-tight"
+                    style={{
+                      color: 'hsl(51,100%,50%)',
+                      WebkitTextStroke: '1px rgba(0,0,0,0.2)',
+                    }}
+                  >
+                    🎉 Todos os anúncios
+                    <br />
+                    são GRATUITOS!
+                  </motion.h2>
+                  <motion.div
+                    animate={{ opacity: [0.3, 0.7, 0.3] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute -inset-4 bg-gradient-to-r from-transparent via-[hsl(51,100%,50%,0.15)] to-transparent rounded-2xl blur-xl -z-10"
+                  />
+                </div>
+              </motion.div>
             </motion.div>
           </div>
         </section>
