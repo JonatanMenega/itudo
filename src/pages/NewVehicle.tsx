@@ -149,18 +149,35 @@ export default function NewVehicle() {
     },
   });
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (images.length + files.length > 10) {
       toast({ title: 'Máximo de 10 fotos permitido', variant: 'destructive' });
       return;
     }
-    setImages(prev => [...prev, ...files]);
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = () => setImagePreviews(prev => [...prev, reader.result as string]);
-      reader.readAsDataURL(file);
-    });
+
+    setProcessingImages(true);
+    toast({ title: '🔍 Analisando fotos...', description: 'Detectando e cobrindo placas automaticamente' });
+
+    const results = await Promise.all(
+      files.map((file, i) => processImageForPlates(file, images.length + i))
+    );
+
+    const newFiles = results.map(r => r.file);
+    const newPreviews = results.map(r => r.preview);
+    const blurredIndices = results
+      .map((r, i) => (r.hadPlates ? images.length + i : -1))
+      .filter(i => i >= 0);
+
+    setImages(prev => [...prev, ...newFiles]);
+    setImagePreviews(prev => [...prev, ...newPreviews]);
+    setPlatesBlurred(prev => [...prev, ...blurredIndices]);
+    setProcessingImages(false);
+
+    const platesFound = results.filter(r => r.hadPlates).length;
+    if (platesFound > 0) {
+      toast({ title: `🛡️ ${platesFound} placa(s) protegida(s)!`, description: 'As placas foram cobertas automaticamente para sua segurança' });
+    }
   };
 
   const removeImage = (index: number) => {
