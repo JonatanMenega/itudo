@@ -61,7 +61,7 @@ export default function Vehicles() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <SEO title="I-TUDO AUTO - Compre e Venda Veículos" description="Encontre carros e motos no iTudo Auto. Anuncie seu veículo e alcance milhares de compradores." />
+      <SEO title="i-tudo AUTO - Compre e Venda Veículos" description="Encontre carros e motos no i-tudo Auto. Anuncie seu veículo e alcance milhares de compradores." />
       <Header />
 
       <main className="flex-1">
