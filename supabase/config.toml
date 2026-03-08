@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.blur-plate]
 verify_jwt = false
+
+[functions.verify-cautelar]
+verify_jwt = false
