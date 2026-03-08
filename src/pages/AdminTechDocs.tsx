@@ -422,7 +422,9 @@ CREATE POLICY "Usuários podem deletar imagens de veículos" ON vehicle_images F
 ├── index.css                    # Design tokens (Tailwind CSS)
 │
 ├── assets/
-│   ├── itudo-logo-new.png       # Logo oficial da plataforma
+│   ├── itudo-logo.png           # Logo oficial da plataforma (vermelho)
+│   ├── itudo-logo-clean.png     # Logo limpo sem fundo
+│   ├── itudo-logo-outlined.png  # Logo com contorno branco
 │   └── itudo-auto-banner.jpg    # Banner seção I-TUDO AUTO
 │
 ├── components/
