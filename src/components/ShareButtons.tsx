@@ -17,7 +17,7 @@ interface ShareButtonsProps {
   description: string;
   price?: number;
   url?: string;
-  type?: 'listing' | 'job' | 'candidate';
+  type?: 'listing' | 'job' | 'candidate' | 'vehicle';
 }
 
 export function ShareButtons({ listingId, title, description, price, url, type = 'listing' }: ShareButtonsProps) {
