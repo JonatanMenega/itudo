@@ -27,10 +27,12 @@ import {
   TrendingUp,
   Code2,
   Bot,
-  Megaphone
+  Megaphone,
+  Facebook
 } from 'lucide-react';
 import { AdminDevMonitor } from '@/components/AdminDevMonitor';
 import { AdminAIMarketing } from '@/components/AdminAIMarketing';
+import { AdminFacebookPosts } from '@/components/AdminFacebookPosts';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Listing } from '@/types/marketplace';
