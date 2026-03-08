@@ -311,27 +311,34 @@ export default function Home() {
         </section>
 
         {/* === SOBRE A PLATAFORMA === */}
-        <section className="py-10 md:py-16 bg-[hsl(120,100%,12%)] text-white">
-          <div className="container">
+        <section className="py-16 md:py-24 bg-gradient-to-br from-[hsl(0,0%,5%)] via-[hsl(0,0%,8%)] to-[hsl(220,20%,12%)] text-white relative overflow-hidden">
+          {/* Subtle glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[hsl(45,100%,50%)] rounded-full blur-[200px] opacity-[0.04]" />
+          
+          <div className="container relative">
             <div className="max-w-4xl mx-auto text-center">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                <img src={itudoLogo} alt="i-tudo" className="h-16 w-16 mx-auto mb-6 rounded-2xl shadow-lg" />
+                <img src={itudoLogo} alt="i-tudo" className="h-20 w-20 mx-auto mb-8 rounded-2xl shadow-2xl" style={{ boxShadow: '0 0 60px rgba(255,215,0,0.2)' }} />
                 <h2
-                  className="text-3xl md:text-5xl font-display font-black mb-6"
-                  style={{ textShadow: '0 4px 12px rgba(0,0,0,0.3)' }}
+                  className="text-4xl md:text-6xl font-display font-black mb-6"
+                  style={{ 
+                    background: 'linear-gradient(180deg, #FFFFFF 0%, #C0C0C0 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
                 >
                   O que é o i-tudo?
                 </h2>
-                <p className="text-lg md:text-xl text-white/80 leading-relaxed mb-8 max-w-3xl mx-auto">
-                  O <strong className="text-[hsl(51,100%,50%)]">i-tudo</strong> é a plataforma da comunidade onde você encontra tudo o que precisa em um só lugar. 
-                  Compre e venda produtos, contrate serviços, encontre vagas de emprego e conecte-se com profissionais qualificados — tudo de forma <strong className="text-[hsl(51,100%,50%)]">100% gratuita</strong> e segura.
+                <p className="text-lg md:text-xl text-white/70 leading-relaxed mb-10 max-w-3xl mx-auto">
+                  O <strong className="text-[hsl(45,100%,50%)]">i-tudo</strong> é a plataforma premium da comunidade onde você encontra tudo o que precisa em um só lugar. 
+                  Compre e venda produtos, contrate serviços, encontre vagas de emprego e conecte-se com profissionais — tudo <strong className="text-[hsl(45,100%,50%)]">100% gratuito</strong> e seguro.
                 </p>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
                   {[
                     { icon: Star, label: 'Anúncios gratuitos', value: '100%' },
                     { icon: ShieldCheck, label: 'Veículos autenticados', value: 'IA' },
@@ -343,18 +350,18 @@ export default function Home() {
                       initial={{ opacity: 0, scale: 0.8 }}
                       whileInView={{ opacity: 1, scale: 1 }}
                       viewport={{ once: true }}
-                      className="p-4 rounded-2xl bg-white/5 border border-white/10"
+                      className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-[hsl(45,100%,50%,0.3)] transition-colors"
                     >
-                      <stat.icon className="h-6 w-6 text-[hsl(51,100%,50%)] mx-auto mb-2" />
-                      <div className="text-2xl md:text-3xl font-display font-black text-[hsl(51,100%,50%)]">{stat.value}</div>
-                      <div className="text-xs text-white/60 mt-1">{stat.label}</div>
+                      <stat.icon className="h-7 w-7 text-[hsl(45,100%,50%)] mx-auto mb-3" />
+                      <div className="text-3xl md:text-4xl font-display font-black text-white">{stat.value}</div>
+                      <div className="text-xs text-white/50 mt-1">{stat.label}</div>
                     </motion.div>
                   ))}
                 </div>
 
                 <Link
                   to="/marketplace"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[hsl(51,100%,50%)] text-[hsl(120,100%,12%)] font-bold text-lg hover:bg-[hsl(51,100%,55%)] transition-colors shadow-lg"
+                  className="inline-flex items-center gap-2 px-10 py-4 rounded-full bg-gradient-to-r from-[hsl(45,100%,50%)] to-[hsl(35,100%,50%)] text-black font-bold text-lg hover:shadow-[0_0_40px_rgba(255,215,0,0.4)] transition-shadow"
                 >
                   Começar a explorar
                   <ArrowRight className="h-5 w-5" />
