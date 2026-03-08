@@ -23,10 +23,9 @@ interface ShareButtonsProps {
 export function ShareButtons({ listingId, title, description, price, url, type = 'listing' }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const ogShareUrl = `${supabaseUrl}/functions/v1/og-image?id=${listingId}&type=${type}`;
   const routePrefix = type === 'vehicle' ? '/veiculo' : type === 'job' ? '/vaga' : type === 'candidate' ? '/candidato' : '/anuncio';
   const directUrl = url || `${window.location.origin}${routePrefix}/${listingId}`;
+  const publishedUrl = `https://group-biz-link.lovable.app${routePrefix}/${listingId}`;
   const priceText = price ? `\n💰 ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price)}` : '';
   const shareText = `${title}${priceText}\n\n${description.slice(0, 200)}${description.length > 200 ? '...' : ''}`;
   
@@ -57,31 +56,31 @@ export function ShareButtons({ listingId, title, description, price, url, type =
 
   const shareToWhatsApp = () => {
     trackShare('whatsapp');
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${ogShareUrl}`)}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${publishedUrl}`)}`;
     window.open(whatsappUrl, '_blank');
   };
 
   const shareToFacebook = () => {
     trackShare('facebook');
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ogShareUrl)}&quote=${encodeURIComponent(shareText)}`;
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publishedUrl)}&quote=${encodeURIComponent(shareText)}`;
     window.open(facebookUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToTwitter = () => {
     trackShare('twitter');
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(ogShareUrl)}`;
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(publishedUrl)}`;
     window.open(twitterUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToLinkedIn = () => {
     trackShare('linkedin');
-    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(ogShareUrl)}`;
+    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(publishedUrl)}`;
     window.open(linkedinUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToTelegram = () => {
     trackShare('telegram');
-    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(ogShareUrl)}&text=${encodeURIComponent(shareText)}`;
+    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(publishedUrl)}&text=${encodeURIComponent(shareText)}`;
     window.open(telegramUrl, '_blank');
   };
 

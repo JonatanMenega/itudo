@@ -19,7 +19,6 @@ import promoCompleto from "@/assets/promo/promo-completo.jpg";
 import ogImage from "../../public/og-image.png";
 
 const APP_URL = "https://group-biz-link.lovable.app";
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
 interface PromoAsset {
   id: string;
@@ -102,24 +101,24 @@ export function ShareAppButton() {
 
   const handleShare = async (platformId: SocialPlatformId) => {
     if (!selected) return;
-    const promoUrl = `${SUPABASE_URL}/functions/v1/og-image?type=promo&promo=${selected.id}`;
-    const text = `${selected.shareText}\n\n${promoUrl}`;
+    const shareUrl = APP_URL;
+    const text = `${selected.shareText}\n\n${shareUrl}`;
 
     switch (platformId) {
       case "whatsapp":
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
         break;
       case "facebook":
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(promoUrl)}&quote=${encodeURIComponent(selected.shareText)}`, "_blank", "width=600,height=400");
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(selected.shareText)}`, "_blank", "width=600,height=400");
         break;
       case "twitter":
-        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(selected.shareText)}&url=${encodeURIComponent(promoUrl)}`, "_blank", "width=600,height=400");
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(selected.shareText)}&url=${encodeURIComponent(shareUrl)}`, "_blank", "width=600,height=400");
         break;
       case "linkedin":
-        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(promoUrl)}`, "_blank", "width=600,height=400");
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`, "_blank", "width=600,height=400");
         break;
       case "telegram":
-        window.open(`https://t.me/share/url?url=${encodeURIComponent(promoUrl)}&text=${encodeURIComponent(selected.shareText)}`, "_blank");
+        window.open(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(selected.shareText)}`, "_blank");
         break;
       case "instagram":
       case "tiktok":

@@ -42,6 +42,7 @@ Deno.serve(async (req) => {
     // Fetch source data
     let itemDescription = "";
     let itemTitle = "";
+    let itemUrl = "https://group-biz-link.lovable.app";
 
     if (sourceType === "listing") {
       const { data } = await supabase
@@ -51,6 +52,7 @@ Deno.serve(async (req) => {
         .single();
       if (!data) throw new Error("Anúncio não encontrado");
       itemTitle = data.title;
+      itemUrl = `https://group-biz-link.lovable.app/anuncio/${sourceId}`;
       itemDescription = `Anúncio: "${data.title}" (${data.type})\nDescrição: ${data.description}\nPreço: R$ ${data.price || "A combinar"}\nLocal: ${data.city || "?"}, ${data.region || "?"}`;
     } else if (sourceType === "vehicle") {
       const { data } = await supabase
@@ -60,6 +62,7 @@ Deno.serve(async (req) => {
         .single();
       if (!data) throw new Error("Veículo não encontrado");
       itemTitle = `${data.brand} ${data.model} ${data.year}`;
+      itemUrl = `https://group-biz-link.lovable.app/veiculo/${sourceId}`;
       itemDescription = `Veículo: ${data.brand} ${data.model} ${data.year}\nCor: ${data.color || "?"}\nKm: ${data.mileage || "?"}\nCombustível: ${data.fuel_type || "?"}\nPreço: R$ ${data.price || "A combinar"}\nLocal: ${data.city || "?"}, ${data.region || "?"}\nDescrição: ${data.description || ""}`;
     } else if (sourceType === "job") {
       const { data } = await supabase
@@ -69,6 +72,7 @@ Deno.serve(async (req) => {
         .single();
       if (!data) throw new Error("Vaga não encontrada");
       itemTitle = data.title;
+      itemUrl = `https://group-biz-link.lovable.app/vaga/${sourceId}`;
       itemDescription = `Vaga: "${data.title}" na ${data.company_name || "empresa"}\nTipo: ${data.job_type}\nSalário: R$ ${data.salary_min || "?"} - R$ ${data.salary_max || "?"}\nLocal: ${data.city || "?"}, ${data.region || "?"}\nBenefícios: ${data.benefits || "Não informado"}\nDescrição: ${data.description}`;
     } else if (sourceType === "candidate") {
       const { data } = await supabase
@@ -78,6 +82,7 @@ Deno.serve(async (req) => {
         .single();
       if (!data) throw new Error("Candidato não encontrado");
       itemTitle = data.title;
+      itemUrl = `https://group-biz-link.lovable.app/candidato/${sourceId}`;
       itemDescription = `Talento: "${data.title}"\nHabilidades: ${data.skills?.join(", ") || "?"}\nFormação: ${data.education || "?"}\nExperiência: ${data.experience_years || 0} anos\nLocal: ${data.city || "?"}, ${data.region || "?"}\nDescrição: ${data.description}`;
     } else {
       throw new Error("sourceType inválido");
@@ -105,8 +110,8 @@ REGRAS:
 - Use 2-4 emojis com moderação
 - 3-6 linhas de texto
 - Chamada para ação natural (ex: "Confere lá!", "Corre que tá barato!")
-- Mencione que anunciar no i-tudo é GRÁTIS
-- Inclua o link: group-biz-link.lovable.app
+- Inclua o link direto do anúncio: ${itemUrl}
+- Mencione que no i-tudo é GRÁTIS para anunciar
 - 3-5 hashtags relevantes no final
 - NÃO comece com "🚀 Novidade!" ou clichês
 - Corrija qualquer erro de ortografia do conteúdo original
