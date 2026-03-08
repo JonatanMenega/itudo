@@ -54,6 +54,7 @@ Deno.serve(async (req) => {
     if (type === "listing") pageUrl = `/anuncio/${listingId}`;
     else if (type === "job") pageUrl = `/vaga/${listingId}`;
     else if (type === "candidate") pageUrl = `/candidato/${listingId}`;
+    else if (type === "vehicle") pageUrl = `/veiculo/${listingId}`;
 
     if (!isBot(userAgent)) {
       return new Response(null, {
@@ -173,7 +174,49 @@ Deno.serve(async (req) => {
         };
         if (candidate.availability) parts.push(`⏰ Disponibilidade: ${availMap[candidate.availability] || candidate.availability}`);
         extraInfo = parts.join(" | ");
+    } else if (type === "vehicle") {
+      const { data: vehicle } = await supabase
+        .from("vehicles")
+        .select(`*, images:vehicle_images(*)`)
+        .eq("id", listingId)
+        .single();
+
+      let profileName = "";
+      if (vehicle?.user_id) {
+        const { data: prof } = await supabase
+          .from("profiles")
+          .select("name")
+          .eq("user_id", vehicle.user_id)
+          .single();
+        if (prof) profileName = prof.name;
       }
+
+      if (vehicle) {
+        title = `🚗 ${vehicle.brand} ${vehicle.model} ${vehicle.year}`;
+        description = vehicle.description || `${vehicle.brand} ${vehicle.model} ${vehicle.year}`;
+
+        const sortedImages = (vehicle.images || []).sort((a: any, b: any) =>
+          (b.is_primary ? 1 : 0) - (a.is_primary ? 1 : 0)
+        );
+
+        if (sortedImages.length > 0) {
+          imageUrl = sortedImages[0].url;
+          sortedImages.forEach((img: any) => allImages.push(img.url));
+        }
+
+        const parts: string[] = [];
+        if (vehicle.price) parts.push(`💰 ${formatCurrency(vehicle.price)}`);
+        if (vehicle.mileage) parts.push(`📏 ${vehicle.mileage.toLocaleString("pt-BR")} km`);
+        if (vehicle.fuel_type) parts.push(`⛽ ${vehicle.fuel_type}`);
+        if (vehicle.transmission) parts.push(`⚙️ ${vehicle.transmission}`);
+        if (vehicle.color) parts.push(`🎨 ${vehicle.color}`);
+        if (vehicle.city || vehicle.region) {
+          parts.push(`📍 ${[vehicle.city, vehicle.region].filter(Boolean).join(", ")}`);
+        }
+        if (profileName) parts.push(`👤 ${profileName}`);
+        extraInfo = parts.join(" | ");
+      }
+    }
     }
 
     const safeTitle = escapeHtml(title);

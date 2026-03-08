@@ -238,6 +238,7 @@ export default function VehicleDetail() {
                 description={vehicle.description || `${vehicle.brand} ${vehicle.model} ${vehicle.year}`}
                 price={vehicle.price}
                 listingId={vehicle.id}
+                type="vehicle"
               />
             </div>
           </div>
