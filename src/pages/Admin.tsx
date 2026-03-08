@@ -25,8 +25,10 @@ import {
   Loader2,
   BarChart3,
   TrendingUp,
-  Code2
+  Code2,
+  Bot
 } from 'lucide-react';
+import { AdminDevMonitor } from '@/components/AdminDevMonitor';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Listing } from '@/types/marketplace';
