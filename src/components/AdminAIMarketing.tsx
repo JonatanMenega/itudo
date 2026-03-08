@@ -6,12 +6,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import {
   Megaphone,
-  RefreshCw,
   Loader2,
   SpellCheck,
   TrendingUp,
   BarChart3,
   Clock,
+  Facebook,
+  Copy,
+  ExternalLink,
+  Check,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 
@@ -33,11 +36,35 @@ interface SpellingResult {
   timestamp?: string;
 }
 
+interface FacebookPost {
+  title: string;
+  content: string;
+  hashtags: string;
+}
+
+interface FacebookPostsResult {
+  posts: FacebookPost[];
+  postType: string;
+  generatedAt: string;
+}
+
+const POST_TYPES = [
+  { value: "geral", label: "Geral", emoji: "📢" },
+  { value: "marketplace", label: "Marketplace", emoji: "🛒" },
+  { value: "veiculos", label: "Veículos", emoji: "🚗" },
+  { value: "vagas", label: "Vagas", emoji: "💼" },
+  { value: "engajamento", label: "Engajamento", emoji: "💬" },
+];
+
 export function AdminAIMarketing() {
   const [report, setReport] = useState<MarketingReport | null>(null);
   const [spellingResult, setSpellingResult] = useState<SpellingResult | null>(null);
+  const [fbPosts, setFbPosts] = useState<FacebookPostsResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isFixingSpelling, setIsFixingSpelling] = useState(false);
+  const [isGeneratingPosts, setIsGeneratingPosts] = useState(false);
+  const [selectedPostType, setSelectedPostType] = useState("geral");
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const runMarketingAnalysis = async () => {
     setIsAnalyzing(true);
@@ -71,6 +98,35 @@ export function AdminAIMarketing() {
     }
   };
 
+  const generateFacebookPosts = async () => {
+    setIsGeneratingPosts(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("ai-marketing", {
+        body: { action: "generate_facebook_posts", postType: selectedPostType },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setFbPosts(data as FacebookPostsResult);
+      toast({ title: "✅ Posts para Facebook gerados!" });
+    } catch (err: any) {
+      toast({ title: "Erro ao gerar posts", description: err.message, variant: "destructive" });
+    } finally {
+      setIsGeneratingPosts(false);
+    }
+  };
+
+  const copyPost = async (post: FacebookPost, index: number) => {
+    const fullText = `${post.content}\n\n${post.hashtags}`;
+    await navigator.clipboard.writeText(fullText);
+    setCopiedIndex(index);
+    toast({ title: "📋 Post copiado!" });
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const openFacebook = () => {
+    window.open("https://www.facebook.com/", "_blank");
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -82,7 +138,7 @@ export function AdminAIMarketing() {
           <div>
             <h2 className="text-xl font-display font-bold">IA Marketing</h2>
             <p className="text-sm text-muted-foreground">
-              Melhore propagandas, corrija ortografia e aumente o engajamento
+              Gere posts para Facebook, corrija ortografia e aumente o engajamento
             </p>
           </div>
         </div>
@@ -91,12 +147,108 @@ export function AdminAIMarketing() {
             {isFixingSpelling ? <Loader2 className="h-4 w-4 animate-spin" /> : <SpellCheck className="h-4 w-4" />}
             {isFixingSpelling ? "Corrigindo..." : "Corrigir Ortografia"}
           </Button>
-          <Button onClick={runMarketingAnalysis} disabled={isAnalyzing} className="gap-2">
+          <Button onClick={runMarketingAnalysis} disabled={isAnalyzing} variant="outline" className="gap-2">
             {isAnalyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <TrendingUp className="h-4 w-4" />}
             {isAnalyzing ? "Analisando..." : "Análise de Marketing"}
           </Button>
         </div>
       </div>
+
+      {/* Facebook Post Generator */}
+      <Card className="border-blue-500/30 bg-blue-500/5">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Facebook className="h-5 w-5 text-blue-600" />
+            Gerador de Posts para Facebook
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {POST_TYPES.map((pt) => (
+              <Button
+                key={pt.value}
+                variant={selectedPostType === pt.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedPostType(pt.value)}
+                className="gap-1.5"
+              >
+                <span>{pt.emoji}</span>
+                {pt.label}
+              </Button>
+            ))}
+          </div>
+          <Button
+            onClick={generateFacebookPosts}
+            disabled={isGeneratingPosts}
+            className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            {isGeneratingPosts ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Facebook className="h-4 w-4" />
+            )}
+            {isGeneratingPosts ? "Gerando posts..." : "Gerar Posts para Facebook"}
+          </Button>
+
+          {/* Generated Posts */}
+          {fbPosts && (
+            <div className="space-y-4 pt-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="h-3.5 w-3.5" />
+                Gerado em {new Date(fbPosts.generatedAt).toLocaleString("pt-BR")}
+                <Badge variant="secondary" className="ml-auto">
+                  {POST_TYPES.find((p) => p.value === fbPosts.postType)?.emoji}{" "}
+                  {POST_TYPES.find((p) => p.value === fbPosts.postType)?.label}
+                </Badge>
+              </div>
+              {fbPosts.posts.map((post, i) => (
+                <Card key={i} className="relative">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <Badge variant="outline" className="text-xs">
+                        Post {i + 1}: {post.title}
+                      </Badge>
+                      <div className="flex gap-1.5 shrink-0">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5 h-8"
+                          onClick={() => copyPost(post, i)}
+                        >
+                          {copiedIndex === i ? (
+                            <Check className="h-3.5 w-3.5 text-green-500" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          {copiedIndex === i ? "Copiado!" : "Copiar"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          className="gap-1.5 h-8 bg-blue-600 hover:bg-blue-700 text-white"
+                          onClick={openFacebook}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          Postar
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="whitespace-pre-wrap text-sm leading-relaxed bg-muted/50 rounded-lg p-3 font-normal">
+                      {post.content}
+                    </div>
+                    <p className="text-xs text-blue-600 font-medium">{post.hashtags}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {!fbPosts && !isGeneratingPosts && (
+            <p className="text-sm text-muted-foreground">
+              Selecione o tipo de post e clique em "Gerar Posts" para criar conteúdo pronto para copiar e colar no Facebook.
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Spelling Result */}
       {spellingResult && (
@@ -176,7 +328,7 @@ export function AdminAIMarketing() {
       )}
 
       {/* Marketing Report */}
-      {report ? (
+      {report && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
@@ -196,29 +348,7 @@ export function AdminAIMarketing() {
             </div>
           </CardContent>
         </Card>
-      ) : !spellingResult ? (
-        <Card>
-          <CardContent className="py-16 text-center">
-            <Megaphone className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold mb-2">IA Marketing Pronta</h3>
-            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              Use "Corrigir Ortografia" para corrigir erros automaticamente ou
-              "Análise de Marketing" para receber sugestões de como melhorar seus
-              anúncios e materiais de divulgação.
-            </p>
-            <div className="flex gap-3 justify-center flex-wrap">
-              <Button onClick={runSpellingFix} disabled={isFixingSpelling} variant="outline" className="gap-2">
-                <SpellCheck className="h-4 w-4" />
-                Corrigir Ortografia
-              </Button>
-              <Button onClick={runMarketingAnalysis} disabled={isAnalyzing} className="gap-2">
-                <Megaphone className="h-4 w-4" />
-                Análise de Marketing
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : null}
+      )}
     </div>
   );
 }
