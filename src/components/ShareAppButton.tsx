@@ -10,8 +10,8 @@ import { Share2, MessageCircle, Facebook, Twitter, Linkedin, Send, Copy, Check }
 import { toast } from "@/hooks/use-toast";
 
 const APP_URL = "https://group-biz-link.lovable.app";
-const APP_TITLE = "SOG Marketplace";
-const APP_DESCRIPTION = "Marketplace interno do Grupo SOG - Compre, venda, contrate e encontre oportunidades!";
+const APP_TITLE = "i-tudo";
+const APP_DESCRIPTION = "Plataforma completa - Compre, venda, contrate e encontre oportunidades!";
 
 export function ShareAppButton() {
   const [copied, setCopied] = useState(false);
