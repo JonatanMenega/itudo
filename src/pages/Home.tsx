@@ -5,7 +5,6 @@ import { Footer } from '@/components/layout/Footer';
 import { HeroCarousel } from '@/components/HeroCarousel';
 import { useListings } from '@/hooks/useListings';
 import itudoLogo from '@/assets/itudo-logo-new.png';
-import heroImage from '@/assets/hero-marketplace.jpg';
 import securityBadge from '@/assets/security-badge.png';
 import itudoAutoBanner from '@/assets/itudo-auto-banner.jpg';
 import { 
@@ -69,95 +68,105 @@ export default function Home() {
       <Header />
       
       <main className="flex-1">
-        {/* === HERO PRINCIPAL === */}
-        <section className="relative overflow-hidden bg-[hsl(120,100%,12%)] text-white">
-          {/* Background image with overlay */}
-          <div className="absolute inset-0">
-            <img src={heroImage} alt="" className="w-full h-full object-cover opacity-20" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[hsl(120,100%,12%)/0.8] via-[hsl(120,100%,12%)/0.95] to-[hsl(120,100%,12%)]" />
-          </div>
-
-          {/* Animated grid pattern */}
+        {/* === HERO PRINCIPAL - PREMIUM === */}
+        <section className="relative overflow-hidden bg-gradient-to-br from-[hsl(0,0%,5%)] via-[hsl(0,0%,8%)] to-[hsl(220,20%,12%)] text-white">
+          {/* Subtle luxury pattern */}
           <div className="absolute inset-0 opacity-[0.03]"
-            style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '40px 40px' }}
+            style={{ 
+              backgroundImage: 'linear-gradient(45deg, transparent 45%, rgba(255,215,0,0.1) 50%, transparent 55%)',
+              backgroundSize: '30px 30px'
+            }}
           />
+          
+          {/* Glow effects */}
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[hsl(45,100%,50%)] rounded-full blur-[150px] opacity-[0.08]" />
+          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[hsl(168,76%,36%)] rounded-full blur-[120px] opacity-[0.06]" />
 
-          <div className="container relative py-16 md:py-24 lg:py-32">
-            <div className="text-center max-w-4xl mx-auto">
-              {/* Logo */}
+          <div className="container relative py-20 md:py-28 lg:py-36">
+            <div className="text-center max-w-5xl mx-auto">
+              {/* Logo with premium glow */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.5, rotateY: 90 }}
                 animate={{ opacity: 1, scale: 1, rotateY: 0 }}
                 transition={{ duration: 0.8, type: 'spring' }}
-                className="mb-6"
+                className="mb-8"
               >
-                <img 
-                  src={itudoLogo} 
-                  alt="i-tudo" 
-                  className="h-24 w-24 md:h-28 md:w-28 mx-auto rounded-3xl shadow-[0_0_60px_rgba(255,215,0,0.3)]"
-                />
+                <div className="relative inline-block">
+                  <img 
+                    src={itudoLogo} 
+                    alt="i-tudo" 
+                    className="h-28 w-28 md:h-36 md:w-36 mx-auto rounded-3xl shadow-2xl"
+                    style={{ boxShadow: '0 0 80px rgba(255,215,0,0.25), 0 25px 50px rgba(0,0,0,0.5)' }}
+                  />
+                  <div className="absolute -inset-4 bg-gradient-to-r from-[hsl(45,100%,50%,0.15)] to-[hsl(168,76%,36%,0.15)] rounded-[2rem] blur-xl -z-10" />
+                </div>
               </motion.div>
 
-              {/* Main title - 3D Cinematic */}
+              {/* Main title - 3D Premium */}
               <motion.h1
                 initial={{ opacity: 0, y: 40, rotateX: 30 }}
                 animate={{ opacity: 1, y: 0, rotateX: 0 }}
                 transition={{ delay: 0.2, duration: 0.8, type: 'spring', stiffness: 60 }}
-                className="text-5xl md:text-7xl lg:text-8xl font-display font-black mb-4 tracking-tighter"
+                className="text-6xl md:text-8xl lg:text-9xl font-display font-black mb-6 tracking-tighter"
                 style={{
-                  textShadow: '0 4px 12px rgba(0,0,0,0.5), 0 0 40px rgba(255,215,0,0.15)',
+                  background: 'linear-gradient(180deg, #FFFFFF 0%, #C0C0C0 50%, #808080 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  textShadow: '0 8px 30px rgba(0,0,0,0.8)',
+                  filter: 'drop-shadow(0 4px 8px rgba(255,255,255,0.1))'
                 }}
               >
                 i-tudo
               </motion.h1>
 
-              {/* Subtitle */}
+              {/* Tagline */}
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 0.6 }}
-                className="text-xl md:text-2xl text-[hsl(51,100%,50%)] font-semibold mb-8"
+                className="text-xl md:text-2xl lg:text-3xl font-light text-white/80 mb-10 tracking-wide"
               >
-                Aqui você encontra tudo o que precisa
+                A plataforma premium da comunidade
               </motion.p>
 
               {/* Cinematic FREE banner */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.6, rotateX: 45 }}
-                animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.6, duration: 1, type: 'spring', stiffness: 70 }}
-                className="mb-10"
-                style={{ perspective: '1000px' }}
+                className="mb-12 relative"
               >
                 <motion.div
                   animate={{ 
                     textShadow: [
-                      '0 0 30px rgba(255,215,0,0.5), 0 6px 12px rgba(0,0,0,0.4)',
-                      '0 0 60px rgba(255,215,0,0.8), 0 6px 12px rgba(0,0,0,0.4)',
-                      '0 0 30px rgba(255,215,0,0.5), 0 6px 12px rgba(0,0,0,0.4)',
+                      '0 0 40px rgba(255,215,0,0.4), 0 0 80px rgba(255,215,0,0.2)',
+                      '0 0 60px rgba(255,215,0,0.6), 0 0 100px rgba(255,215,0,0.3)',
+                      '0 0 40px rgba(255,215,0,0.4), 0 0 80px rgba(255,215,0,0.2)',
                     ]
                   }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
                   className="text-3xl md:text-5xl lg:text-6xl font-display font-black uppercase tracking-tight"
-                  style={{ color: 'hsl(51,100%,50%)', WebkitTextStroke: '1px rgba(0,0,0,0.15)' }}
+                  style={{ 
+                    background: 'linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
                 >
-                  🎉 Todos os anúncios
-                  <br />
-                  são GRATUITOS!
+                  🎉 Anúncios 100% Gratuitos
                 </motion.div>
                 <motion.div
-                  animate={{ opacity: [0.2, 0.5, 0.2] }}
-                  transition={{ duration: 3, repeat: Infinity }}
-                  className="absolute -inset-8 bg-gradient-to-r from-transparent via-[hsl(51,100%,50%,0.1)] to-transparent rounded-3xl blur-2xl -z-10"
+                  animate={{ opacity: [0.1, 0.3, 0.1] }}
+                  transition={{ duration: 4, repeat: Infinity }}
+                  className="absolute -inset-10 bg-gradient-to-r from-transparent via-[hsl(45,100%,50%,0.08)] to-transparent rounded-3xl blur-3xl -z-10"
                 />
               </motion.div>
 
-              {/* Feature pills */}
+              {/* Premium feature pills */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.9, duration: 0.5 }}
-                className="flex flex-wrap justify-center gap-3"
+                className="flex flex-wrap justify-center gap-4"
               >
                 {features.map((f, i) => (
                   <motion.div
@@ -165,22 +174,21 @@ export default function Home() {
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 1 + i * 0.1 }}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-sm font-medium"
+                    className="flex items-center gap-3 px-5 py-3 rounded-full bg-white/5 backdrop-blur-md border border-white/10 hover:border-[hsl(45,100%,50%,0.3)] transition-colors"
                   >
-                    <f.icon className="h-4 w-4 text-[hsl(51,100%,50%)]" />
-                    {f.title}
+                    <f.icon className="h-5 w-5 text-[hsl(45,100%,50%)]" />
+                    <div className="text-left">
+                      <div className="text-sm font-semibold text-white">{f.title}</div>
+                      <div className="text-xs text-white/50">{f.desc}</div>
+                    </div>
                   </motion.div>
                 ))}
               </motion.div>
             </div>
           </div>
 
-          {/* Bottom wave */}
-          <div className="absolute bottom-0 left-0 right-0">
-            <svg viewBox="0 0 1440 60" fill="none" className="w-full">
-              <path d="M0,60 L0,20 Q360,0 720,20 Q1080,40 1440,20 L1440,60 Z" fill="hsl(210, 20%, 98%)" />
-            </svg>
-          </div>
+          {/* Bottom fade */}
+          <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent" />
         </section>
 
         {/* === DESTAQUES CAROUSEL === */}
@@ -302,27 +310,34 @@ export default function Home() {
         </section>
 
         {/* === SOBRE A PLATAFORMA === */}
-        <section className="py-10 md:py-16 bg-[hsl(120,100%,12%)] text-white">
-          <div className="container">
+        <section className="py-16 md:py-24 bg-gradient-to-br from-[hsl(0,0%,5%)] via-[hsl(0,0%,8%)] to-[hsl(220,20%,12%)] text-white relative overflow-hidden">
+          {/* Subtle glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[hsl(45,100%,50%)] rounded-full blur-[200px] opacity-[0.04]" />
+          
+          <div className="container relative">
             <div className="max-w-4xl mx-auto text-center">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                <img src={itudoLogo} alt="i-tudo" className="h-16 w-16 mx-auto mb-6 rounded-2xl shadow-lg" />
+                <img src={itudoLogo} alt="i-tudo" className="h-20 w-20 mx-auto mb-8 rounded-2xl shadow-2xl" style={{ boxShadow: '0 0 60px rgba(255,215,0,0.2)' }} />
                 <h2
-                  className="text-3xl md:text-5xl font-display font-black mb-6"
-                  style={{ textShadow: '0 4px 12px rgba(0,0,0,0.3)' }}
+                  className="text-4xl md:text-6xl font-display font-black mb-6"
+                  style={{ 
+                    background: 'linear-gradient(180deg, #FFFFFF 0%, #C0C0C0 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
                 >
                   O que é o i-tudo?
                 </h2>
-                <p className="text-lg md:text-xl text-white/80 leading-relaxed mb-8 max-w-3xl mx-auto">
-                  O <strong className="text-[hsl(51,100%,50%)]">i-tudo</strong> é a plataforma da comunidade onde você encontra tudo o que precisa em um só lugar. 
-                  Compre e venda produtos, contrate serviços, encontre vagas de emprego e conecte-se com profissionais qualificados — tudo de forma <strong className="text-[hsl(51,100%,50%)]">100% gratuita</strong> e segura.
+                <p className="text-lg md:text-xl text-white/70 leading-relaxed mb-10 max-w-3xl mx-auto">
+                  O <strong className="text-[hsl(45,100%,50%)]">i-tudo</strong> é a plataforma premium da comunidade onde você encontra tudo o que precisa em um só lugar. 
+                  Compre e venda produtos, contrate serviços, encontre vagas de emprego e conecte-se com profissionais — tudo <strong className="text-[hsl(45,100%,50%)]">100% gratuito</strong> e seguro.
                 </p>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
                   {[
                     { icon: Star, label: 'Anúncios gratuitos', value: '100%' },
                     { icon: ShieldCheck, label: 'Veículos autenticados', value: 'IA' },
@@ -334,18 +349,18 @@ export default function Home() {
                       initial={{ opacity: 0, scale: 0.8 }}
                       whileInView={{ opacity: 1, scale: 1 }}
                       viewport={{ once: true }}
-                      className="p-4 rounded-2xl bg-white/5 border border-white/10"
+                      className="p-5 rounded-2xl bg-white/5 border border-white/10 hover:border-[hsl(45,100%,50%,0.3)] transition-colors"
                     >
-                      <stat.icon className="h-6 w-6 text-[hsl(51,100%,50%)] mx-auto mb-2" />
-                      <div className="text-2xl md:text-3xl font-display font-black text-[hsl(51,100%,50%)]">{stat.value}</div>
-                      <div className="text-xs text-white/60 mt-1">{stat.label}</div>
+                      <stat.icon className="h-7 w-7 text-[hsl(45,100%,50%)] mx-auto mb-3" />
+                      <div className="text-3xl md:text-4xl font-display font-black text-white">{stat.value}</div>
+                      <div className="text-xs text-white/50 mt-1">{stat.label}</div>
                     </motion.div>
                   ))}
                 </div>
 
                 <Link
                   to="/marketplace"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[hsl(51,100%,50%)] text-[hsl(120,100%,12%)] font-bold text-lg hover:bg-[hsl(51,100%,55%)] transition-colors shadow-lg"
+                  className="inline-flex items-center gap-2 px-10 py-4 rounded-full bg-gradient-to-r from-[hsl(45,100%,50%)] to-[hsl(35,100%,50%)] text-black font-bold text-lg hover:shadow-[0_0_40px_rgba(255,215,0,0.4)] transition-shadow"
                 >
                   Começar a explorar
                   <ArrowRight className="h-5 w-5" />
@@ -357,14 +372,14 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-[hsl(120,100%,8%)] text-white py-8">
+      <footer className="bg-[hsl(0,0%,4%)] text-white py-10 border-t border-white/5">
         <div className="container">
           <div className="flex flex-col items-center gap-4">
-            <img src={itudoLogo} alt="i-tudo" className="h-10 w-10 rounded-xl" />
-            <p className="flex items-center gap-2 text-sm font-medium text-white/80">
-              Feito com <Heart className="h-4 w-4 text-[hsl(51,100%,50%)] fill-[hsl(51,100%,50%)]" /> no Brasil
+            <img src={itudoLogo} alt="i-tudo" className="h-12 w-12 rounded-xl" />
+            <p className="flex items-center gap-2 text-sm font-medium text-white/60">
+              Feito com <Heart className="h-4 w-4 text-[hsl(45,100%,50%)] fill-[hsl(45,100%,50%)]" /> no Brasil
             </p>
-            <p className="text-xs text-white/40">&copy; {new Date().getFullYear()} i-tudo. Todos os direitos reservados.</p>
+            <p className="text-xs text-white/30">&copy; {new Date().getFullYear()} i-tudo. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
