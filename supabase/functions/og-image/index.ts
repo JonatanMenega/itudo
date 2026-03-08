@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
           desc: "📱 Anuncie produtos, veículos e serviços gratuitamente. Contato direto via WhatsApp!",
         },
         auto: {
-          image: `${storageUrl}/promo-auto.jpg`,
+          image: `${promoImageBase}/promo-auto.jpg`,
           title: "i-tudo Auto — Compre com Segurança!",
           desc: "🚗 Veículos com vistoria cautelar, fotos profissionais e contato direto via WhatsApp.",
         },
