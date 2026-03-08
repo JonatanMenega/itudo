@@ -16,6 +16,7 @@ import NewJob from "./pages/NewJob";
 import RegisterCandidate from "./pages/RegisterCandidate";
 import MyProfile from "./pages/MyProfile";
 import Admin from "./pages/Admin";
+import AdminTechDocs from "./pages/AdminTechDocs";
 import Vehicles from "./pages/Vehicles";
 import NewVehicle from "./pages/NewVehicle";
 import VehicleDetail from "./pages/VehicleDetail";
