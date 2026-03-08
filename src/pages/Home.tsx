@@ -84,47 +84,33 @@ export default function Home() {
 
           <div className="container relative py-20 md:py-28 lg:py-36">
             <div className="text-center max-w-5xl mx-auto">
-              {/* Logo GIGANTE com transições cinematográficas */}
+              {/* Logo em destaque — elegante e suave */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.3, rotateY: 180, rotateX: 45 }}
-                animate={{ opacity: 1, scale: 1, rotateY: 0, rotateX: 0 }}
-                transition={{ duration: 1.2, type: 'spring', stiffness: 50, damping: 15 }}
+                initial={{ opacity: 0, y: -60 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, type: 'spring', stiffness: 40, damping: 12 }}
                 className="mb-10"
               >
                 <motion.div 
                   className="relative inline-block"
-                  animate={{ 
-                    rotateY: [0, 5, 0, -5, 0],
-                    scale: [1, 1.02, 1, 1.02, 1]
-                  }}
-                  transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                  animate={{ y: [0, -8, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  {/* Glow pulse behind logo */}
+                  {/* Soft red glow behind logo */}
                   <motion.div
-                    animate={{ 
-                      scale: [1, 1.3, 1],
-                      opacity: [0.3, 0.6, 0.3]
-                    }}
+                    animate={{ opacity: [0.4, 0.7, 0.4] }}
                     transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute inset-0 bg-gradient-to-r from-[hsl(0,80%,50%)] via-[hsl(45,100%,50%)] to-[hsl(0,80%,50%)] rounded-[3rem] blur-[60px] -z-10"
-                    style={{ transform: 'scale(1.5)' }}
+                    className="absolute inset-0 bg-[hsl(0,80%,50%)] rounded-full blur-[80px] -z-10"
+                    style={{ transform: 'scale(1.2)' }}
                   />
                   
                   <img 
                     src={itudoLogo} 
                     alt="i-tudo" 
-                    className="h-40 w-40 md:h-56 md:w-56 lg:h-72 lg:w-72 mx-auto drop-shadow-2xl"
+                    className="h-44 w-44 md:h-60 md:w-60 lg:h-72 lg:w-72 mx-auto object-contain"
                     style={{ 
-                      filter: 'drop-shadow(0 0 40px rgba(255,215,0,0.4)) drop-shadow(0 30px 60px rgba(0,0,0,0.6))',
+                      filter: 'drop-shadow(0 0 30px rgba(220,38,38,0.35)) drop-shadow(0 20px 40px rgba(0,0,0,0.5))',
                     }}
-                  />
-                  
-                  {/* Shine effect */}
-                  <motion.div
-                    animate={{ x: ['-100%', '200%'] }}
-                    transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }}
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-12 overflow-hidden rounded-[3rem]"
-                    style={{ width: '50%' }}
                   />
                 </motion.div>
               </motion.div>
