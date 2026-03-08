@@ -703,9 +703,9 @@ export default function NewVehicle() {
                       </div>
                     </div>
 
-                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting}>
+                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying || !cautelarResult?.approved}>
                       {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Car className="h-5 w-5" />}
-                      {isSubmitting ? 'Publicando...' : 'Publicar Veículo'}
+                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : !cautelarResult?.approved ? 'Envie cautelar aprovada para publicar' : 'Publicar Veículo'}
                     </Button>
                   </form>
                 </Form>
