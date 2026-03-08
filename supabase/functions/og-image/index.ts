@@ -54,6 +54,7 @@ Deno.serve(async (req) => {
     if (type === "listing") pageUrl = `/anuncio/${listingId}`;
     else if (type === "job") pageUrl = `/vaga/${listingId}`;
     else if (type === "candidate") pageUrl = `/candidato/${listingId}`;
+    else if (type === "vehicle") pageUrl = `/veiculo/${listingId}`;
 
     if (!isBot(userAgent)) {
       return new Response(null, {
