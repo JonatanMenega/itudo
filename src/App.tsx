@@ -16,6 +16,9 @@ import NewJob from "./pages/NewJob";
 import RegisterCandidate from "./pages/RegisterCandidate";
 import MyProfile from "./pages/MyProfile";
 import Admin from "./pages/Admin";
+import Vehicles from "./pages/Vehicles";
+import NewVehicle from "./pages/NewVehicle";
+import VehicleDetail from "./pages/VehicleDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
