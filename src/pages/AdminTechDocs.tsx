@@ -486,10 +486,14 @@ CREATE POLICY "Usuários podem deletar imagens de veículos" ON vehicle_images F
 supabase/
 ├── config.toml                  # Configuração do projeto
 └── functions/
+    ├── blur-plate/
+    │   └── index.ts             # Edge Function para detectar/borrar placas com IA
     ├── chat-assistant/
     │   └── index.ts             # Edge Function do chatbot IA
-    └── og-image/
-        └── index.ts             # Geração dinâmica de imagem OG
+    ├── og-image/
+    │   └── index.ts             # Geração dinâmica de imagem OG
+    └── verify-cautelar/
+        └── index.ts             # Verificação de cautelar veicular com IA
 
 public/
 ├── favicon.ico                  # Ícone da aba do navegador
