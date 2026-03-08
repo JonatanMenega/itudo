@@ -110,8 +110,8 @@ REGRAS:
 - Use 2-4 emojis com moderação
 - 3-6 linhas de texto
 - Chamada para ação natural (ex: "Confere lá!", "Corre que tá barato!")
-- Mencione que anunciar no i-tudo é GRÁTIS
-- Inclua o link: group-biz-link.lovable.app
+- Inclua o link direto do anúncio: ${itemUrl}
+- Mencione que no i-tudo é GRÁTIS para anunciar
 - 3-5 hashtags relevantes no final
 - NÃO comece com "🚀 Novidade!" ou clichês
 - Corrija qualquer erro de ortografia do conteúdo original
