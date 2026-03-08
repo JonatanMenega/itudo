@@ -86,17 +86,42 @@ export default function NewVehicle() {
             const pw = (plate.width / 100) * img.width;
             const ph = (plate.height / 100) * img.height;
 
-            // Draw black rectangle with rounded appearance
+            // Expand coverage area by 40% in each direction to ensure full plate coverage
+            const expandX = pw * 0.4;
+            const expandY = ph * 0.4;
+            const coverX = Math.max(0, px - expandX);
+            const coverY = Math.max(0, py - expandY);
+            const coverW = Math.min(img.width - coverX, pw + expandX * 2);
+            const coverH = Math.min(img.height - coverY, ph + expandY * 2);
+
+            // Draw large black rectangle covering entire plate area
             ctx.fillStyle = '#1a1a1a';
-            ctx.fillRect(px - 4, py - 4, pw + 8, ph + 8);
+            ctx.beginPath();
+            const radius = Math.min(coverW, coverH) * 0.12;
+            ctx.moveTo(coverX + radius, coverY);
+            ctx.lineTo(coverX + coverW - radius, coverY);
+            ctx.quadraticCurveTo(coverX + coverW, coverY, coverX + coverW, coverY + radius);
+            ctx.lineTo(coverX + coverW, coverY + coverH - radius);
+            ctx.quadraticCurveTo(coverX + coverW, coverY + coverH, coverX + coverW - radius, coverY + coverH);
+            ctx.lineTo(coverX + radius, coverY + coverH);
+            ctx.quadraticCurveTo(coverX, coverY + coverH, coverX, coverY + coverH - radius);
+            ctx.lineTo(coverX, coverY + radius);
+            ctx.quadraticCurveTo(coverX, coverY, coverX + radius, coverY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Add border
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
 
             // Add "PLACA PROTEGIDA" text
             ctx.fillStyle = '#ffffff';
-            const fontSize = Math.max(10, Math.min(ph * 0.4, 18));
+            const fontSize = Math.max(12, Math.min(coverH * 0.35, 24));
             ctx.font = `bold ${fontSize}px sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('🔒 PROTEGIDA', px + pw / 2, py + ph / 2);
+            ctx.fillText('🔒 PLACA PROTEGIDA', coverX + coverW / 2, coverY + coverH / 2);
           });
         }
 
