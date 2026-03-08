@@ -450,6 +450,113 @@ export type Database = {
         }
         Relationships: []
       }
+      vehicle_images: {
+        Row: {
+          created_at: string
+          id: string
+          is_primary: boolean | null
+          url: string
+          vehicle_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          url: string
+          vehicle_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_primary?: boolean | null
+          url?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_images_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vehicles: {
+        Row: {
+          body_type: string | null
+          brand: string
+          city: string | null
+          color: string | null
+          created_at: string
+          description: string | null
+          expires_at: string | null
+          fuel_type: string | null
+          id: string
+          mileage: number | null
+          model: string
+          optional_features: string[] | null
+          price: number | null
+          region: string | null
+          shares_count: number | null
+          status: string | null
+          transmission: string | null
+          updated_at: string
+          user_id: string
+          version: string | null
+          views_count: number | null
+          year: number
+        }
+        Insert: {
+          body_type?: string | null
+          brand: string
+          city?: string | null
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          fuel_type?: string | null
+          id?: string
+          mileage?: number | null
+          model: string
+          optional_features?: string[] | null
+          price?: number | null
+          region?: string | null
+          shares_count?: number | null
+          status?: string | null
+          transmission?: string | null
+          updated_at?: string
+          user_id: string
+          version?: string | null
+          views_count?: number | null
+          year: number
+        }
+        Update: {
+          body_type?: string | null
+          brand?: string
+          city?: string | null
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          expires_at?: string | null
+          fuel_type?: string | null
+          id?: string
+          mileage?: number | null
+          model?: string
+          optional_features?: string[] | null
+          price?: number | null
+          region?: string | null
+          shares_count?: number | null
+          status?: string | null
+          transmission?: string | null
+          updated_at?: string
+          user_id?: string
+          version?: string | null
+          views_count?: number | null
+          year?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
