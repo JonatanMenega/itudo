@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,7 +20,8 @@ import {
   VEHICLE_BRANDS, VEHICLE_COLORS, FUEL_TYPES,
   TRANSMISSIONS, BODY_TYPES, OPTIONAL_FEATURES,
 } from '@/types/vehicles';
-import { Loader2, Upload, X, Car } from 'lucide-react';
+import { Loader2, Upload, X, Car, ShieldCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 40 }, (_, i) => currentYear + 1 - i);
@@ -50,6 +51,94 @@ export default function NewVehicle() {
   const [images, setImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [selectedOptionals, setSelectedOptionals] = useState<string[]>([]);
+  const [processingImages, setProcessingImages] = useState(false);
+  const [platesBlurred, setPlatesBlurred] = useState<number[]>([]);
+
+  const fileToBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        resolve(result.split(',')[1]);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+  const coverPlatesOnCanvas = async (
+    file: File,
+    plates: Array<{ x: number; y: number; width: number; height: number }>
+  ): Promise<{ file: File; preview: string; hadPlates: boolean }> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+
+        if (plates.length > 0) {
+          plates.forEach((plate) => {
+            const px = (plate.x / 100) * img.width;
+            const py = (plate.y / 100) * img.height;
+            const pw = (plate.width / 100) * img.width;
+            const ph = (plate.height / 100) * img.height;
+
+            // Draw black rectangle with rounded appearance
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(px - 4, py - 4, pw + 8, ph + 8);
+
+            // Add "PLACA PROTEGIDA" text
+            ctx.fillStyle = '#ffffff';
+            const fontSize = Math.max(10, Math.min(ph * 0.4, 18));
+            ctx.font = `bold ${fontSize}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔒 PROTEGIDA', px + pw / 2, py + ph / 2);
+          });
+        }
+
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const processedFile = new File([blob], file.name, { type: 'image/jpeg' });
+            const preview = canvas.toDataURL('image/jpeg', 0.9);
+            resolve({ file: processedFile, preview, hadPlates: plates.length > 0 });
+          } else {
+            resolve({ file, preview: url, hadPlates: false });
+          }
+        }, 'image/jpeg', 0.9);
+
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+  };
+
+  const processImageForPlates = useCallback(async (file: File, index: number) => {
+    try {
+      const base64 = await fileToBase64(file);
+      const { data, error } = await supabase.functions.invoke('blur-plate', {
+        body: { imageBase64: base64, mimeType: file.type },
+      });
+
+      if (error) {
+        console.error('Plate detection error:', error);
+        return { file, preview: URL.createObjectURL(file), hadPlates: false };
+      }
+
+      const plates = data?.plates || [];
+      if (plates.length > 0) {
+        return await coverPlatesOnCanvas(file, plates);
+      }
+
+      return { file, preview: URL.createObjectURL(file), hadPlates: false };
+    } catch (err) {
+      console.error('Image processing error:', err);
+      return { file, preview: URL.createObjectURL(file), hadPlates: false };
+    }
+  }, []);
 
   const form = useForm<VehicleFormData>({
     resolver: zodResolver(vehicleSchema),
@@ -60,23 +149,41 @@ export default function NewVehicle() {
     },
   });
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (images.length + files.length > 10) {
       toast({ title: 'Máximo de 10 fotos permitido', variant: 'destructive' });
       return;
     }
-    setImages(prev => [...prev, ...files]);
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = () => setImagePreviews(prev => [...prev, reader.result as string]);
-      reader.readAsDataURL(file);
-    });
+
+    setProcessingImages(true);
+    toast({ title: '🔍 Analisando fotos...', description: 'Detectando e cobrindo placas automaticamente' });
+
+    const results = await Promise.all(
+      files.map((file, i) => processImageForPlates(file, images.length + i))
+    );
+
+    const newFiles = results.map(r => r.file);
+    const newPreviews = results.map(r => r.preview);
+    const blurredIndices = results
+      .map((r, i) => (r.hadPlates ? images.length + i : -1))
+      .filter(i => i >= 0);
+
+    setImages(prev => [...prev, ...newFiles]);
+    setImagePreviews(prev => [...prev, ...newPreviews]);
+    setPlatesBlurred(prev => [...prev, ...blurredIndices]);
+    setProcessingImages(false);
+
+    const platesFound = results.filter(r => r.hadPlates).length;
+    if (platesFound > 0) {
+      toast({ title: `🛡️ ${platesFound} placa(s) protegida(s)!`, description: 'As placas foram cobertas automaticamente para sua segurança' });
+    }
   };
 
   const removeImage = (index: number) => {
     setImages(prev => prev.filter((_, i) => i !== index));
     setImagePreviews(prev => prev.filter((_, i) => i !== index));
+    setPlatesBlurred(prev => prev.filter(i => i !== index).map(i => (i > index ? i - 1 : i)));
   };
 
   const toggleOptional = (opt: string) => {
@@ -344,21 +451,40 @@ export default function NewVehicle() {
 
                     {/* Photos */}
                     <div>
-                      <FormLabel>📸 Fotos do veículo (máx. 10)</FormLabel>
+                      <div className="flex items-center gap-2 mb-1">
+                        <FormLabel>📸 Fotos do veículo (máx. 10)</FormLabel>
+                        <Badge variant="outline" className="text-xs gap-1 border-green-500/40 text-green-700">
+                          <ShieldCheck className="h-3 w-3" /> Placas protegidas por IA
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        A IA detecta e cobre automaticamente as placas dos veículos para proteger você contra golpes.
+                      </p>
                       <div className="mt-2 flex flex-wrap gap-3">
                         {imagePreviews.map((preview, index) => (
                           <div key={index} className="relative w-24 h-24 rounded-lg overflow-hidden border shadow-sm">
                             <img src={preview} alt="" className="w-full h-full object-cover" />
+                            {platesBlurred.includes(index) && (
+                              <div className="absolute bottom-0 left-0 right-0 bg-green-600/90 text-white text-[9px] text-center py-0.5 font-medium">
+                                🛡️ Placa protegida
+                              </div>
+                            )}
                             <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-6 w-6" onClick={() => removeImage(index)}>
                               <X className="h-4 w-4" />
                             </Button>
                           </div>
                         ))}
-                        {images.length < 10 && (
+                        {images.length < 10 && !processingImages && (
                           <label className="w-24 h-24 rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center cursor-pointer hover:border-primary transition-colors">
                             <input type="file" accept="image/*" multiple className="hidden" onChange={handleImageChange} />
                             <Upload className="h-6 w-6 text-muted-foreground" />
                           </label>
+                        )}
+                        {processingImages && (
+                          <div className="w-24 h-24 rounded-lg border-2 border-dashed border-primary/50 flex flex-col items-center justify-center gap-1 bg-primary/5">
+                            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                            <span className="text-[9px] text-primary font-medium">Analisando...</span>
+                          </div>
                         )}
                       </div>
                     </div>
