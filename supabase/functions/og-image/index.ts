@@ -158,6 +158,12 @@ Deno.serve(async (req) => {
         title = `👤 ${candidate.title}`;
         description = candidate.description || "";
         
+        // Use candidate photo as OG image
+        if (candidate.photo_url) {
+          imageUrl = candidate.photo_url;
+          allImages.push(candidate.photo_url);
+        }
+        
         const parts: string[] = [];
         if (candidate.city || candidate.region) {
           parts.push(`📍 ${[candidate.city, candidate.region].filter(Boolean).join(", ")}`);
