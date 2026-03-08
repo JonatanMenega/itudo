@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,7 +20,8 @@ import {
   VEHICLE_BRANDS, VEHICLE_COLORS, FUEL_TYPES,
   TRANSMISSIONS, BODY_TYPES, OPTIONAL_FEATURES,
 } from '@/types/vehicles';
-import { Loader2, Upload, X, Car } from 'lucide-react';
+import { Loader2, Upload, X, Car, ShieldCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 40 }, (_, i) => currentYear + 1 - i);
