@@ -20,7 +20,7 @@ import {
   VEHICLE_BRANDS, VEHICLE_COLORS, FUEL_TYPES,
   TRANSMISSIONS, BODY_TYPES, OPTIONAL_FEATURES,
 } from '@/types/vehicles';
-import { Loader2, Upload, X, Car, ShieldCheck } from 'lucide-react';
+import { Loader2, Upload, X, Car, ShieldCheck, Search, ExternalLink, AlertTriangle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const currentYear = new Date().getFullYear();
