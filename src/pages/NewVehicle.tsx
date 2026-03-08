@@ -221,7 +221,7 @@ export default function NewVehicle() {
     );
   };
 
-  const handleCautelarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCautelarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
@@ -229,10 +229,42 @@ export default function NewVehicle() {
       return;
     }
     setCautelarFile(file);
+    setCautelarResult(null);
+
     if (file.type.startsWith('image/')) {
       setCautelarPreview(URL.createObjectURL(file));
     } else {
       setCautelarPreview(null);
+    }
+
+    // Trigger AI verification
+    setCautelarVerifying(true);
+    toast({ title: '🤖 Analisando cautelar com IA...', description: 'Verificando se o veículo está livre de restrições' });
+
+    try {
+      const base64 = await fileToBase64(file);
+      const { data, error } = await supabase.functions.invoke('verify-cautelar', {
+        body: { imageBase64: base64, mimeType: file.type, fileName: file.name },
+      });
+
+      if (error) throw error;
+
+      if (data?.success) {
+        setCautelarResult({ approved: data.approved, reason: data.reason, details: data.details });
+        if (data.approved) {
+          toast({ title: '✅ Cautelar aprovada!', description: data.reason || 'Veículo sem restrições' });
+        } else {
+          toast({ title: '❌ Cautelar reprovada', description: data.reason || 'Veículo com restrições', variant: 'destructive' });
+        }
+      } else {
+        throw new Error(data?.error || 'Erro na verificação');
+      }
+    } catch (err: any) {
+      console.error('Cautelar verification error:', err);
+      setCautelarResult({ approved: false, reason: 'Erro ao analisar o documento', details: err.message || '' });
+      toast({ title: 'Erro na verificação', description: 'Não foi possível analisar o documento. Tente novamente.', variant: 'destructive' });
+    } finally {
+      setCautelarVerifying(false);
     }
   };
 
