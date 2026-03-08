@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
           desc: "🛒 Compre e venda pelo WhatsApp. 100% gratuito, sem intermediários!",
         },
         completo: {
-          image: `${storageUrl}/promo-completo.jpg`,
+          image: `${promoImageBase}/promo-completo.jpg`,
           title: "i-tudo — Tudo em um só lugar!",
           desc: "🛒 Marketplace · 🚗 Auto · 💼 Vagas · 👥 Talentos. Baixe o app grátis!",
         },
