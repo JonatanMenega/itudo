@@ -102,14 +102,15 @@ export function ShareAppButton() {
 
   const handleShare = async (platformId: SocialPlatformId) => {
     if (!selected) return;
-    const text = `${selected.shareText}\n\n${APP_URL}`;
+    const promoUrl = `${SUPABASE_URL}/functions/v1/og-image?type=promo&promo=${selected.id}`;
+    const text = `${selected.shareText}\n\n${promoUrl}`;
 
     switch (platformId) {
       case "whatsapp":
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
         break;
       case "facebook":
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(APP_URL)}&quote=${encodeURIComponent(selected.shareText)}`, "_blank", "width=600,height=400");
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(promoUrl)}&quote=${encodeURIComponent(selected.shareText)}`, "_blank", "width=600,height=400");
         break;
       case "twitter":
         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(selected.shareText)}&url=${encodeURIComponent(APP_URL)}`, "_blank", "width=600,height=400");
