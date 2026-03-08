@@ -13,7 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { ShareButtons } from '@/components/ShareButtons';
 import {
   Car, Calendar, Gauge, Fuel, MapPin, Eye, ArrowLeft,
-  MessageCircle, Settings, Palette, Cog, ChevronLeft, ChevronRight,
+  MessageCircle, Settings, Palette, Cog, ChevronLeft, ChevronRight, ShieldCheck,
 } from 'lucide-react';
 
 export default function VehicleDetail() {
