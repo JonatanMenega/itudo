@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Share2, MessageCircle, Facebook, Twitter, Linkedin, Send, Copy, Check } from "lucide-react";
+import { Share2, MessageCircle, Facebook, Twitter, Linkedin, Send, Copy, Check, Instagram, Video } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import type { SharePlatform } from "@/types/marketplace";
