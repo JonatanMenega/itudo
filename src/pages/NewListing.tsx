@@ -17,6 +17,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Loader2, Package, Briefcase, Upload, X, Video, Link as LinkIcon } from 'lucide-react';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const listingSchema = z.object({
   title: z.string().min(5, 'Título deve ter pelo menos 5 caracteres').max(100),
