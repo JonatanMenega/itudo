@@ -311,7 +311,7 @@ export default function NewVehicle() {
           city: data.city || null,
           region: data.region || null,
           cautelar_url: cautelarPublicUrl.publicUrl,
-          cautelar_verified: true,
+          cautelar_verified: cautelarResult?.approved ?? false,
         })
         .select()
         .single();
