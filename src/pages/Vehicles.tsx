@@ -303,6 +303,11 @@ export default function Vehicles() {
                             R$ {vehicle.price.toLocaleString('pt-BR')}
                           </Badge>
                         )}
+                        {vehicle.cautelar_verified && (
+                          <Badge className="absolute top-3 left-3 bg-[hsl(142,71%,45%)] text-white text-xs gap-1 px-2 py-1">
+                            <ShieldCheck className="h-3 w-3" /> Cautelar em dia
+                          </Badge>
+                        )}
                       </div>
                       <CardContent className="p-4">
                         <h3 className="font-semibold text-lg truncate">
