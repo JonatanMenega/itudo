@@ -17,6 +17,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Loader2, Package, Briefcase, Upload, X, Video, Link as LinkIcon } from 'lucide-react';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const listingSchema = z.object({
   title: z.string().min(5, 'Título deve ter pelo menos 5 caracteres').max(100),
@@ -41,6 +42,9 @@ export default function NewListing() {
   const [videoPreviews, setVideoPreviews] = useState<string[]>([]);
   const [videoLinks, setVideoLinks] = useState<string[]>([]);
   const [newVideoLink, setNewVideoLink] = useState('');
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdListingId, setCreatedListingId] = useState('');
+  const [createdListingTitle, setCreatedListingTitle] = useState('');
 
   const form = useForm<ListingFormData>({
     resolver: zodResolver(listingSchema),
@@ -217,7 +221,9 @@ export default function NewListing() {
       }
 
       toast({ title: 'Anúncio criado com sucesso!' });
-      navigate('/marketplace');
+      setCreatedListingId(listing.id);
+      setCreatedListingTitle(data.title);
+      setShareDialogOpen(true);
     } catch (error: any) {
       toast({
         title: 'Erro ao criar anúncio',
@@ -522,6 +528,14 @@ export default function NewListing() {
           </motion.div>
         </div>
       </main>
+
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/marketplace'); }}
+        sourceType="listing"
+        sourceId={createdListingId}
+        title={createdListingTitle}
+      />
 
       <Footer />
     </div>

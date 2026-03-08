@@ -22,6 +22,7 @@ import {
 } from '@/types/vehicles';
 import { Loader2, Upload, X, Car, ShieldCheck, Search, ExternalLink, AlertTriangle, HelpCircle, CheckCircle2, Circle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 40 }, (_, i) => currentYear + 1 - i);
@@ -71,6 +72,9 @@ export default function NewVehicle() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdVehicleId, setCreatedVehicleId] = useState('');
+  const [createdVehicleTitle, setCreatedVehicleTitle] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [selectedOptionals, setSelectedOptionals] = useState<string[]>([]);
@@ -347,7 +351,9 @@ export default function NewVehicle() {
       }
 
       toast({ title: 'Veículo anunciado com sucesso!' });
-      navigate('/auto');
+      setCreatedVehicleId(vehicle.id);
+      setCreatedVehicleTitle(`${data.brand} ${data.model} ${data.year}`);
+      setShareDialogOpen(true);
     } catch (err: any) {
       toast({ title: 'Erro ao criar anúncio', description: err.message, variant: 'destructive' });
     } finally {
@@ -744,6 +750,13 @@ export default function NewVehicle() {
           </motion.div>
         </div>
       </main>
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/auto'); }}
+        sourceType="vehicle"
+        sourceId={createdVehicleId}
+        title={createdVehicleTitle}
+      />
       <Footer />
     </div>
   );

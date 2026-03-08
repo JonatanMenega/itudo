@@ -20,6 +20,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Loader2, X, Plus, Upload, Camera, FileText } from 'lucide-react';
 import { AVAILABILITY_LABELS, JOB_TYPE_LABELS } from '@/types/jobs';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const candidateSchema = z.object({
   title: z.string().min(5, 'Título deve ter pelo menos 5 caracteres').max(100),
@@ -44,6 +45,9 @@ export default function RegisterCandidate() {
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdCandidateId, setCreatedCandidateId] = useState('');
+  const [createdCandidateTitle, setCreatedCandidateTitle] = useState('');
 
   // File states
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -189,12 +193,14 @@ export default function RegisterCandidate() {
       if (isEditing && existingCandidate) {
         await updateCandidate.mutateAsync({ id: existingCandidate.id, ...candidateData } as any);
         toast({ title: 'Perfil atualizado com sucesso!' });
+        navigate('/candidatos');
       } else {
-        await createCandidate.mutateAsync(candidateData as any);
+        const result = await createCandidate.mutateAsync(candidateData as any);
         toast({ title: 'Perfil criado com sucesso!' });
+        setCreatedCandidateId((result as any).id);
+        setCreatedCandidateTitle(data.title);
+        setShareDialogOpen(true);
       }
-      
-      navigate('/candidatos');
     } catch (error: any) {
       toast({ title: 'Erro ao salvar perfil', description: error.message, variant: 'destructive' });
     } finally {
@@ -463,6 +469,14 @@ export default function RegisterCandidate() {
           </motion.div>
         </div>
       </main>
+
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/candidatos'); }}
+        sourceType="candidate"
+        sourceId={createdCandidateId}
+        title={createdCandidateTitle}
+      />
 
       <Footer />
     </div>

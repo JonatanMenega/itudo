@@ -17,6 +17,7 @@ import { useCreateJobListing } from '@/hooks/useJobs';
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { JOB_TYPE_LABELS } from '@/types/jobs';
+import { SharePostDialog } from '@/components/SharePostDialog';
 
 const jobSchema = z.object({
   title: z.string().min(5, 'Título deve ter pelo menos 5 caracteres').max(100),
@@ -37,6 +38,9 @@ export default function NewJob() {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const createJob = useCreateJobListing();
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [createdJobId, setCreatedJobId] = useState('');
+  const [createdJobTitle, setCreatedJobTitle] = useState('');
 
   const form = useForm<JobFormData>({
     resolver: zodResolver(jobSchema),
@@ -56,7 +60,7 @@ export default function NewJob() {
 
   const onSubmit = async (data: JobFormData) => {
     try {
-      await createJob.mutateAsync({
+      const result = await createJob.mutateAsync({
         title: data.title,
         description: data.description,
         company_name: data.company_name || undefined,
@@ -70,7 +74,9 @@ export default function NewJob() {
       });
 
       toast({ title: 'Vaga publicada com sucesso!' });
-      navigate('/vagas');
+      setCreatedJobId(result.id);
+      setCreatedJobTitle(data.title);
+      setShareDialogOpen(true);
     } catch (error: any) {
       toast({
         title: 'Erro ao publicar vaga',
@@ -299,6 +305,13 @@ export default function NewJob() {
           </motion.div>
         </div>
       </main>
+      <SharePostDialog
+        open={shareDialogOpen}
+        onClose={() => { setShareDialogOpen(false); navigate('/vagas'); }}
+        sourceType="job"
+        sourceId={createdJobId}
+        title={createdJobTitle}
+      />
 
       <Footer />
     </div>
