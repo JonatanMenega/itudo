@@ -183,6 +183,7 @@ export default function NewVehicle() {
   const removeImage = (index: number) => {
     setImages(prev => prev.filter((_, i) => i !== index));
     setImagePreviews(prev => prev.filter((_, i) => i !== index));
+    setPlatesBlurred(prev => prev.filter(i => i !== index).map(i => (i > index ? i - 1 : i)));
   };
 
   const toggleOptional = (opt: string) => {
