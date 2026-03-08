@@ -121,9 +121,9 @@ export default function Auth() {
         <Card className="shadow-xl">
           <CardHeader className="text-center pb-2">
             <div className="mx-auto mb-4 h-12 w-12 rounded-xl bg-gradient-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-xl">S</span>
+              <span className="text-primary-foreground font-bold text-xl">i</span>
             </div>
-            <CardTitle className="text-2xl font-display">SOG Marketplace</CardTitle>
+            <CardTitle className="text-2xl font-display">iTudo</CardTitle>
             <CardDescription>
               Acesse sua conta para anunciar e negociar
             </CardDescription>
