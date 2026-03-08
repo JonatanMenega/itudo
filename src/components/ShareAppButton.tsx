@@ -10,8 +10,17 @@ import { Share2, MessageCircle, Facebook, Twitter, Linkedin, Send, Copy, Check }
 import { toast } from "@/hooks/use-toast";
 
 const APP_URL = "https://group-biz-link.lovable.app";
-const APP_TITLE = "i-tudo";
-const APP_DESCRIPTION = "Plataforma completa - Compre, venda, contrate e encontre oportunidades!";
+const APP_TITLE = "🇧🇷 i-tudo - Aqui você encontra TUDO!";
+const APP_DESCRIPTION = `🛒 Marketplace — Compre e venda produtos e serviços
+🚗 Auto — Encontre seu próximo veículo com vistoria cautelar
+💼 Vagas — Oportunidades de emprego na sua região
+👥 Talentos — Banco de profissionais qualificados
+
+✅ 100% gratuito para anunciar
+✅ Contato direto via WhatsApp
+✅ Sem intermediários
+
+Acesse agora e descubra tudo o que o i-tudo tem para você!`;
 
 export function ShareAppButton() {
   const [copied, setCopied] = useState(false);
