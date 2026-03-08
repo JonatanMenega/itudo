@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
           desc: "💼 Encontre oportunidades na sua região. Cadastre seu currículo grátis!",
         },
         marketplace: {
-          image: `${storageUrl}/promo-marketplace.jpg`,
+          image: `${promoImageBase}/promo-marketplace.jpg`,
           title: "Marketplace i-tudo — Compre e Venda!",
           desc: "🛒 Compre e venda pelo WhatsApp. 100% gratuito, sem intermediários!",
         },
