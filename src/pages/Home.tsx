@@ -5,7 +5,6 @@ import { Footer } from '@/components/layout/Footer';
 import { HeroCarousel } from '@/components/HeroCarousel';
 import { useListings } from '@/hooks/useListings';
 import itudoLogo from '@/assets/itudo-logo-new.png';
-import heroImage from '@/assets/hero-marketplace.jpg';
 import securityBadge from '@/assets/security-badge.png';
 import itudoAutoBanner from '@/assets/itudo-auto-banner.jpg';
 import { 
