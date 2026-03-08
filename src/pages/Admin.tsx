@@ -24,7 +24,8 @@ import {
   Play,
   Loader2,
   BarChart3,
-  TrendingUp
+  TrendingUp,
+  Code2
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
