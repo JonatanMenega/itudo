@@ -55,6 +55,8 @@ export default function NewVehicle() {
   const [platesBlurred, setPlatesBlurred] = useState<number[]>([]);
   const [cautelarFile, setCautelarFile] = useState<File | null>(null);
   const [cautelarPreview, setCautelarPreview] = useState<string | null>(null);
+  const [cautelarVerifying, setCautelarVerifying] = useState(false);
+  const [cautelarResult, setCautelarResult] = useState<{ approved: boolean; reason: string; details: string } | null>(null);
 
   const fileToBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
