@@ -486,6 +486,8 @@ export type Database = {
         Row: {
           body_type: string | null
           brand: string
+          cautelar_url: string | null
+          cautelar_verified: boolean | null
           city: string | null
           color: string | null
           created_at: string
@@ -510,6 +512,8 @@ export type Database = {
         Insert: {
           body_type?: string | null
           brand: string
+          cautelar_url?: string | null
+          cautelar_verified?: boolean | null
           city?: string | null
           color?: string | null
           created_at?: string
@@ -534,6 +538,8 @@ export type Database = {
         Update: {
           body_type?: string | null
           brand?: string
+          cautelar_url?: string | null
+          cautelar_verified?: boolean | null
           city?: string | null
           color?: string | null
           created_at?: string
