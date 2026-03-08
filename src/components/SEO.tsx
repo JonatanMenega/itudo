@@ -10,8 +10,8 @@ interface SEOProps {
 }
 
 const defaultSEO = {
-  title: 'i-tudo - Produtos, Serviços e Vagas',
-  description: 'Plataforma completa i-tudo. Anuncie produtos, serviços e encontre vagas de emprego. Negocie diretamente via WhatsApp.',
+  title: 'i-tudo - Aqui você encontra tudo o que precisa',
+  description: '🛒 Marketplace · 🚗 Auto com vistoria cautelar · 💼 Vagas · 👥 Talentos — Tudo em um só lugar! 100% gratuito, contato direto via WhatsApp.',
   image: 'https://id-preview--2c458faf-955b-49a0-a8b7-91d32d1ccec8.lovable.app/og-image.png',
   url: 'https://id-preview--2c458faf-955b-49a0-a8b7-91d32d1ccec8.lovable.app',
   type: 'website' as const,
@@ -30,7 +30,7 @@ export function useSEO(props: SEOProps = {}) {
     } = props;
 
     // Update document title
-    document.title = title.includes('SOG') ? title : `${title} | SOG Marketplace`;
+    document.title = title.includes('i-tudo') ? title : `${title} | i-tudo`;
 
     // Helper to update meta tags
     const updateMeta = (selector: string, content: string, attr = 'content') => {
@@ -55,7 +55,7 @@ export function useSEO(props: SEOProps = {}) {
     // Basic meta
     updateMeta('meta[name="description"]', description);
     updateMeta('meta[name="keywords"]', keywords);
-    updateMeta('meta[name="author"]', 'SOG Marketplace');
+    updateMeta('meta[name="author"]', 'i-tudo');
 
     // Open Graph
     updateMeta('meta[property="og:title"]', title);
@@ -63,7 +63,7 @@ export function useSEO(props: SEOProps = {}) {
     updateMeta('meta[property="og:image"]', image);
     updateMeta('meta[property="og:url"]', url);
     updateMeta('meta[property="og:type"]', type);
-    updateMeta('meta[property="og:site_name"]', 'SOG Marketplace');
+    updateMeta('meta[property="og:site_name"]', 'i-tudo');
     updateMeta('meta[property="og:locale"]', 'pt_BR');
 
     // Twitter Card
