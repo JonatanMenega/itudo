@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
           desc: "🛒 Marketplace · 🚗 Auto com vistoria cautelar · 💼 Vagas de emprego · 👥 Banco de talentos. 100% gratuito!",
         },
         anuncie: {
-          image: `${storageUrl}/promo-anuncie-gratis.jpg`,
+          image: `${promoImageBase}/promo-anuncie-gratis.jpg`,
           title: "Anuncie Grátis no i-tudo!",
           desc: "📱 Anuncie produtos, veículos e serviços gratuitamente. Contato direto via WhatsApp!",
         },
