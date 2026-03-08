@@ -85,6 +85,33 @@ export function ShareButtons({ listingId, title, description, price, url, type =
     window.open(telegramUrl, '_blank');
   };
 
+  const shareToInstagram = async () => {
+    trackShare('instagram');
+    // Instagram doesn't have a direct share URL - copy link and guide user
+    try {
+      await navigator.clipboard.writeText(`${shareText}\n\n${directUrl}`);
+      toast({
+        title: "Texto copiado!",
+        description: "Cole no Instagram Stories ou Direct. O texto do anúncio foi copiado.",
+      });
+    } catch {
+      toast({ title: "Erro ao copiar", variant: "destructive" });
+    }
+  };
+
+  const shareToTikTok = async () => {
+    trackShare('tiktok');
+    try {
+      await navigator.clipboard.writeText(`${shareText}\n\n${directUrl}`);
+      toast({
+        title: "Texto copiado!",
+        description: "Cole no TikTok. O texto do anúncio foi copiado.",
+      });
+    } catch {
+      toast({ title: "Erro ao copiar", variant: "destructive" });
+    }
+  };
+
   const copyLink = async () => {
     try {
       // Copy the direct URL for users to paste
