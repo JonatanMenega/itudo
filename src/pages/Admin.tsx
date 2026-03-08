@@ -285,6 +285,10 @@ export default function Admin() {
               <Megaphone className="h-4 w-4" />
               IA Marketing
             </TabsTrigger>
+            <TabsTrigger value="facebook" className="gap-2">
+              <Facebook className="h-4 w-4" />
+              Facebook
+            </TabsTrigger>
             <TabsTrigger value="listings" className="gap-2">
               <Package className="h-4 w-4" />
               Anúncios ({stats?.totalListings})
