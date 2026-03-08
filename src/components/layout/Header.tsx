@@ -25,6 +25,7 @@ import itudoLogo from '@/assets/itudo-logo.png';
 const navLinks = [
   { href: '/', label: 'Início', icon: Home },
   { href: '/marketplace', label: 'Marketplace', icon: Package },
+  { href: '/auto', label: 'Auto', icon: Car },
   { href: '/vagas', label: 'Vagas', icon: Briefcase },
   { href: '/candidatos', label: 'Talentos', icon: Users },
 ];
