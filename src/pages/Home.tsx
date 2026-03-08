@@ -373,14 +373,14 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-[hsl(120,100%,8%)] text-white py-8">
+      <footer className="bg-[hsl(0,0%,4%)] text-white py-10 border-t border-white/5">
         <div className="container">
           <div className="flex flex-col items-center gap-4">
-            <img src={itudoLogo} alt="i-tudo" className="h-10 w-10 rounded-xl" />
-            <p className="flex items-center gap-2 text-sm font-medium text-white/80">
-              Feito com <Heart className="h-4 w-4 text-[hsl(51,100%,50%)] fill-[hsl(51,100%,50%)]" /> no Brasil
+            <img src={itudoLogo} alt="i-tudo" className="h-12 w-12 rounded-xl" />
+            <p className="flex items-center gap-2 text-sm font-medium text-white/60">
+              Feito com <Heart className="h-4 w-4 text-[hsl(45,100%,50%)] fill-[hsl(45,100%,50%)]" /> no Brasil
             </p>
-            <p className="text-xs text-white/40">&copy; {new Date().getFullYear()} i-tudo. Todos os direitos reservados.</p>
+            <p className="text-xs text-white/30">&copy; {new Date().getFullYear()} i-tudo. Todos os direitos reservados.</p>
           </div>
         </div>
       </footer>
