@@ -56,33 +56,31 @@ export function ShareButtons({ listingId, title, description, price, url, type =
 
   const shareToWhatsApp = () => {
     trackShare('whatsapp');
-    // Use OG URL so WhatsApp crawler gets image preview
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${ogUrl}`)}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${shareText}\n\n${publishedUrl}`)}`;
     window.open(whatsappUrl, '_blank');
   };
 
   const shareToFacebook = () => {
     trackShare('facebook');
-    // Use OG URL so Facebook crawler gets dynamic meta tags with images
-    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(ogUrl)}&quote=${encodeURIComponent(shareText)}`;
+    const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publishedUrl)}&quote=${encodeURIComponent(shareText)}`;
     window.open(facebookUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToTwitter = () => {
     trackShare('twitter');
-    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(ogUrl)}`;
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(publishedUrl)}`;
     window.open(twitterUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToLinkedIn = () => {
     trackShare('linkedin');
-    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(ogUrl)}`;
+    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(publishedUrl)}`;
     window.open(linkedinUrl, '_blank', 'width=600,height=400');
   };
 
   const shareToTelegram = () => {
     trackShare('telegram');
-    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(ogUrl)}&text=${encodeURIComponent(shareText)}`;
+    const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(publishedUrl)}&text=${encodeURIComponent(shareText)}`;
     window.open(telegramUrl, '_blank');
   };
 
