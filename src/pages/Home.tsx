@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { HeroCarousel } from '@/components/HeroCarousel';
 import { useListings } from '@/hooks/useListings';
+import { SEOHead } from '@/components/SEO';
 import itudoLogo from '@/assets/itudo-logo.png';
 import securityBadge from '@/assets/security-badge.png';
 import itudoAutoBanner from '@/assets/itudo-auto-banner.jpg';
