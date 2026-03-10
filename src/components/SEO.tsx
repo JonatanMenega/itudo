@@ -7,6 +7,7 @@ interface SEOProps {
   url?: string;
   type?: 'website' | 'article' | 'product';
   keywords?: string;
+  jsonLd?: Record<string, unknown>;
 }
 
 const defaultSEO = {
@@ -15,7 +16,7 @@ const defaultSEO = {
   image: 'https://group-biz-link.lovable.app/og-image.png',
   url: 'https://group-biz-link.lovable.app',
   type: 'website' as const,
-  keywords: 'marketplace, i-tudo, produtos, serviços, vagas, emprego, veículos, talentos',
+  keywords: 'marketplace, i-tudo, produtos, serviços, vagas, emprego, veículos, talentos, compra, venda, grátis',
 };
 
 export function useSEO(props: SEOProps = {}) {
@@ -27,6 +28,7 @@ export function useSEO(props: SEOProps = {}) {
       url = defaultSEO.url,
       type = defaultSEO.type,
       keywords = defaultSEO.keywords,
+      jsonLd,
     } = props;
 
     // Update document title
@@ -38,7 +40,6 @@ export function useSEO(props: SEOProps = {}) {
       if (element) {
         element.setAttribute(attr, content);
       } else {
-        // Create if doesn't exist
         const meta = document.createElement('meta');
         if (selector.startsWith('meta[property=')) {
           const property = selector.match(/property="([^"]+)"/)?.[1];
@@ -85,6 +86,33 @@ export function useSEO(props: SEOProps = {}) {
     }
     canonical.setAttribute('href', url);
 
+    // JSON-LD structured data
+    const existingJsonLd = document.querySelector('script[data-seo-jsonld]');
+    if (existingJsonLd) existingJsonLd.remove();
+
+    const ldData = jsonLd || {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'i-tudo',
+      url: defaultSEO.url,
+      description: defaultSEO.description,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${defaultSEO.url}/marketplace?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    };
+
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.setAttribute('data-seo-jsonld', 'true');
+    script.textContent = JSON.stringify(ldData);
+    document.head.appendChild(script);
+
+    return () => {
+      const el = document.querySelector('script[data-seo-jsonld]');
+      if (el) el.remove();
+    };
   }, [props]);
 }
 

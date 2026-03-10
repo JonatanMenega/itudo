@@ -4,6 +4,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { HeroCarousel } from '@/components/HeroCarousel';
 import { useListings } from '@/hooks/useListings';
+import { SEOHead } from '@/components/SEO';
 import itudoLogo from '@/assets/itudo-logo.png';
 import securityBadge from '@/assets/security-badge.png';
 import itudoAutoBanner from '@/assets/itudo-auto-banner.jpg';
@@ -65,6 +66,20 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SEOHead
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'i-tudo',
+          url: 'https://group-biz-link.lovable.app',
+          description: 'Marketplace de produtos e serviços, veículos com vistoria cautelar, vagas de emprego e banco de talentos. 100% gratuito.',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: 'https://group-biz-link.lovable.app/marketplace?q={search_term_string}',
+            'query-input': 'required name=search_term_string',
+          },
+        }}
+      />
       <Header />
       
       <main className="flex-1">
