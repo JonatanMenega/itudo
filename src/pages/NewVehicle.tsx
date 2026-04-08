@@ -738,9 +738,16 @@ export default function NewVehicle() {
                       </div>
                     </div>
 
-                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying}>
+                    {!cautelarResult?.approved && (
+                      <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-center">
+                        <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">
+                          🔒 Complete a verificação cautelar acima para liberar a publicação
+                        </p>
+                      </div>
+                    )}
+                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying || !cautelarResult?.approved}>
                       {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Car className="h-5 w-5" />}
-                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : 'Publicar Veículo'}
+                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : !cautelarResult?.approved ? '🔒 Cautelar obrigatória' : 'Publicar Veículo'}
                     </Button>
                   </form>
                 </Form>
