@@ -673,9 +673,9 @@ export default function NewVehicle() {
                           )}
                         </div>
 
-                        {!cautelarFile && (
-                          <p className="text-[10px] text-muted-foreground mt-2 text-center">
-                            💡 Sem o comprovante, o veículo será publicado sem o selo de verificação.
+                       {!cautelarFile && (
+                          <p className="text-[10px] text-destructive mt-2 text-center font-medium">
+                            ⚠️ A verificação cautelar é obrigatória para publicar o veículo.
                           </p>
                         )}
                       </CardContent>
