@@ -612,9 +612,9 @@ export default function NewVehicle() {
 
                         {/* Upload cautelar (OPCIONAL) */}
                         <div className="border-2 border-dashed border-primary/30 rounded-lg p-3">
-                          <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
+                         <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
                             <Upload className="h-3.5 w-3.5" />
-                            Envie o print da cautelar para ganhar o selo ✅ (opcional)
+                            Envie o print da cautelar para publicar o veículo (obrigatório)
                           </p>
                           {cautelarFile ? (
                             <div className="space-y-3">
