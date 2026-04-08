@@ -653,13 +653,13 @@ export default function NewVehicle() {
                                   </div>
                                 </div>
                               )}
-                              {cautelarResult && !cautelarResult.approved && (
+                       {cautelarResult && !cautelarResult.approved && (
                                 <div className="flex items-start gap-2 p-2 rounded-md bg-amber-100/60 dark:bg-amber-900/30 border border-amber-300/50">
                                   <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
                                   <div>
-                                    <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">⚠️ Não foi possível aprovar automaticamente</p>
+                                    <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">⚠️ Cautelar não aprovada</p>
                                     <p className="text-[10px] text-amber-700 dark:text-amber-400">{cautelarResult.reason}</p>
-                                    <p className="text-[10px] text-muted-foreground mt-1">Você pode publicar sem o selo ou enviar outra imagem mais nítida.</p>
+                                    <p className="text-[10px] text-muted-foreground mt-1">Envie outra imagem mais nítida ou consulte novamente. A cautelar aprovada é obrigatória para publicar.</p>
                                   </div>
                                 </div>
                               )}
