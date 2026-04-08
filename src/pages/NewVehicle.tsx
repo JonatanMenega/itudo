@@ -549,11 +549,10 @@ export default function NewVehicle() {
                           <div className="flex-1">
                             <h3 className="font-bold text-sm flex items-center gap-2">
                               🤖 Verificação Cautelar com IA
-                              <Badge variant="outline" className="text-[10px] border-primary/40 text-primary">Opcional</Badge>
+                              <Badge variant="outline" className="text-[10px] border-destructive/40 text-destructive">Obrigatório</Badge>
                             </h3>
                             <p className="text-xs text-muted-foreground mt-1">
-                              Envie o print da pesquisa cautelar e a IA verifica automaticamente se o veículo está livre de restrições. 
-                              Veículos aprovados recebem o <strong>selo ✅ Cautelar em dia</strong>.
+                               A verificação cautelar é <strong>obrigatória</strong> para anunciar. Envie o print da pesquisa e a IA verifica automaticamente se o veículo está livre de restrições.
                             </p>
                           </div>
                         </div>
@@ -587,18 +586,8 @@ export default function NewVehicle() {
                           ))}
                         </div>
 
-                        {/* Links para consulta */}
+                        {/* Link para consulta */}
                         <div className="flex flex-wrap gap-2 mb-4">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="gap-1.5 text-xs border-primary/30 hover:bg-primary/10"
-                            onClick={() => { setCurrentGuideStep(prev => Math.max(prev, 1)); window.open('https://www.consultaplacas.com.br/', '_blank'); }}
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                            Consulta Placas
-                          </Button>
                           <Button
                             type="button"
                             variant="outline"
@@ -607,15 +596,15 @@ export default function NewVehicle() {
                             onClick={() => { setCurrentGuideStep(prev => Math.max(prev, 1)); window.open('https://www.olhonocarro.com.br/', '_blank'); }}
                           >
                             <ExternalLink className="h-3 w-3" />
-                            Olho no Carro
+                            Buscar Cautelar – Olho no Carro
                           </Button>
                         </div>
 
                         {/* Upload cautelar (OPCIONAL) */}
                         <div className="border-2 border-dashed border-primary/30 rounded-lg p-3">
-                          <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
+                         <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
                             <Upload className="h-3.5 w-3.5" />
-                            Envie o print da cautelar para ganhar o selo ✅ (opcional)
+                            Envie o print da cautelar para publicar o veículo (obrigatório)
                           </p>
                           {cautelarFile ? (
                             <div className="space-y-3">
@@ -654,13 +643,13 @@ export default function NewVehicle() {
                                   </div>
                                 </div>
                               )}
-                              {cautelarResult && !cautelarResult.approved && (
+                       {cautelarResult && !cautelarResult.approved && (
                                 <div className="flex items-start gap-2 p-2 rounded-md bg-amber-100/60 dark:bg-amber-900/30 border border-amber-300/50">
                                   <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5" />
                                   <div>
-                                    <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">⚠️ Não foi possível aprovar automaticamente</p>
+                                    <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">⚠️ Cautelar não aprovada</p>
                                     <p className="text-[10px] text-amber-700 dark:text-amber-400">{cautelarResult.reason}</p>
-                                    <p className="text-[10px] text-muted-foreground mt-1">Você pode publicar sem o selo ou enviar outra imagem mais nítida.</p>
+                                    <p className="text-[10px] text-muted-foreground mt-1">Envie outra imagem mais nítida ou consulte novamente. A cautelar aprovada é obrigatória para publicar.</p>
                                   </div>
                                 </div>
                               )}
@@ -674,9 +663,9 @@ export default function NewVehicle() {
                           )}
                         </div>
 
-                        {!cautelarFile && (
-                          <p className="text-[10px] text-muted-foreground mt-2 text-center">
-                            💡 Sem o comprovante, o veículo será publicado sem o selo de verificação.
+                       {!cautelarFile && (
+                          <p className="text-[10px] text-destructive mt-2 text-center font-medium">
+                            ⚠️ A verificação cautelar é obrigatória para publicar o veículo.
                           </p>
                         )}
                       </CardContent>
@@ -739,9 +728,16 @@ export default function NewVehicle() {
                       </div>
                     </div>
 
-                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying}>
+                    {!cautelarResult?.approved && (
+                      <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-center">
+                        <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">
+                          🔒 Complete a verificação cautelar acima para liberar a publicação
+                        </p>
+                      </div>
+                    )}
+                    <Button type="submit" className="w-full h-12 text-lg gap-2" disabled={isSubmitting || cautelarVerifying || !cautelarResult?.approved}>
                       {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Car className="h-5 w-5" />}
-                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : 'Publicar Veículo'}
+                      {isSubmitting ? 'Publicando...' : cautelarVerifying ? 'Verificando cautelar...' : !cautelarResult?.approved ? '🔒 Cautelar obrigatória' : 'Publicar Veículo'}
                     </Button>
                   </form>
                 </Form>
