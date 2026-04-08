@@ -586,18 +586,8 @@ export default function NewVehicle() {
                           ))}
                         </div>
 
-                        {/* Links para consulta */}
+                        {/* Link para consulta */}
                         <div className="flex flex-wrap gap-2 mb-4">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="gap-1.5 text-xs border-primary/30 hover:bg-primary/10"
-                            onClick={() => { setCurrentGuideStep(prev => Math.max(prev, 1)); window.open('https://www.consultaplacas.com.br/', '_blank'); }}
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                            Consulta Placas
-                          </Button>
                           <Button
                             type="button"
                             variant="outline"
@@ -606,7 +596,7 @@ export default function NewVehicle() {
                             onClick={() => { setCurrentGuideStep(prev => Math.max(prev, 1)); window.open('https://www.olhonocarro.com.br/', '_blank'); }}
                           >
                             <ExternalLink className="h-3 w-3" />
-                            Olho no Carro
+                            Buscar Cautelar – Olho no Carro
                           </Button>
                         </div>
 
