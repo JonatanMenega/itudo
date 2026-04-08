@@ -549,7 +549,7 @@ export default function NewVehicle() {
                           <div className="flex-1">
                             <h3 className="font-bold text-sm flex items-center gap-2">
                               🤖 Verificação Cautelar com IA
-                              <Badge variant="outline" className="text-[10px] border-primary/40 text-primary">Opcional</Badge>
+                              <Badge variant="outline" className="text-[10px] border-destructive/40 text-destructive">Obrigatório</Badge>
                             </h3>
                             <p className="text-xs text-muted-foreground mt-1">
                               Envie o print da pesquisa cautelar e a IA verifica automaticamente se o veículo está livre de restrições. 
