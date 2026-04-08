@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
-import { ChatBot } from "@/components/ChatBot";
+
 import Home from "./pages/Home";
 import Marketplace from "./pages/Marketplace";
 import ListingDetail from "./pages/ListingDetail";
@@ -50,7 +50,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
-          <ChatBot />
+          
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
