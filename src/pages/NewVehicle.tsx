@@ -552,8 +552,7 @@ export default function NewVehicle() {
                               <Badge variant="outline" className="text-[10px] border-destructive/40 text-destructive">Obrigatório</Badge>
                             </h3>
                             <p className="text-xs text-muted-foreground mt-1">
-                              Envie o print da pesquisa cautelar e a IA verifica automaticamente se o veículo está livre de restrições. 
-                              Veículos aprovados recebem o <strong>selo ✅ Cautelar em dia</strong>.
+                               A verificação cautelar é <strong>obrigatória</strong> para anunciar. Envie o print da pesquisa e a IA verifica automaticamente se o veículo está livre de restrições.
                             </p>
                           </div>
                         </div>
