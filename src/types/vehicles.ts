@@ -23,15 +23,17 @@ export interface Vehicle {
   expires_at?: string;
   cautelar_url?: string;
   cautelar_verified?: boolean;
+  is_featured?: boolean;
+  featured_until?: string | null;
   images?: VehicleImage[];
+  /** Perfil público: o WhatsApp NÃO vem daqui (ver useRevealContact). */
   profile?: {
     id: string;
     user_id: string;
     name: string;
-    whatsapp: string;
-    city?: string;
-    region?: string;
-  };
+    city?: string | null;
+    region?: string | null;
+  } | null;
 }
 
 export interface VehicleImage {

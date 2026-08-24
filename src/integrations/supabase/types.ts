@@ -41,6 +41,33 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_reveals: {
+        Row: {
+          created_at: string
+          id: string
+          owner_id: string
+          requester_id: string
+          source_id: string
+          source_type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          owner_id: string
+          requester_id: string
+          source_id: string
+          source_type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          owner_id?: string
+          requester_id?: string
+          source_id?: string
+          source_type?: string
+        }
+        Relationships: []
+      }
       facebook_posts: {
         Row: {
           content: string
@@ -369,7 +396,9 @@ export type Database = {
           created_at: string
           description: string
           expires_at: string | null
+          featured_until: string | null
           id: string
+          is_featured: boolean
           price: number | null
           region: string | null
           shares_count: number | null
@@ -387,7 +416,9 @@ export type Database = {
           created_at?: string
           description: string
           expires_at?: string | null
+          featured_until?: string | null
           id?: string
+          is_featured?: boolean
           price?: number | null
           region?: string | null
           shares_count?: number | null
@@ -405,7 +436,9 @@ export type Database = {
           created_at?: string
           description?: string
           expires_at?: string | null
+          featured_until?: string | null
           id?: string
+          is_featured?: boolean
           price?: number | null
           region?: string | null
           shares_count?: number | null
@@ -426,6 +459,36 @@ export type Database = {
           },
         ]
       }
+      plans: {
+        Row: {
+          created_at: string
+          id: string
+          includes_featured: boolean
+          max_active_listings: number | null
+          name: string
+          price_cents: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          includes_featured?: boolean
+          max_active_listings?: number | null
+          name: string
+          price_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          includes_featured?: boolean
+          max_active_listings?: number | null
+          name?: string
+          price_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           city: string | null
@@ -434,6 +497,7 @@ export type Database = {
           is_admin: boolean | null
           is_blocked: boolean | null
           name: string
+          plan_id: string | null
           region: string | null
           updated_at: string
           user_id: string | null
@@ -446,6 +510,7 @@ export type Database = {
           is_admin?: boolean | null
           is_blocked?: boolean | null
           name: string
+          plan_id?: string | null
           region?: string | null
           updated_at?: string
           user_id?: string | null
@@ -458,12 +523,21 @@ export type Database = {
           is_admin?: boolean | null
           is_blocked?: boolean | null
           name?: string
+          plan_id?: string | null
           region?: string | null
           updated_at?: string
           user_id?: string | null
           whatsapp?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -529,8 +603,10 @@ export type Database = {
           created_at: string
           description: string | null
           expires_at: string | null
+          featured_until: string | null
           fuel_type: string | null
           id: string
+          is_featured: boolean
           mileage: number | null
           model: string
           optional_features: string[] | null
@@ -555,8 +631,10 @@ export type Database = {
           created_at?: string
           description?: string | null
           expires_at?: string | null
+          featured_until?: string | null
           fuel_type?: string | null
           id?: string
+          is_featured?: boolean
           mileage?: number | null
           model: string
           optional_features?: string[] | null
@@ -581,8 +659,10 @@ export type Database = {
           created_at?: string
           description?: string | null
           expires_at?: string | null
+          featured_until?: string | null
           fuel_type?: string | null
           id?: string
+          is_featured?: boolean
           mileage?: number | null
           model?: string
           optional_features?: string[] | null
@@ -604,6 +684,50 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_get_profiles: {
+        Args: never
+        Returns: {
+          city: string | null
+          created_at: string
+          id: string
+          is_admin: boolean | null
+          is_blocked: boolean | null
+          name: string
+          plan_id: string | null
+          region: string | null
+          updated_at: string
+          user_id: string | null
+          whatsapp: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_my_profile: {
+        Args: never
+        Returns: {
+          city: string | null
+          created_at: string
+          id: string
+          is_admin: boolean | null
+          is_blocked: boolean | null
+          name: string
+          plan_id: string | null
+          region: string | null
+          updated_at: string
+          user_id: string | null
+          whatsapp: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
