@@ -34,7 +34,7 @@ export default function Home() {
           '@type': 'WebSite',
           name: 'i-tudo',
           url: 'https://itudo.lovable.app',
-          description: 'Compre e venda carros com segurança total e IA. Cautelar automática, placa tapada por IA, 100% gratuito.',
+          description: 'Compre e venda carros com mais segurança total e IA. Cautelar automática, placa tapada por IA, 100% gratuito.',
           potentialAction: {
             '@type': 'SearchAction',
             target: 'https://itudo.lovable.app/marketplace?q={search_term_string}',
@@ -86,9 +86,9 @@ export default function Home() {
                 transition={{ delay: 0.4, duration: 0.6 }}
                 className="text-lg md:text-xl text-white/60 mb-10 max-w-2xl mx-auto leading-relaxed"
               >
-                Cautelar automática por IA + placa tapada automaticamente em segundos.
+                Recursos de apoio à segurança na negociação, com proteção visual da placa por IA e consulta cautelar quando disponível.
                 <br />
-                <span className="text-white/40">100% gratuito • Sem complicação • Totalmente seguro</span>
+                <span className="text-white/40">Conheça as ferramentas disponíveis para negociar com mais informação.</span>
               </motion.p>
 
               {/* CTA Buttons */}
@@ -122,7 +122,7 @@ export default function Home() {
               >
                 {[
                   { icon: ShieldCheck, text: 'Placa tapada por IA' },
-                  { icon: Zap, text: 'Cautelar completa em 30 segundos' },
+                  { icon: Zap, text: 'Consulta cautelar automatizada' }, 
                   { icon: Car, text: 'Anuncie seu veículo' },
                 ].map((badge) => (
                   <div key={badge.text} className="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm text-white/70">
@@ -235,7 +235,7 @@ export default function Home() {
                 <ShieldCheck className="h-4 w-4" /> O módulo mais importante
               </div>
               <h2 className="text-3xl md:text-6xl font-display font-black mb-4">
-                i-tudo AUTO — <span style={{ color: '#00D4FF' }}>O carro mais seguro da internet</span>
+                i-tudo AUTO — <span style={{ color: '#00D4FF' }}>Mais transparência para negociar veículos</span>
               </h2>
               <p className="text-white/60 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
                 Nossa IA tapa automaticamente a placa do veículo e realiza cautelar completa em tempo real.
@@ -246,10 +246,10 @@ export default function Home() {
             {/* Benefits */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mb-14">
               {[
-                { icon: Lock, text: 'Placa tapada por IA em 1 clique' },
-                { icon: FileCheck, text: 'Cautelar automática (roubo, débitos, histórico)' },
-                { icon: Zap, text: 'Anúncio publicado em menos de 1 minuto' },
-                { icon: Eye, text: 'Proteção total para comprador e vendedor' },
+                { icon: Lock, text: 'Proteção visual da placa por IA' },
+                { icon: FileCheck, text: 'Consulta cautelar conforme dados disponíveis' },
+                { icon: Zap, text: 'Fluxo simplificado de publicação' },
+                { icon: Eye, text: 'Mais informações para comprador e vendedor' },
               ].map((b, i) => (
                 <motion.div
                   key={b.text}
@@ -335,7 +335,7 @@ export default function Home() {
                 className="inline-flex items-center gap-3 px-10 py-5 rounded-xl font-bold text-xl transition-all hover:scale-105 hover:shadow-[0_0_60px_rgba(0,212,255,0.4)]"
                 style={{ backgroundColor: '#00D4FF', color: '#0A0A0A' }}
               >
-                Anunciar meu carro agora — É grátis
+                Anunciar meu carro agora
                 <ArrowRight className="h-6 w-6" />
               </Link>
             </motion.div>
@@ -353,7 +353,7 @@ export default function Home() {
                 <img src={itudoLogo} alt="i-tudo" className="h-9 w-9 rounded-lg" />
                 <span className="font-display font-bold text-lg">i-tudo</span>
               </div>
-              <p className="text-white/30 text-sm">A plataforma mais segura para comprar e vender veículos com IA.</p>
+              <p className="text-white/30 text-sm">Uma plataforma para comprar e vender veículos, encontrar produtos e explorar oportunidades.</p>
             </div>
 
             {/* Plataforma */}
