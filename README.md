@@ -38,17 +38,21 @@ As funcionalidades disponíveis podem evoluir durante o desenvolvimento.
 
 ## Tecnologias
 
-- Vite + TypeScript + React
-- Tailwind CSS + shadcn-ui
-- Supabase
-- React Router
-- TanStack React Query
-- Framer Motion
-- Vitest
+- **Node.js 24 LTS** para desenvolvimento e automação
+- **Vite 8** com Rolldown para desenvolvimento e build
+- **React 19.3 + TypeScript 6** para a interface e tipagem
+- **Tailwind CSS 3 + shadcn/ui + Radix UI** para a camada visual
+- **Supabase JS 2** para autenticação, banco de dados e integrações
+- **React Router 6** para navegação
+- **TanStack React Query 5** para cache e sincronização de dados
+- **Vitest 5 + Testing Library** para testes automatizados
+- **vite-plugin-pwa 2** para instalação e recursos PWA
+
+As versões principais são atualizadas com foco em compatibilidade. Bibliotecas de interface que ainda dependem de APIs anteriores são mantidas até que uma migração específica seja testada.
 
 ## Como executar localmente
 
-Pré-requisitos: Node.js e npm instalados.
+Pré-requisitos: Node.js 24 LTS e npm instalados.
 
 ```bash
 git clone https://github.com/JonatanMenega/itudo.git
@@ -71,10 +75,12 @@ O arquivo `.env.example` contém somente os nomes das variáveis e pode ser vers
 
 ## Testes
 
-Execute a suíte automatizada com:
+Execute a verificação de tipos e a suíte automatizada com:
 
 ```bash
+npm run typecheck
 npm test
+npm run build
 ```
 
 ## Status do projeto
