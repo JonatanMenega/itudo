@@ -10,10 +10,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useVehicle } from '@/hooks/useVehicles';
 import { useAuth } from '@/hooks/useAuth';
+import { useRevealContact } from '@/hooks/useRevealContact';
 import { ShareButtons } from '@/components/ShareButtons';
 import {
   Car, Calendar, Gauge, Fuel, MapPin, Eye, ArrowLeft,
-  MessageCircle, Settings, Palette, Cog, ChevronLeft, ChevronRight, ShieldCheck,
+  MessageCircle, Loader2, Settings, Palette, Cog, ChevronLeft, ChevronRight, ShieldCheck,
 } from 'lucide-react';
 
 export default function VehicleDetail() {
@@ -21,6 +22,7 @@ export default function VehicleDetail() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: vehicle, isLoading } = useVehicle(id || '');
+  const { openWhatsApp, isRevealing } = useRevealContact();
   const [currentImage, setCurrentImage] = useState(0);
 
   if (isLoading) {
@@ -230,14 +232,21 @@ export default function VehicleDetail() {
                     <p className="font-semibold">{vehicle.profile.name}</p>
                     <Button
                       className="w-full gap-2"
+                      disabled={isRevealing}
                       onClick={() => {
-                        const msg = encodeURIComponent(
-                          `Olá! Vi seu anúncio do ${vehicle.brand} ${vehicle.model} ${vehicle.year} no i-tudo Auto e tenho interesse!`
+                        void openWhatsApp(
+                          'vehicle',
+                          vehicle.id,
+                          () => `Olá! Vi seu anúncio do ${vehicle.brand} ${vehicle.model} ${vehicle.year} no i-tudo Auto e tenho interesse!`,
                         );
-                        window.open(`https://wa.me/55${vehicle.profile!.whatsapp}?text=${msg}`, '_blank');
                       }}
                     >
-                      <MessageCircle className="h-4 w-4" /> Chamar no WhatsApp
+                      {isRevealing ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <MessageCircle className="h-4 w-4" />
+                      )}
+                      {isRevealing ? 'Obtendo contato…' : 'Chamar no WhatsApp'}
                     </Button>
                   </CardContent>
                 </Card>
