@@ -34,7 +34,7 @@ export default function Home() {
           '@type': 'WebSite',
           name: 'i-tudo',
           url: 'https://itudo.lovable.app',
-          description: 'Compre e venda carros com mais segurança total e IA. Cautelar automática, placa tapada por IA, 100% gratuito.',
+          description: 'Plataforma para comprar e vender veículos com recursos de apoio à segurança e inteligência artificial.',
           potentialAction: {
             '@type': 'SearchAction',
             target: 'https://itudo.lovable.app/marketplace?q={search_term_string}',
@@ -238,8 +238,7 @@ export default function Home() {
                 i-tudo AUTO — <span style={{ color: '#00D4FF' }}>Mais transparência para negociar veículos</span>
               </h2>
               <p className="text-white/60 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-                Nossa IA tapa automaticamente a placa do veículo e realiza cautelar completa em tempo real.
-                Você anuncia com segurança e o comprador sabe que o carro é autêntico.
+                A IA ajuda a ocultar a placa nas imagens dos anúncios. A consulta cautelar depende das integrações e dos dados disponíveis.
               </p>
             </motion.div>
 
