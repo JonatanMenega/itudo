@@ -1,73 +1,86 @@
-# Welcome to your Lovable project
+# i-tudo
 
-## Project info
+**Plataforma tudo em um só lugar: compre e venda carros com segurança e IA, anuncie no marketplace, encontre vagas e profissionais.**
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Acesse: [https://itudo.lovable.app](https://itudo.lovable.app)
 
-## How can I edit this code?
+## Sobre o projeto
 
-There are several ways of editing your application.
+O i-tudo reúne soluções para quem deseja negociar veículos, comprar e vender produtos, encontrar oportunidades de trabalho ou localizar profissionais.
 
-**Use Lovable**
+### i-tudo AUTO
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Área dedicada à compra e venda de veículos, com recursos de apoio à segurança da negociação, incluindo consulta cautelar automatizada e proteção visual da placa por IA nas imagens dos anúncios. A disponibilidade e o resultado de consultas dependem das integrações e dos dados fornecidos.
 
-Changes made via Lovable will be committed automatically to this repo.
+### Marketplace
 
-**Use your preferred IDE**
+Espaço para publicar, descobrir e negociar produtos, peças, serviços e outros itens anunciados pela comunidade.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Vagas
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Área para divulgação e busca de oportunidades profissionais.
 
-Follow these steps:
+### Banco de Talentos
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Espaço para apresentar perfis profissionais e facilitar a descoberta de candidatos e prestadores de serviços.
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## Conta e funcionalidades
 
-# Step 3: Install the necessary dependencies.
-npm i
+A plataforma contempla:
+- Cadastro e login de usuários.
+- Perfil e gerenciamento das informações da conta.
+- Criação e gerenciamento de anúncios no Marketplace.
+- Cadastro e gerenciamento de vagas.
+- Criação e gerenciamento de anúncios de veículos.
+- Área de administração para gestão da plataforma e dos conteúdos.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+As funcionalidades disponíveis podem evoluir durante o desenvolvimento.
+
+## Tecnologias
+
+- Vite + TypeScript + React
+- Tailwind CSS + shadcn-ui
+- Supabase
+- React Router
+- TanStack React Query
+- Framer Motion
+- Vitest
+
+## Como executar localmente
+
+Pré-requisitos: Node.js e npm instalados.
+
+```bash
+git clone https://github.com/JonatanMenega/itudo.git
+cd itudo
+npm install
+cp .env.example .env
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Depois de copiar o arquivo de exemplo, preencha as variáveis no arquivo `.env` com as credenciais do seu projeto Supabase. Nunca compartilhe nem versione esse arquivo.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Variáveis de ambiente
 
-**Use GitHub Codespaces**
+Configure localmente e também no ambiente de deploy:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- `VITE_SUPABASE_URL`: URL do projeto Supabase.
+- `VITE_SUPABASE_ANON_KEY`: chave pública/anon do projeto Supabase.
 
-## What technologies are used for this project?
+O arquivo `.env.example` contém somente os nomes das variáveis e pode ser versionado. Arquivos `.env`, `.env.local` e quaisquer arquivos com credenciais devem permanecer fora do Git.
 
-This project is built with:
+## Testes
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Execute a suíte automatizada com:
 
-## How can I deploy this project?
+```bash
+npm test
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## Status do projeto
 
-## Can I connect a custom domain to my Lovable project?
+**O i-tudo está em desenvolvimento.** Números, estatísticas e depoimentos que eventualmente apareçam em versões de demonstração da página inicial ainda são exemplos e serão substituídos por dados reais quando houver informações verificadas. Não considere métricas demonstrativas como resultados efetivos da plataforma.
 
-Yes, you can!
+## Contribuição e segurança
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Antes de enviar alterações, execute os testes e a compilação. Nunca commite arquivos de ambiente, senhas, tokens ou chaves de API. Caso uma credencial seja exposta, revogue ou rotacione-a no serviço correspondente e atualize as variáveis no ambiente de deploy.
