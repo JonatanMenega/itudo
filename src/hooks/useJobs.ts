@@ -198,7 +198,7 @@ export function useUpdateCandidate() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, ...updates }: Partial<JobCandidate> & { id: string }) => {
+    mutationFn: async ({ id, profile: _profile, ...updates }: Partial<JobCandidate> & { id: string }) => {
       const { data, error } = await supabase
         .from('job_candidates')
         .update(updates)
