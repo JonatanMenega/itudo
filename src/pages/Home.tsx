@@ -17,36 +17,11 @@ import {
   ShieldCheck,
   Zap,
   Users,
-  Star,
   Lock,
   Eye,
   FileCheck,
   Sparkles,
 } from 'lucide-react';
-
-const testimonials = [
-  {
-    name: 'Carlos Mendes',
-    text: 'Vendi meu carro em 3 dias! A cautelar automática passou confiança pro comprador. Recomendo demais.',
-    avatar: '👨‍💼',
-  },
-  {
-    name: 'Ana Paula Silva',
-    text: 'Comprei um carro no i-tudo e me senti super segura. A placa já vem tapada e a cautelar veio limpa. Top!',
-    avatar: '👩‍🦰',
-  },
-  {
-    name: 'Rodrigo Ferreira',
-    text: 'Melhor plataforma que já usei. Em menos de 1 minuto meu anúncio já tava no ar, com tudo verificado.',
-    avatar: '👨‍🔧',
-  },
-];
-
-const stats = [
-  { value: '+1.200', label: 'Carros verificados' },
-  { value: 'R$ 14 mil', label: 'Em vendas realizadas' },
-  { value: '98%', label: 'Anúncios com cautelar' },
-];
 
 export default function Home() {
   const { data: listings } = useListings({});
@@ -148,7 +123,7 @@ export default function Home() {
                 {[
                   { icon: ShieldCheck, text: 'Placa tapada por IA' },
                   { icon: Zap, text: 'Cautelar completa em 30 segundos' },
-                  { icon: Car, text: '+1.200 veículos já verificados' },
+                  { icon: Car, text: 'Anuncie seu veículo' },
                 ].map((badge) => (
                   <div key={badge.text} className="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm text-white/70">
                     <badge.icon className="h-4 w-4" style={{ color: '#00D4FF' }} />
@@ -321,66 +296,23 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ═══════ PROVA SOCIAL ═══════ */}
-        <section className="py-16 md:py-24" style={{ backgroundColor: '#0A0A0A' }}>
-          <div className="container">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mb-14"
-            >
-              <h2 className="text-3xl md:text-5xl font-display font-black mb-4">
-                O que o pessoal <span style={{ color: '#00D4FF' }}>está falando</span>
-              </h2>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {testimonials.map((t, i) => (
-                <motion.div
-                  key={t.name}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="rounded-2xl border border-white/10 p-6"
-                  style={{ backgroundColor: '#111318' }}
-                >
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="text-3xl">{t.avatar}</div>
-                    <div>
-                      <p className="font-bold text-sm">{t.name}</p>
-                      <div className="flex gap-0.5">
-                        {[...Array(5)].map((_, j) => (
-                          <Star key={j} className="h-3.5 w-3.5 fill-current" style={{ color: '#00D4FF' }} />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-white/60 text-sm leading-relaxed">"{t.text}"</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════ NÚMEROS ═══════ */}
+        {/* ═══════ PRIMEIROS USUÁRIOS ═══════ */}
         <section className="py-16 md:py-20" style={{ backgroundColor: '#0D1117' }}>
-          <div className="container">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto text-center">
-              {stats.map((s, i) => (
-                <motion.div
-                  key={s.label}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                >
-                  <div className="text-4xl md:text-5xl font-display font-black mb-2" style={{ color: '#00D4FF' }}>{s.value}</div>
-                  <div className="text-white/40 text-sm">{s.label}</div>
-                </motion.div>
-              ))}
-            </div>
+          <div className="container text-center max-w-3xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-display font-black mb-4">
+              Faça parte do <span style={{ color: '#00D4FF' }}>começo do i-tudo</span>
+            </h2>
+            <p className="text-white/60 text-lg leading-relaxed mb-8">
+              A plataforma está em desenvolvimento. Seja um dos primeiros a anunciar, explorar oportunidades e ajudar a construir uma experiência melhor.
+            </p>
+            <Link
+              to="/novo-veiculo"
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg transition-all hover:scale-105"
+              style={{ backgroundColor: '#00D4FF', color: '#0A0A0A' }}
+            >
+              Seja um dos primeiros a anunciar
+              <ArrowRight className="h-5 w-5" />
+            </Link>
           </div>
         </section>
 
