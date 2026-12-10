@@ -37,7 +37,31 @@ function RouteFallback() {
   );
 }
 
-const App = () => (
+const App = () => {
+  const supabaseConfigured = Boolean(
+    import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
+  );
+
+  if (!supabaseConfigured) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#080b10] px-6 text-white">
+        <section className="w-full max-w-xl rounded-2xl border border-white/10 bg-[#111821] p-8 text-center shadow-2xl">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400/10 text-3xl font-black text-cyan-300">i</div>
+          <h1 className="mb-3 text-3xl font-black">i-tudo</h1>
+          <p className="mb-4 text-lg font-semibold">Estamos preparando a conexão da plataforma.</p>
+          <p className="text-sm leading-6 text-white/65">
+            O site foi publicado, mas a conexão com o banco de dados ainda não está configurada neste ambiente.
+            Por segurança, os recursos de cadastro, anúncios e autenticação ficarão indisponíveis até a configuração
+            das credenciais oficiais do Supabase.
+          </p>
+          <p className="mt-6 text-xs text-white/40">Código de diagnóstico: SUPABASE_ENV_MISSING</p>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -68,6 +92,7 @@ const App = () => (
       </TooltipProvider>
     </QueryClientProvider>
   </HelmetProvider>
-);
+  );
+};
 
 export default App;
