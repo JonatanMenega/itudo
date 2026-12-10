@@ -743,6 +743,16 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_public_profiles: {
+        Args: { _user_ids: string[] }
+        Returns: {
+          city: string
+          id: string
+          name: string
+          region: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

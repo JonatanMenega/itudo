@@ -98,11 +98,8 @@ export function useListings(filters?: {
       // Fetch profiles separately for each listing
       const listingsWithProfiles = await Promise.all(
         (data || []).map(async (item) => {
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('user_id', item.user_id)
-            .maybeSingle();
+          const { data: profileRows } = await supabase.rpc('get_public_profiles', { _user_ids: [item.user_id] });
+          const profileData = profileRows?.[0] ?? null;
           
           return {
             ...item,
@@ -134,11 +131,8 @@ export function useListing(id: string) {
       if (error) throw error;
       
       // Fetch profile separately
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', data.user_id)
-        .maybeSingle();
+      const { data: profileRows } = await supabase.rpc('get_public_profiles', { _user_ids: [data.user_id] });
+      const profileData = profileRows?.[0] ?? null;
       
       // Incrementar visualizações
       await supabase

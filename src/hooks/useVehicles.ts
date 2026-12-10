@@ -18,10 +18,7 @@ async function fetchProfilesByUserIds(userIds: string[]) {
   const unique = [...new Set(userIds.filter(Boolean))];
   if (unique.length === 0) return new Map<string, PublicProfile>();
 
-  const { data } = await supabase
-    .from('profiles')
-    .select('id, user_id, name, city, region')
-    .in('user_id', unique);
+  const { data } = await supabase.rpc('get_public_profiles', { _user_ids: unique });
 
   return new Map((data || []).map((p) => [p.user_id as string, p as PublicProfile]));
 }
@@ -88,11 +85,8 @@ export function useVehicle(id: string) {
 
       if (error) throw error;
 
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('id, user_id, name, city, region')
-        .eq('user_id', data.user_id)
-        .maybeSingle();
+      const { data: profileRows } = await supabase.rpc('get_public_profiles', { _user_ids: [data.user_id] });
+      const profileData = profileRows?.[0] ?? null;
 
       // Increment views
       await supabase
